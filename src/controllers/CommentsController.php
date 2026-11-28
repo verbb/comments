@@ -53,6 +53,10 @@ class CommentsController extends Controller
         $elementId = $request->getParam('elementId');
         $criteria = $request->getParam('criteria') ? Json::decode($request->getParam('criteria')) : [];
 
+        // Only the site changes the variables this returns, so that's the only criteria accepted
+        $siteId = is_array($criteria) ? ($criteria['siteId'] ?? null) : null;
+        $criteria = is_numeric($siteId) ? ['siteId' => (int)$siteId] : [];
+
         $id = 'cc-w-' . $elementId;
         $jsVariables = Comments::$plugin->getComments()->getRenderJsVariables($id, $elementId, $criteria);
 
