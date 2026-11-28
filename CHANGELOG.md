@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2.0.28 - 2026-11-29 [CRITICAL]
 
 ### Fixed
 - Fixed a critical-severity object injection vulnerability.
