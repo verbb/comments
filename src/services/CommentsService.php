@@ -61,7 +61,7 @@ class CommentsService extends Component
         $query = Comment::find();
 
         if ($criteria) {
-            Craft::configure($query, $criteria);
+            Craft::configure($query, $this->_cleanseCriteria($criteria));
         }
 
         return $query;
@@ -122,7 +122,7 @@ class CommentsService extends Component
             ]);
 
         if ($criteria) {
-            Craft::configure($query, $criteria);
+            Craft::configure($query, $this->_cleanseCriteria($criteria));
         }
 
         return array_merge($routeParams, [
@@ -972,4 +972,26 @@ class CommentsService extends Component
         return $message;
     }
 
+    // Drops `on …` and `as …` keys at any depth, which Yii treats as event handlers and behaviours to create, so
+    // criteria can only set the query's own properties.
+    private function _cleanseCriteria($criteria)
+    {
+        if (!is_array($criteria)) {
+            return $criteria;
+        }
+
+        foreach ($criteria as $key => $value) {
+            if (is_string($key) && (strncmp($key, 'on ', 3) === 0 || strncmp($key, 'as ', 3) === 0)) {
+                unset($criteria[$key]);
+
+                continue;
+            }
+
+            if (is_array($value)) {
+                $criteria[$key] = $this->_cleanseCriteria($value);
+            }
+        }
+
+        return $criteria;
+    }
 }
