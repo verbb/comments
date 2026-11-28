@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+### Changed
+- Query criteria passed to `craft.comments.fetch()` can no longer attach behaviors or event handlers to the comment query.
+
 ### Fixed
 - Fix a comment refused by a `beforeSave` event listener showing its errors as JSON, or none at all when edited. An error the listener adds to the comment is now shown beside the field. ([#323](https://github.com/verbb/comments/issues/323))
 
