@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 4.0.1 - 2026-11-29
 
 ### Changed
 - Query criteria passed to `craft.comments.fetch()` can no longer attach behaviors or event handlers to the comment query.
