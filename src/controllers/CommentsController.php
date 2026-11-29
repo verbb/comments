@@ -118,13 +118,10 @@ class CommentsController extends Controller
         $comment->setFieldValuesFromRequest('fields');
         $comment->setScenario(Comment::SCENARIO_CP);
 
-        // Is this another user’s comment?
+        // Another user’s comment can only be saved by someone who can open the edit page. Craft checks
+        // this permission for the page itself, but not for action requests.
         if (!$currentUserId || (int)$comment->userId !== (int)$currentUserId) {
-            $this->requirePermission('commentsEdit');
-
-            if ($comment->status === Comment::STATUS_TRASHED) {
-                $this->requirePermission('commentsTrash');
-            }
+            $this->requirePermission('accessPlugin-comments');
         }
 
         if (!Craft::$app->getElements()->saveElement($comment, true, false)) {

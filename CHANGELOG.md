@@ -3,7 +3,6 @@
 ## Unreleased
 
 ### Changed
-- Editing another user’s comment in the control panel now requires the “Edit other users’ comments” permission, and moving it to the trash also requires “Trash other users’ comments”. Grant these permissions to any user group that moderates comments.
 - The JSON responses for saving and trashing a comment from the front end now only include the comment’s ID, UID, owner, site, status and date, not its name, email or text.
 
 ### Fixed
