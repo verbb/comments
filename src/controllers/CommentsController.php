@@ -223,7 +223,7 @@ class CommentsController extends Controller
             return $this->asJson([
                 'success' => true,
                 'id' => $comment->id,
-                'comment' => $this->_commentData($comment),
+                'comment' => $comment,
                 'html' => $html,
                 'notice' => $notice,
             ]);
@@ -378,7 +378,7 @@ class CommentsController extends Controller
         if ($request->getAcceptsJson()) {
             return $this->asJson([
                 'success' => true,
-                'comment' => $this->_commentData($comment),
+                'comment' => $comment,
                 'id' => $comment->id,
             ]);
         }
@@ -440,7 +440,8 @@ class CommentsController extends Controller
     // =========================================================================
 
     /**
-     * The comment details a JSON response gives back, which never include the commenter's name, email or text.
+     * The comment details a failed save or trash response gives back, which never include the commenter's name,
+     * email or text. The comment may belong to someone else, so the stored values must not be returned.
      */
     private function _commentData(Comment $comment): array
     {
