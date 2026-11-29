@@ -100,16 +100,32 @@ class CommentsController extends Controller
         $request = Craft::$app->getRequest();
         $session = Craft::$app->getSession();
 
-        $commentId = $request->getParam('commentId');
+        $currentUserId = Craft::$app->getUser()->getId();
+
+        $commentId = (int)$request->getRequiredParam('commentId');
         $siteId = $request->getParam('siteId');
 
         // Ensure we only set a selection of attributes from the CP
         $comment = Comments::$plugin->comments->getCommentById($commentId, $siteId);
+
+        if (!$comment) {
+            throw new NotFoundHttpException('Comment not found.');
+        }
+
         $comment->status = $request->getParam('status', $comment->status);
         $comment->comment = $request->getParam('comment', $comment->comment);
 
         $comment->setFieldValuesFromRequest('fields');
         $comment->setScenario(Comment::SCENARIO_CP);
+
+        // Is this another user’s comment?
+        if (!$currentUserId || (int)$comment->userId !== (int)$currentUserId) {
+            $this->requirePermission('commentsEdit');
+
+            if ($comment->status === Comment::STATUS_TRASHED) {
+                $this->requirePermission('commentsTrash');
+            }
+        }
 
         if (!Craft::$app->getElements()->saveElement($comment, true, false)) {
             $session->setError(Craft::t('comments', 'Couldn’t save comment.'));
