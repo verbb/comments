@@ -8,6 +8,7 @@
 ### Fixed
 - Fixed a high-severity broken access control vulnerability.
 - Fixed a high-severity information disclosure vulnerability.
+- Fixed a high-severity missing authorization vulnerability.
 
 ## 1.9.8 - 2026-11-29 [CRITICAL]
 

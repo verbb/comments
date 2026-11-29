@@ -11,8 +11,9 @@ use Craft;
 use craft\helpers\Json;
 use craft\web\Controller;
 
-use yii\web\Response;
 use yii\base\Exception;
+use yii\web\NotFoundHttpException;
+use yii\web\Response;
 
 class CommentsController extends Controller
 {
@@ -133,10 +134,25 @@ class CommentsController extends Controller
         $request = Craft::$app->getRequest();
         $session = Craft::$app->getSession();
 
-        $commentId = $request->getParam('commentId');
+        $currentUserId = Craft::$app->getUser()->getId();
 
-        if (!Craft::$app->getElements()->deleteElementById($commentId)) {
+        // Only ever load a comment, so this can't reach any other kind of element
+        $commentId = (int)$request->getRequiredParam('commentId');
+        $comment = Comments::$plugin->getComments()->getCommentById($commentId, '*');
+
+        if (!$comment) {
+            throw new NotFoundHttpException('Comment not found.');
+        }
+
+        // Someone else's comment needs the permission, as the delete button in the control panel does
+        if (!$currentUserId || (int)$comment->userId !== (int)$currentUserId) {
+            $this->requirePermission('commentsDelete');
+        }
+
+        if (!Craft::$app->getElements()->deleteElement($comment)) {
             $session->setError(Craft::t('comments', 'Unable to delete comment.'));
+
+            return $this->redirectToPostedUrl();
         }
 
         $session->setNotice(Craft::t('comments', 'Comment deleted.'));
