@@ -56,6 +56,24 @@ class Comment extends Element
     // Static Methods
     // =========================================================================
 
+    /**
+     * Whether the request is from someone using the control panel: a control panel request by a user who
+     * can access it. Craft treats any request under the control panel's URL as a control panel request,
+     * including one to an anonymous action, so the URL alone isn't enough.
+     */
+    public static function isControlPanelUser(): bool
+    {
+        $request = Craft::$app->getRequest();
+
+        if ($request->getIsConsoleRequest() || !$request->getIsCpRequest()) {
+            return false;
+        }
+
+        $user = Craft::$app->getUser()->getIdentity();
+
+        return $user instanceof User && $user->can('accessCp');
+    }
+
     public static function displayName(): string
     {
         return Craft::t('comments', 'Comment');
@@ -982,8 +1000,8 @@ class Comment extends Element
             }
 
             // Is this user trying to edit/save/delete a comment that’s not their own?
-            // This is permissible from the CP
-            if ($this->id && !Craft::$app->getRequest()->getIsCpRequest() && !$this->_isOwnStoredComment()) {
+            // This is permissible for a control panel user
+            if ($this->id && !self::isControlPanelUser() && !$this->_isOwnStoredComment()) {
                 $this->addError('comment', Craft::t('comments', 'Unable to modify another user’s comment.'));
             }
         }
@@ -1047,8 +1065,8 @@ class Comment extends Element
             }
 
             // Is this user trying to edit/save/delete a comment that’s not their own?
-            // This is permissible from the CP
-            if ($this->id && !Craft::$app->getRequest()->getIsCpRequest() && !$this->_isOwnStoredComment()) {
+            // This is permissible for a control panel user
+            if ($this->id && !self::isControlPanelUser() && !$this->_isOwnStoredComment()) {
                 $this->addError('comment', Craft::t('comments', 'Unable to modify another user’s comment.'));
             }
         }
