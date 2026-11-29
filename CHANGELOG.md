@@ -2,8 +2,12 @@
 
 ## Unreleased
 
+### Changed
+- The JSON responses for saving and trashing a comment from the front end now only include the comment’s ID, UID, owner, site, status and date, not its name, email or text.
+
 ### Fixed
 - Fixed a high-severity broken access control vulnerability.
+- Fixed a high-severity information disclosure vulnerability.
 
 ## 1.9.8 - 2026-11-29 [CRITICAL]
 

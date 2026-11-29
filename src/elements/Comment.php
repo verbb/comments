@@ -889,12 +889,8 @@ class Comment extends Element
 
             // Is this user trying to edit/save/delete a comment that’s not their own?
             // This is permissible from the CP, for someone who can use it
-            if ($this->id && !self::isControlPanelUser()) {
-                $currentUser = Comments::$plugin->getService()->getUser();
-
-                if (empty($currentUser) || $currentUser->id !== $this->author->id) {
-                    $this->addError('comment', Craft::t('comments', 'Unable to modify another user’s comment.'));
-                }
+            if ($this->id && !self::isControlPanelUser() && !$this->_isOwnStoredComment()) {
+                $this->addError('comment', Craft::t('comments', 'Unable to modify another user’s comment.'));
             }
         }
 
@@ -943,12 +939,8 @@ class Comment extends Element
 
             // Is this user trying to edit/save/delete a comment that’s not their own?
             // This is permissible from the CP, for someone who can use it
-            if ($this->id && !self::isControlPanelUser()) {
-                $currentUser = Comments::$plugin->getService()->getUser();
-
-                if ($currentUser->id !== $this->author->id) {
-                    $this->addError('comment', Craft::t('comments', 'Unable to modify another user’s comment.'));
-                }
+            if ($this->id && !self::isControlPanelUser() && !$this->_isOwnStoredComment()) {
+                $this->addError('comment', Craft::t('comments', 'Unable to modify another user’s comment.'));
             }
         }
 
@@ -1281,6 +1273,27 @@ class Comment extends Element
 
     // Private Methods
     // =========================================================================
+
+    /**
+     * Whether the current user wrote this comment, going by the author stored for it rather than the
+     * one on this model, which a request may have changed. Guests and logged-out users never match.
+     */
+    private function _isOwnStoredComment(): bool
+    {
+        $currentUser = Comments::$plugin->getService()->getUser();
+
+        if (!$currentUser) {
+            return false;
+        }
+
+        $storedUserId = (new Query())
+            ->select(['userId'])
+            ->from([CommentRecord::tableName()])
+            ->where(['id' => $this->id])
+            ->scalar();
+
+        return $storedUserId && (int)$storedUserId === (int)$currentUser->id;
+    }
 
     private function _hasNewParent(): bool
     {
