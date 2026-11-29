@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+- Fixed a high-severity broken access control vulnerability.
+
 ## 3.0.29 - 2026-11-29 [CRITICAL]
 
 ### Fixed
