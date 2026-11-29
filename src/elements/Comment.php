@@ -38,13 +38,13 @@ class Comment extends Element
     // Constants
     // =========================================================================
 
-    const STATUS_APPROVED = 'approved';
-    const STATUS_PENDING = 'pending';
-    const STATUS_SPAM = 'spam';
-    const STATUS_TRASHED = 'trashed';
+    public const STATUS_APPROVED = 'approved';
+    public const STATUS_PENDING = 'pending';
+    public const STATUS_SPAM = 'spam';
+    public const STATUS_TRASHED = 'trashed';
 
-    const SCENARIO_CP = 'cp';
-    const SCENARIO_FRONT_END = 'frontEnd';
+    public const SCENARIO_CP = 'cp';
+    public const SCENARIO_FRONT_END = 'frontEnd';
 
     public const ACTION_SAVE = 'save';
     public const ACTION_DELETE = 'delete';
@@ -76,6 +76,24 @@ class Comment extends Element
 
     // Static Methods
     // =========================================================================
+
+    /**
+     * Whether the request is from someone using the control panel: a control panel request by a user who
+     * can access it. Craft treats any request under the control panel's URL as a control panel request,
+     * including one to an anonymous action, so the URL alone isn't enough.
+     */
+    public static function isControlPanelUser(): bool
+    {
+        $request = Craft::$app->getRequest();
+
+        if ($request->getIsConsoleRequest() || !$request->getIsCpRequest()) {
+            return false;
+        }
+
+        $user = Craft::$app->getUser()->getIdentity();
+
+        return $user instanceof User && $user->can('accessCp');
+    }
 
     public static function displayName(): string
     {
@@ -177,15 +195,19 @@ class Comment extends Element
             switch ($element['type']) {
                 case Entry::class:
                     $elementGroupPrefix = 'section';
+
                     break;
                 case Category::class:
                     $elementGroupPrefix = 'categorygroup';
+
                     break;
                 case Asset::class:
                     $elementGroupPrefix = 'volume';
+
                     break;
                 case User::class:
                     $elementGroupPrefix = 'usergroup';
+
                     break;
             }
 
@@ -272,6 +294,7 @@ class Comment extends Element
         $names[] = 'owner';
         $names[] = 'user';
         $names[] = 'author';
+
         return $names;
     }
 
@@ -312,6 +335,7 @@ class Comment extends Element
     {
         $attributes = parent::datetimeAttributes();
         $attributes[] = 'commentDate';
+
         return $attributes;
     }
 
@@ -424,6 +448,7 @@ class Comment extends Element
     public function getTimeAgo()
     {
         $diff = (new DateTime())->diff($this->commentDate);
+
         return CommentsHelper::humanDurationFromInterval($diff);
     }
 
@@ -863,8 +888,8 @@ class Comment extends Element
             }
 
             // Is this user trying to edit/save/delete a comment that’s not their own?
-            // This is permissible from the CP
-            if ($this->id && !Craft::$app->getRequest()->getIsCpRequest()) {
+            // This is permissible from the CP, for someone who can use it
+            if ($this->id && !self::isControlPanelUser()) {
                 $currentUser = Comments::$plugin->getService()->getUser();
 
                 if (empty($currentUser) || $currentUser->id !== $this->author->id) {
@@ -917,8 +942,8 @@ class Comment extends Element
             }
 
             // Is this user trying to edit/save/delete a comment that’s not their own?
-            // This is permissible from the CP
-            if ($this->id && !Craft::$app->getRequest()->getIsCpRequest()) {
+            // This is permissible from the CP, for someone who can use it
+            if ($this->id && !self::isControlPanelUser()) {
                 $currentUser = Comments::$plugin->getService()->getUser();
 
                 if ($currentUser->id !== $this->author->id) {
@@ -1230,7 +1255,7 @@ class Comment extends Element
     {
         if ($attribute === 'user') {
             $elementQuery->andWith('user');
-        } else if ($attribute === 'owner') {
+        } elseif ($attribute === 'owner') {
             $elementQuery->andWith('owner');
         } else {
             parent::prepElementQueryForTableAttribute($elementQuery, $attribute);
@@ -1246,7 +1271,7 @@ class Comment extends Element
     {
         if ($handle === 'user') {
             $this->_user = $elements[0] ?? false;
-        } else if ($handle === 'owner') {
+        } elseif ($handle === 'owner') {
             $this->_owner = $elements[0] ?? false;
         } else {
             parent::setEagerLoadedElements($handle, $elements);
