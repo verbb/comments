@@ -44,7 +44,7 @@
         "php": "^8.2",
         "craftcms/cms": "^5.10.0",
         "theiconic/name-parser": "^1.0",
-        "verbb/base": "^3.0.20",
+        "verbb/base": "^3.0.24",
         "verbb/editor": "^1.0",
         "verbb/protect": "^1.0"
     },

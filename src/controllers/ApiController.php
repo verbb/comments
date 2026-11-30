@@ -2,22 +2,19 @@
 namespace verbb\comments\controllers;
 
 use verbb\comments\Comments;
-use verbb\comments\enums\RequestProfile;
 use verbb\comments\exceptions\ApiException;
 use verbb\comments\models\AllowedOrigin;
-use verbb\comments\models\RequestSignIn;
 use verbb\comments\services\Api;
 use verbb\comments\services\Frontend;
 
 use Craft;
 use craft\base\ElementInterface;
-use craft\helpers\Json;
-use craft\web\Controller;
 
 use yii\web\Response;
 use yii\web\UploadedFile;
 
-use Throwable;
+use verbb\base\api\BaseApiController;
+use verbb\base\api\RequestProfile;
 
 /**
  * The data API, `comments/api/*`, which every thread is drawn from. Its JSON format has an API version:
@@ -25,32 +22,32 @@ use Throwable;
  * `X-Comments-Api-Version` header is refused rather than answered in a format it can't read.
  *
  * `thread`, `replies`, `comment` and `structured-data` never read who's asking, start a session or set a
- * cookie, so anyone can cache them. Everything personal comes from `viewer` and `edit`, which are never
- * cached. Writes need an `operationId`, and a repeat of one returns the first result rather than acting
- * twice.
+ * cookie, so anyone can cache them. They're built as nobody and kept in Craft's data cache, and only a
+ * build counts against the stricter limit for public reads. Everything personal comes from `viewer` and
+ * `edit`, which are never cached. Writes need an `operationId`, and a repeat of one returns the first
+ * result rather than acting twice.
  *
  * Everything else goes through the sign-in tiers in `SignIn`: the request's `X-Comments-Profile` must
  * fit the origin it came from, other origins get CORS headers only when **Allowed Origins** lists them,
  * and a front end on another site is identified by a member token or a guest session token rather than
  * a cookie. `member-token` and `revoke-member-tokens` are for a site's own server, signed with the
  * Member Token Key, and send no CORS headers, so no browser can read them.
+ *
+ * The request handling every Verbb plugin's data API shares is verbb-base's `BaseApiController`.
  */
-class ApiController extends Controller
+class ApiController extends BaseApiController
 {
     // Constants
     // =========================================================================
 
     public const API_VERSION_HEADER = 'X-Comments-Api-Version';
 
-    // Reads that never look at who's asking, answered the same to every origin.
-    private const PUBLIC_ACTIONS = ['thread', 'replies', 'comment', 'structured-data'];
-
-    // Requests from a site's own server, signed with the Member Token Key.
-    private const SIGNED_ACTIONS = ['member-token', 'revoke-member-tokens'];
-
 
     // Properties
     // =========================================================================
+
+    protected array $publicActions = ['thread', 'replies', 'comment', 'structured-data'];
+    protected array $signedActions = ['member-token', 'revoke-member-tokens'];
 
     protected array|bool|int $allowAnonymous = [
         'thread' => self::ALLOW_ANONYMOUS_LIVE,
@@ -78,72 +75,18 @@ class ApiController extends Controller
     // Public Methods
     // =========================================================================
 
-    public function beforeAction($action): bool
-    {
-        // Writes check the CSRF token themselves, in `_requireCsrf()`, so a refusal is the API's JSON
-        // error rather than Craft's error page, and so a request signed in by a header token alone can
-        // go without one. Anyone can call these actions; each one says what it needs.
-        $this->enableCsrfValidation = false;
-
-        // The data API is only for the site. A control panel URL would skip Craft's control panel
-        // access check for anonymous actions and look like a control panel request to the comment, so
-        // it's answered as an action that doesn't exist, before anything else runs.
-        if ($this->request->getIsCpRequest()) {
-            $this->response->format = Response::FORMAT_JSON;
-            $this->_error(new ApiException(Craft::t('comments', 'This can’t be shown.'), 'not_found', 404));
-
-            return false;
-        }
-
-        if (!parent::beforeAction($action)) {
-            return false;
-        }
-
-        $this->response->format = Response::FORMAT_JSON;
-        $this->response->getHeaders()
-            ->set('X-Robots-Tag', 'noindex')
-            ->set(self::API_VERSION_HEADER, (string)Frontend::API_VERSION);
-
-
-        Comments::$plugin->getSignIn()->reset();
-
-        // A browser asks before sending a request another origin couldn't make with a form. The answer
-        // ends here, without running the action.
-        if ($this->request->getIsOptions()) {
-            if (!in_array($action->id, self::SIGNED_ACTIONS, true)) {
-                Comments::$plugin->getSignIn()->preflight($this->request, $this->response, in_array($action->id, self::PUBLIC_ACTIONS, true));
-            } else {
-                $this->response->setStatusCode(204);
-                $this->response->format = Response::FORMAT_RAW;
-                $this->response->data = '';
-            }
-
-            return false;
-        }
-
-        return true;
-    }
-
-    public function afterAction($action, $result): mixed
-    {
-        // A tier 3 answer never carries a cookie, and a guest's carries their refreshed session token.
-        Comments::$plugin->getSignIn()->finish($this->response);
-
-        return parent::afterAction($action, $result);
-    }
-
     /**
      * `GET comments/api/thread`: a page of a thread, with `ownerId` or `ownerUri`, `siteId`, `sort`,
      * `limit` and `cursor`.
      */
     public function actionThread(): Response
     {
-        return $this->_public(fn(): array => Comments::$plugin->getApi()->thread(
+        return $this->publicRead(fn(): array => Comments::$plugin->getApi()->thread(
             $this->_owner(),
             $this->request->getQueryParam('sort'),
             $this->request->getQueryParam('limit'),
             $this->request->getQueryParam('cursor'),
-        ));
+        ), cachesItself: true);
     }
 
     /**
@@ -151,11 +94,11 @@ class ApiController extends Controller
      */
     public function actionReplies(): Response
     {
-        return $this->_public(fn(): array => Comments::$plugin->getApi()->replies(
+        return $this->publicRead(fn(): array => Comments::$plugin->getApi()->replies(
             $this->request->getQueryParam('parentUid'),
             $this->request->getQueryParam('limit'),
             $this->request->getQueryParam('cursor'),
-        ));
+        ), cachesItself: true);
     }
 
     /**
@@ -164,7 +107,7 @@ class ApiController extends Controller
      */
     public function actionComment(): Response
     {
-        return $this->_public(fn(): array => Comments::$plugin->getApi()->comment($this->request->getQueryParam('uid'), $this->request->getQueryParam('id')));
+        return $this->publicRead(fn(): array => Comments::$plugin->getApi()->comment($this->request->getQueryParam('uid'), $this->request->getQueryParam('id')), cachesItself: true);
     }
 
     /**
@@ -173,7 +116,7 @@ class ApiController extends Controller
      */
     public function actionStructuredData(): Response
     {
-        return $this->_public(function(): array {
+        return $this->publicRead(function(): array {
             $includeAuthors = $this->request->getQueryParam('includeAuthors');
 
             return [
@@ -185,7 +128,7 @@ class ApiController extends Controller
                     'id' => $this->request->getQueryParam('id'),
                 ]),
             ];
-        });
+        }, cachesItself: true);
     }
 
     /**
@@ -195,14 +138,14 @@ class ApiController extends Controller
      */
     public function actionViewer(): Response
     {
-        return $this->_private(function(): array {
+        return $this->viewerRead(function(): array {
             $api = Comments::$plugin->getApi();
             $api->rateLimit('viewer', $api::VIEWER_READS_PER_MINUTE);
             // Someone Craft has signed in without a cookie, such as through HTTP authentication, is
             // answered in full too, as `session` answers them. Asking doesn't start a session.
             $slim = !$api->hasSession() && !Comments::$plugin->getService()->getUser();
             $owner = $this->_owner();
-            $csrf = $slim ? null : $this->_csrf();
+            $csrf = $slim ? null : $this->csrfData();
 
             return Comments::$plugin->getApi()->viewer(
                 $owner,
@@ -222,7 +165,7 @@ class ApiController extends Controller
      */
     public function actionEdit(): Response
     {
-        return $this->_private(fn(): array => Comments::$plugin->getApi()->edit($this->request->getQueryParam('uid')));
+        return $this->viewerRead(fn(): array => Comments::$plugin->getApi()->edit($this->request->getQueryParam('uid')));
     }
 
     /**
@@ -231,7 +174,7 @@ class ApiController extends Controller
      */
     public function actionProtection(): Response
     {
-        return $this->_private(fn(): array => [
+        return $this->viewerRead(fn(): array => [
             'apiVersion' => Frontend::API_VERSION,
             'status' => 'ok',
             'protection' => $this->_limited('protection', Comments::$plugin->getApi()::PROTECTION_READS_PER_MINUTE)->protection(
@@ -240,7 +183,7 @@ class ApiController extends Controller
                 $this->request->getQueryParam('channel'),
             ),
             // Someone starting to write is the moment a guest's session and CSRF cookie begin.
-            'csrf' => $this->_csrf(),
+            'csrf' => $this->csrfData(),
         ]);
     }
 
@@ -253,11 +196,11 @@ class ApiController extends Controller
      */
     public function actionSession(): Response
     {
-        return $this->_private(function(): array {
+        return $this->viewerRead(function(): array {
             $api = $this->_limited('session', Api::SESSION_READS_PER_MINUTE);
             $hasOwner = $this->request->getQueryParam('ownerId') !== null || $this->request->getQueryParam('ownerUri') !== null;
 
-            return $api->session($hasOwner ? $this->_owner() : null, $this->_csrf());
+            return $api->session($hasOwner ? $this->_owner() : null, $this->csrfData());
         }, startGuestSession: true);
     }
 
@@ -268,7 +211,7 @@ class ApiController extends Controller
      */
     public function actionMentions(): Response
     {
-        return $this->_signedIn(function(): array {
+        return $this->signedInRequest(function(): array {
             if (!$this->request->getIsGet() && !$this->request->getIsHead() && !$this->request->getIsPost()) {
                 throw new ApiException(Craft::t('comments', 'This action only accepts GET and POST requests.'), 'method_not_allowed', 405);
             }
@@ -292,7 +235,7 @@ class ApiController extends Controller
      */
     public function actionUpload(): Response
     {
-        return $this->_signedIn(function(): array {
+        return $this->signedInRequest(function(): array {
             if (!$this->request->getIsPost()) {
                 throw new ApiException(Craft::t('comments', 'This action only accepts POST requests.'), 'method_not_allowed', 405);
             }
@@ -317,7 +260,7 @@ class ApiController extends Controller
      */
     public function actionMemberToken(): Response
     {
-        return $this->_signed('comments/api/member-token', function(array $body): array {
+        return $this->serverRequest('comments/api/member-token', function(array $body): array {
             $tokens = Comments::$plugin->getMemberTokens();
             $user = $tokens->eligibleUser($body['user'] ?? null);
             $origin = Comments::$plugin->getSignIn()->allowedOrigin(AllowedOrigin::normalize($body['origin'] ?? null));
@@ -327,7 +270,7 @@ class ApiController extends Controller
             }
 
             return $tokens->mint($user, $origin, $body['expiresIn'] ?? null);
-        });
+        }, Api::SIGNED_REQUESTS_PER_MINUTE);
     }
 
     /**
@@ -336,382 +279,61 @@ class ApiController extends Controller
      */
     public function actionRevokeMemberTokens(): Response
     {
-        return $this->_signed('comments/api/revoke-member-tokens', function(array $body): array {
+        return $this->serverRequest('comments/api/revoke-member-tokens', function(array $body): array {
             $tokens = Comments::$plugin->getMemberTokens();
             $user = $tokens->eligibleUser($body['user'] ?? null, true);
 
             return ['revoked' => $tokens->revokeForUser((int)$user->id)];
-        });
+        }, Api::SIGNED_REQUESTS_PER_MINUTE);
     }
 
     public function actionCreate(): Response
     {
-        return $this->_write('create', fn(array $body): array => Comments::$plugin->getApi()->create($body));
+        return $this->write('create', fn(array $body): array => Comments::$plugin->getApi()->create($body));
     }
 
     public function actionUpdate(): Response
     {
-        return $this->_write('update', fn(array $body): array => Comments::$plugin->getApi()->update($body));
+        return $this->write('update', fn(array $body): array => Comments::$plugin->getApi()->update($body));
     }
 
     public function actionDelete(): Response
     {
-        return $this->_write('delete', fn(array $body): array => Comments::$plugin->getApi()->delete($body));
+        return $this->write('delete', fn(array $body): array => Comments::$plugin->getApi()->delete($body));
     }
 
     public function actionVote(): Response
     {
-        return $this->_write('vote', fn(array $body): array => Comments::$plugin->getApi()->vote($body));
+        return $this->write('vote', fn(array $body): array => Comments::$plugin->getApi()->vote($body));
     }
 
     public function actionReport(): Response
     {
-        return $this->_write('report', fn(array $body): array => Comments::$plugin->getApi()->report($body));
+        return $this->write('report', fn(array $body): array => Comments::$plugin->getApi()->report($body));
     }
 
     public function actionFollow(): Response
     {
-        return $this->_write('follow', fn(array $body): array => Comments::$plugin->getApi()->follow($body));
+        return $this->write('follow', fn(array $body): array => Comments::$plugin->getApi()->follow($body));
     }
 
     public function actionModerate(): Response
     {
-        return $this->_write('moderate', fn(array $body): array => Comments::$plugin->getApi()->moderate($body));
+        return $this->write('moderate', fn(array $body): array => Comments::$plugin->getApi()->moderate($body));
+    }
+
+
+    // Protected Methods
+    // =========================================================================
+
+    protected function api(): Api
+    {
+        return Comments::$plugin->getApi();
     }
 
 
     // Private Methods
     // =========================================================================
-
-    /**
-     * A read anyone can cache. It never looks at the session, a cookie or `Authorization`, so it can
-     * answer the same for everyone, and it's limited per address so a cache is the way to serve heavy
-     * traffic.
-     *
-     * Browsers check with the server each time, through an `ETag`, so someone who has just posted sees
-     * their comment on a reload, while a CDN keeps it for a minute and, where it reads
-     * `CDN-Cache-Control`, a few more while it fetches a fresh one. While Craft takes `@web` from the
-     * request's host, nothing is shared, because a forged host header could otherwise reach everyone.
-     */
-    private function _public(callable $read): Response
-    {
-        // The same answer for every origin, so any site can read it and one cached copy serves them
-        // all. It only varies by the API version a client asks for.
-        $headers = $this->response->getHeaders();
-        $headers->set('Vary', self::API_VERSION_HEADER);
-        Comments::$plugin->getSignIn()->applyPublicCors($this->response);
-        $api = Comments::$plugin->getApi();
-
-        // Craft reads the signed-in user on every request, which opens the session and holds its lock.
-        // Nothing here needs it, so it's released straight away.
-        $session = Craft::$app->getSession();
-
-        if ($session->getIsActive()) {
-            $session->close();
-        }
-
-        try {
-            $this->_requireGet();
-            $this->_checkApiVersion();
-            $api->limitPublicRead();
-            $data = $read();
-        } catch (Throwable $e) {
-            return $this->_error($e);
-        }
-
-        // Craft marks every action request as uncacheable, and an opened session adds its own headers
-        // and cookie, none of which belong on a response anyone can share.
-        $this->_removeSessionHeaders();
-        $this->response->getCookies()->removeAll();
-        $headers->remove('Pragma');
-        $headers->remove('Expires');
-
-        if ($api->isHostDependent()) {
-            $headers->set('Cache-Control', 'private, no-cache');
-        } else {
-            $headers->set('Cache-Control', 'public, max-age=0, s-maxage=60, must-revalidate');
-            $headers->set('CDN-Cache-Control', 'max-age=60, stale-while-revalidate=300');
-        }
-
-        $etag = '"' . hash('sha256', Json::encode($data)) . '"';
-        $headers->set('ETag', $etag);
-
-        if ($this->_matchesEtag($etag)) {
-            $this->response->setStatusCode(304);
-            $this->response->format = Response::FORMAT_RAW;
-            $this->response->data = '';
-
-            return $this->response;
-        }
-
-        return $this->asJson($data);
-    }
-
-    /**
-     * Whether the request's `If-None-Match` names this ETag. The comparison is weak, as the standard
-     * says it must be for `If-None-Match`, because a server compressing the response, such as nginx
-     * with gzip, sends it on as `W/"…"`, and the browser asks with that.
-     */
-    private function _matchesEtag(string $etag): bool
-    {
-        $header = trim((string)$this->request->getHeaders()->get('If-None-Match'));
-
-        if ($header === '') {
-            return false;
-        }
-
-        if ($header === '*') {
-            return true;
-        }
-
-        foreach (explode(',', $header) as $candidate) {
-            $candidate = trim($candidate);
-
-            if (str_starts_with($candidate, 'W/')) {
-                $candidate = substr($candidate, 2);
-            }
-
-            if ($candidate === $etag) {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    /**
-     * PHP sends these itself when a session starts, outside Craft's response, so they're taken back
-     * here. There are none to take back from the command line.
-     */
-    private function _removeSessionHeaders(): void
-    {
-        if (PHP_SAPI === 'cli' || headers_sent()) {
-            return;
-        }
-
-        header_remove('Set-Cookie');
-        header_remove('Expires');
-        header_remove('Pragma');
-        header_remove('Cache-Control');
-    }
-
-    /**
-     * A read for one person, which is never stored anywhere.
-     */
-    private function _private(callable $read, bool $startGuestSession = false): Response
-    {
-        try {
-            // The origin is checked first, so a listed origin can read every refusal after it.
-            $signIn = $this->_begin();
-            $this->_requireGet();
-            $this->_checkApiVersion();
-            $this->_identify($signIn, $startGuestSession);
-            $response = $this->asJson($read());
-        } catch (Throwable $e) {
-            return $this->_error($e);
-        }
-
-        $this->_noStore();
-
-        return $response;
-    }
-
-    /**
-     * A request for someone signed in that may be a `GET` or a `POST`, such as Editor's, with the CSRF
-     * token checked on `$checkCsrf` for cookie sign-ins.
-     */
-    private function _signedIn(callable $handle, bool $checkCsrf): Response
-    {
-        try {
-            $signIn = $this->_begin();
-            $this->_checkApiVersion();
-            $this->_identify($signIn);
-
-            if ($checkCsrf) {
-                $this->_requireCsrf();
-            }
-
-            $response = $this->asJson($handle());
-        } catch (Throwable $e) {
-            return $this->_error($e, true);
-        }
-
-        $this->_noStore();
-
-        return $response;
-    }
-
-    /**
-     * A request from a site's own server, signed with the Member Token Key. It reads no session or
-     * cookie and sets none, and carries no CORS headers.
-     */
-    private function _signed(string $route, callable $handle): Response
-    {
-        $session = Craft::$app->getSession();
-
-        if ($session->getIsActive()) {
-            $session->close();
-        }
-
-        try {
-            if (!$this->request->getIsPost()) {
-                throw new ApiException(Craft::t('comments', 'This action only accepts POST requests.'), 'method_not_allowed', 405);
-            }
-
-            $this->_checkApiVersion();
-            // Signed requests come from a site's own server, which can make many for a busy site, but
-            // not without limit.
-            Comments::$plugin->getApi()->rateLimit($route, Api::SIGNED_REQUESTS_PER_MINUTE);
-            $body = Comments::$plugin->getMemberTokens()->verifySignedRequest($this->request, $route);
-            $response = $this->asJson([
-                'apiVersion' => Frontend::API_VERSION,
-                'status' => 'ok',
-                ...$handle($body),
-            ]);
-        } catch (Throwable $e) {
-            $response = $this->_error($e);
-        }
-
-        $this->_noStore();
-        $this->response->getCookies()->removeAll();
-        $this->_removeSessionHeaders();
-
-        return $response;
-    }
-
-    /**
-     * Check the request's profile against its origin, which also sets the answer's CORS headers.
-     */
-    private function _begin(): RequestSignIn
-    {
-        return Comments::$plugin->getSignIn()->begin($this->request, $this->response);
-    }
-
-    /**
-     * Work out who a request that passed `_begin()` identifies. A tier 3 request is identified by its
-     * token alone.
-     */
-    private function _identify(RequestSignIn $signIn, bool $startGuestSession = false): void
-    {
-        Comments::$plugin->getSignIn()->identify($signIn, $this->request, $startGuestSession);
-    }
-
-    /**
-     * Cookie sign-ins need the CSRF token on anything that changes something, because another page
-     * on the same site can make the browser send its cookies. A request identified only by a header
-     * token doesn't: no other page can make the browser send that.
-     */
-    private function _requireCsrf(): void
-    {
-        if (Comments::$plugin->getSignIn()->usesHeaderToken()) {
-            return;
-        }
-
-        if (!$this->request->validateCsrfToken()) {
-            throw new ApiException(Craft::t('comments', 'Your session expired. Refresh the page and try again.'), 'csrf_failed', 403);
-        }
-    }
-
-    /**
-     * A write, with its CSRF token checked and its `operationId` remembered, so a repeat returns the
-     * first result marked `replayed` rather than acting twice. Failures aren't remembered, so a retry
-     * after one, such as with fresh protection, is carried out.
-     */
-    private function _write(string $name, callable $write): Response
-    {
-        try {
-            $signIn = $this->_begin();
-
-            if (!$this->request->getIsPost()) {
-                throw new ApiException(Craft::t('comments', 'This action only accepts POST requests.'), 'method_not_allowed', 405);
-            }
-
-            $this->_checkApiVersion();
-            $this->_identify($signIn);
-            $this->_requireCsrf();
-
-            // A guest on another site writes as the guest their session token names, which they get
-            // from `session` first, as a guest here gets their CSRF token.
-            if ($signIn->profile === RequestProfile::CrossOriginPublic && $signIn->guestSecret === null) {
-                throw new ApiException(Craft::t('comments', 'Your session expired. Refresh the page and try again.'), 'session_expired', 401);
-            }
-
-            $body = $this->request->getBodyParams();
-            [$result, $replayed] = Comments::$plugin->getApi()->once($name, $body['operationId'] ?? null, fn(): array => [
-                'apiVersion' => Frontend::API_VERSION,
-                'status' => 'ok',
-                ...$write($body),
-            ]);
-        } catch (Throwable $e) {
-            return $this->_error($e);
-        }
-
-        $this->_noStore();
-
-        return $this->asJson([...$result, 'replayed' => $replayed]);
-    }
-
-    /**
-     * `$forEditor` adds the message at the top level, where Editor reads a refusal's reason, for the
-     * mentions and upload actions it calls.
-     */
-    private function _error(Throwable $e, bool $forEditor = false): Response
-    {
-        $api = Comments::$plugin->getApi();
-        $error = $api->errorFor($e);
-
-        if ($error->errorCode === 'server_error') {
-            Craft::$app->getErrorHandler()->logException($e);
-        }
-
-        $this->_noStore();
-        $headers = $this->response->getHeaders();
-
-        if ($error->retryAfter !== null) {
-            $headers->set('Retry-After', (string)$error->retryAfter);
-        }
-
-        $this->response->setStatusCode($error->httpStatus);
-        $data = $api->errorData($error);
-
-        if ($forEditor) {
-            $data['message'] = $error->getMessage();
-        }
-
-        return $this->asJson($data);
-    }
-
-    /**
-     * Set last, because asking Craft for a CSRF token marks the response uncacheable in its own words.
-     */
-    private function _noStore(): void
-    {
-        $headers = $this->response->getHeaders();
-        $headers->remove('Pragma');
-        $headers->remove('Expires');
-        $headers->set('Cache-Control', 'private, no-store');
-    }
-
-    private function _requireGet(): void
-    {
-        if (!$this->request->getIsGet() && !$this->request->getIsHead()) {
-            throw new ApiException(Craft::t('comments', 'This action only accepts GET requests.'), 'method_not_allowed', 405);
-        }
-    }
-
-    /**
-     * A client naming an API version this server doesn't serve is told so, rather than sent JSON in a
-     * format it can't read. A request that names none, such as from a server-side script, gets the
-     * current one.
-     */
-    private function _checkApiVersion(): void
-    {
-        $version = $this->request->getHeaders()->get(self::API_VERSION_HEADER);
-
-        if ($version !== null && trim((string)$version) !== (string)Frontend::API_VERSION) {
-            throw new ApiException(Craft::t('comments', 'This site serves version {version} of the comments API.', ['version' => Frontend::API_VERSION]), 'unsupported_api_version', 400);
-        }
-    }
 
     private function _owner(): ElementInterface
     {
@@ -731,21 +353,5 @@ class ApiController extends Controller
         $api->rateLimit($bucket, $limit);
 
         return $api;
-    }
-
-    /**
-     * The CSRF token for a cookie sign-in, or null for one by header token, which has no cookie to
-     * match it against and doesn't need one.
-     */
-    private function _csrf(): ?array
-    {
-        if (Comments::$plugin->getSignIn()->usesHeaderToken()) {
-            return null;
-        }
-
-        return [
-            'name' => $this->request->csrfParam,
-            'value' => $this->request->getCsrfToken(),
-        ];
     }
 }

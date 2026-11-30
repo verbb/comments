@@ -4,6 +4,8 @@ namespace verbb\comments;
 use verbb\comments\base\PluginTrait;
 use verbb\comments\elements\Comment;
 use verbb\comments\elements\db\CommentQuery as CommentElementQuery;
+use verbb\comments\enums\RequestProfile;
+use verbb\comments\exceptions\ApiException;
 use verbb\comments\fieldlayoutelements\CommentsField as CommentsFieldLayoutElement;
 use verbb\comments\fields\CommentsField;
 use verbb\comments\gql\interfaces\CommentInterface;
@@ -16,11 +18,16 @@ use verbb\comments\helpers\CommentsHelper;
 use verbb\comments\helpers\EditorContexts;
 use verbb\comments\helpers\ProjectConfigData;
 use verbb\comments\integrations\CommentFeedMeElement;
+use verbb\comments\models\RequestSignIn;
 use verbb\comments\models\Settings;
 use verbb\comments\services\Comments as CommentsService;
 use verbb\comments\services\MemberTokens;
 use verbb\comments\variables\CommentsVariable;
 use verbb\comments\widgets\Comments as CommentsWidget;
+
+use verbb\base\api\ApiException as BaseApiException;
+use verbb\base\api\RequestProfile as BaseRequestProfile;
+use verbb\base\api\RequestSignIn as BaseRequestSignIn;
 
 use Craft;
 use craft\base\ElementInterface;
@@ -145,6 +152,20 @@ class Comments extends Plugin
         parent::init();
 
         self::$plugin = $this;
+
+        // The data API's exception, request profile and sign-in moved to verbb-base, and their Comments
+        // names are aliases. They're declared here, because Composer's classmap has no entry for a file
+        // that only declares an alias, and PHP doesn't autoload a class for `catch`, `instanceof` or a type
+        // check. The alias files stay for anything that names them before the plugin starts.
+        foreach ([
+            BaseApiException::class => ApiException::class,
+            BaseRequestProfile::class => RequestProfile::class,
+            BaseRequestSignIn::class => RequestSignIn::class,
+        ] as $class => $alias) {
+            if (!class_exists($alias, false)) {
+                class_alias($class, $alias);
+            }
+        }
 
         $this->_bootstrapEditor();
 

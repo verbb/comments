@@ -1191,7 +1191,7 @@ it('limits moderation by token to the member it signed in', function() {
         'allowedOrigin' => new AllowedOrigin(['origin' => SIGN_IN_TIER3, 'memberTokens' => true]),
         'user' => $moderator,
     ]);
-    $property = new ReflectionProperty($signIn, '_current');
+    $property = new ReflectionProperty(verbb\base\api\SignIn::class, '_current');
     $property->setValue($signIn, $current);
 
     try {
@@ -1561,7 +1561,7 @@ it('reuses the guest identity another request made at the same moment (L9)', fun
     $secret = Comments::$plugin->getIdentities()->generateGuestToken();
     $hash = Comments::$plugin->getIdentities()->hashGuestToken($secret);
     $signIn = Comments::$plugin->getSignIn();
-    (new ReflectionProperty($signIn, '_current'))->setValue($signIn, new RequestSignIn([
+    (new ReflectionProperty(verbb\base\api\SignIn::class, '_current'))->setValue($signIn, new RequestSignIn([
         'profile' => RequestProfile::CrossOriginPublic,
         'origin' => SIGN_IN_GUESTS,
         'guestSecret' => $secret,

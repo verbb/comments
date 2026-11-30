@@ -7,7 +7,6 @@ use verbb\comments\enums\CommentSort;
 use verbb\comments\enums\ContentFormat;
 use verbb\comments\enums\InteractionType;
 use verbb\comments\enums\ModerationState;
-use verbb\comments\enums\RequestProfile;
 use verbb\comments\enums\SubscriptionType;
 use verbb\comments\events\DefineCommentDataEvent;
 use verbb\comments\events\DefineViewerDataEvent;
@@ -26,7 +25,6 @@ use verbb\comments\records\Conversation as ConversationRecord;
 use verbb\comments\records\Identity as IdentityRecord;
 
 use Craft;
-use craft\base\Component;
 use craft\base\ElementInterface;
 use craft\db\Query;
 use craft\db\Table;
@@ -35,6 +33,7 @@ use craft\helpers\DateTimeHelper;
 use craft\helpers\Json;
 use craft\helpers\UrlHelper;
 use craft\models\Site;
+use craft\web\Request;
 
 use yii\base\UserException;
 use yii\caching\TagDependency;
@@ -48,7 +47,11 @@ use Throwable;
 
 use verbb\editor\Editor;
 use verbb\editor\enums\Capability;
+use verbb\protect\helpers\Ip;
 use verbb\protect\models\RequestSignals;
+
+use verbb\base\api\Api as BaseApi;
+use verbb\base\api\RequestProfile;
 
 /**
  * The data API's responses, built from the same view objects as the thread, so the JSON and the thread
@@ -57,8 +60,12 @@ use verbb\protect\models\RequestSignals;
  * Reads are split in two. `thread()`, `replies()`, `comment()` and `structuredData()` never look at who's
  * asking, so they're cached in Craft's data cache and by anyone downstream. `viewer()` and `edit()` carry
  * everything personal and are never cached. Writes act for the person asking and return what changed.
+ *
+ * The parts every Verbb plugin's data API shares, such as the error JSON, rate limits, `operationId`
+ * replay and the sign-in tiers, come from verbb-base's `verbb\base\api\Api`, set up for Comments'
+ * names, settings and messages.
  */
-class Api extends Component
+class Api extends BaseApi
 {
     // Constants
     // =========================================================================
@@ -86,7 +93,6 @@ class Api extends Component
     public const MAX_COMMENTS = 200;
     public const MAX_VIEWER_UIDS = 200;
     public const STRUCTURED_DATA_LIMIT_DEFAULT = 20;
-    public const PUBLIC_READS_PER_MINUTE = 120;
 
     /** The `moderate` actions, mapped to the moderation service's decisions. */
     public const MODERATION_ACTIONS = [
@@ -233,9 +239,6 @@ class Api extends Component
     /** The longest a report's details can be. */
     public const REPORT_DETAILS_MAX = 2000;
 
-    /** Reads a minute from one address, answered from the cache or not. */
-    public const CACHED_READS_PER_MINUTE = 1200;
-
     /** `viewer` and `protection` reads a minute from one address. */
     public const VIEWER_READS_PER_MINUTE = 600;
     public const PROTECTION_READS_PER_MINUTE = 120;
@@ -250,17 +253,34 @@ class Api extends Component
     public const MENTION_QUERY_MAX = 200;
 
     private const VERSION_KEY = 'comments:api:version';
-
-    /** How long a write's result is kept for a repeat of its `operationId`. */
-    private const REPLAY_DURATION = 600;
-
-    private const CURSOR_VERSION = 1;
-    private const CURSOR_MAX_LENGTH = 512;
     private const CACHE_DURATION = 3600;
+
+    // verbb-base's messages that Comments has always worded for itself, so released text and its
+    // translations stay the same.
+    private const MESSAGES = [
+        'This site serves version {version} of this API.' => 'This site serves version {version} of the comments API.',
+        'This request names a profile the API doesn’t know.' => 'This request names a profile the comments API doesn’t know.',
+        'This site doesn’t accept requests from here.' => 'This site doesn’t accept comments requests from here.',
+    ];
 
 
     // Properties
     // =========================================================================
+
+    public string $handle = 'comments';
+    public string $name = 'Comments';
+    public int $version = Frontend::API_VERSION;
+    public ?string $tokenPrefix = MemberTokens::TOKEN_PREFIX;
+
+    /** Comments' own error codes, beside the ones every plugin's data API shares. */
+    public array $errorCategories = [
+        'file_type_not_allowed' => 'validation',
+        'file_too_large' => 'validation',
+        'too_many_files' => 'validation',
+        'blocked' => 'policy',
+        'closed' => 'policy',
+        'edit_window_passed' => 'policy',
+    ];
 
     /** The site a response is being built for, so its language is used. */
     private ?Site $_site = null;
@@ -1277,46 +1297,6 @@ class Api extends Component
     }
 
     /**
-     * Carry out a write once per `operationId`. The result is remembered for ten minutes against the
-     * person making it and the kind of write, and a repeat returns it with `true` for replayed instead
-     * of acting twice, which covers double clicks, retries after a dropped connection and two copies of
-     * the script. REST and GraphQL each keep their own, because their answers differ in shape. Failures
-     * aren't remembered, so a retry after one, such as with fresh protection, is carried out.
-     */
-    public function once(string $name, mixed $operationId, callable $write, string $transport = 'rest'): array
-    {
-        if (!is_string($operationId) || !preg_match('/^[A-Za-z0-9_-]{8,128}$/', $operationId)) {
-            throw new ApiException(Craft::t('comments', 'Every change needs an operation ID.'), 'validation_failed', 422, [
-                'operationId' => [Craft::t('comments', 'Every change needs an operation ID.')],
-            ]);
-        }
-
-        $key = 'comments:api:operation:' . hash('sha256', implode('|', [$this->_actorKey(), $transport, $name, $operationId]));
-        $cache = Craft::$app->getCache();
-        $mutex = Craft::$app->getMutex();
-
-        // Two copies of the same write arriving together wait for each other rather than both acting.
-        $locked = $mutex->acquire($key, 10);
-
-        try {
-            $replay = $cache->get($key);
-
-            if (is_array($replay) && array_key_exists('result', $replay)) {
-                return [$replay['result'], true];
-            }
-
-            $result = $write();
-            $cache->set($key, ['result' => $result], self::REPLAY_DURATION);
-
-            return [$result, false];
-        } finally {
-            if ($locked) {
-                $mutex->release($key);
-            }
-        }
-    }
-
-    /**
      * One comment as the data API describes it to the person asking: in the state they see it in, with
      * their permissions and, for a moderator, what they can decide unless `$withModeration` is off.
      * GraphQL's `commentsData` gives this.
@@ -1380,46 +1360,6 @@ class Api extends Component
     }
 
     /**
-     * Refuse a visitor's public reads beyond the limits, keyed by their address alone so the limit never
-     * depends on cookies. Reads that have to be built count against `PUBLIC_READS_PER_MINUTE`, and every
-     * read, including ones answered from the cache, against a looser `CACHED_READS_PER_MINUTE`, so a
-     * site's own server rendering many pages from one address isn't refused while the cache answers it.
-     * Behind a proxy, the address comes from `trustedHosts`.
-     */
-    public function limitPublicRead(bool $built = false): void
-    {
-        $this->rateLimit($built ? 'built' : 'reads', $built ? self::PUBLIC_READS_PER_MINUTE : self::CACHED_READS_PER_MINUTE);
-    }
-
-    /**
-     * A per-address limit of `$limit` requests a minute for one kind of request. IPv6 addresses are
-     * counted by their /64, which is what one visitor usually has.
-     */
-    public function rateLimit(string $bucket, int $limit): void
-    {
-        $ipAddress = RequestSignals::fromRequest(Craft::$app->getRequest())->ipAddress;
-
-        if (!$ipAddress) {
-            return;
-        }
-
-        $binary = @inet_pton($ipAddress);
-
-        if ($binary !== false && strlen($binary) === 16) {
-            $ipAddress = bin2hex(substr($binary, 0, 8)) . '::/64';
-        }
-
-        $cache = Craft::$app->getCache();
-        $key = 'comments:api:rate:' . $bucket . ':' . hash('sha256', $ipAddress) . ':' . intdiv(DateTimeHelper::currentTimeStamp(), 60);
-        $count = (int)$cache->get($key) + 1;
-        $cache->set($key, $count, 60);
-
-        if ($count > $limit) {
-            throw new ApiException(Craft::t('comments', 'Please wait before trying again.'), 'rate_limited', 429, retryAfter: 60 - DateTimeHelper::currentTimeStamp() % 60);
-        }
-    }
-
-    /**
      * Forget every cached public response, for changes that aren't element saves, such as votes, and
      * move the data version on. Inside a database transaction it happens again once the outermost one
      * commits, because a read in between could cache data from before the change.
@@ -1475,35 +1415,65 @@ class Api extends Component
         };
     }
 
+
     /**
-     * The JSON for an error, as every `comments/api` response and GraphQL's extensions give it.
+     * The plugin's sign-in tiers, so the data API, GraphQL and Twig all read the same request's sign-in.
      */
-    public function errorData(ApiException $error): array
+    public function getSignIn(): SignIn
     {
-        return [
-            'apiVersion' => Frontend::API_VERSION,
-            'status' => 'error',
-            'errors' => [[
-                'category' => $this->_errorCategory($error->errorCode),
-                'code' => $error->errorCode,
-                'message' => $error->getMessage(),
-                'fieldErrors' => $error->fieldErrors ?: new stdClass(),
-                'recoverable' => in_array($error->errorCode, ['validation_failed', 'protection_required', 'protection_expired', 'rate_limited', 'csrf_failed', 'token_expired', 'session_expired', 'conflict', 'protection_unavailable'], true),
-                'retryAfter' => $error->retryAfter,
-            ]],
-        ];
+        return CommentsPlugin::$plugin->getSignIn();
     }
 
+    /**
+     * Member tokens in Comments' own tables, `comments_member_tokens` and
+     * `comments_member_token_nonces`, starting `cmt_`.
+     */
+    public function getMemberTokens(): MemberTokens
+    {
+        return CommentsPlugin::$plugin->getMemberTokens();
+    }
 
-    // Private Methods
-    // =========================================================================
+    /**
+     * The **Allowed Origins** setting, with each origin's own challenge keys.
+     */
+    public function allowedOrigins(): array
+    {
+        return CommentsPlugin::$plugin->getSettings()->getAllowedOrigins();
+    }
+
+    /**
+     * The **Member Token Key**, then the previous one while it's being rotated out.
+     */
+    public function memberTokenKeys(): array
+    {
+        return CommentsPlugin::$plugin->getSettings()->getMemberTokenKeys();
+    }
+
+    /**
+     * The visitor's address as Protect reads it, which Comments' rate limits and spam checks share.
+     */
+    public function clientIp(): ?string
+    {
+        $request = Craft::$app->getRequest();
+
+        return $request instanceof Request ? Ip::clientIp($request) : null;
+    }
+
+    /**
+     * A guest on another site gets the same kind of secret as a guest's cookie here, which their
+     * identity is stored against.
+     */
+    public function newGuestSecret(): string
+    {
+        return CommentsPlugin::$plugin->getIdentities()->generateGuestToken();
+    }
 
     /**
      * Who's making a write, for remembering its result. A guest is known by their CSRF cookie, which
      * every browser write needs and which stays the same while their first comment gives them a guest
      * cookie, then by their session or guest cookie, and last by their address.
      */
-    private function _actorKey(): string
+    public function actorKey(): string
     {
         $user = $this->_user();
 
@@ -1546,6 +1516,19 @@ class Api extends Component
 
         return 'ip:' . hash('sha256', (string)$request->getUserIP());
     }
+
+
+    /**
+     * A message in Comments' translation category, in the words Comments has always used.
+     */
+    public function t(string $message, array $params = []): string
+    {
+        return Craft::t('comments', self::MESSAGES[$message] ?? $message, $params);
+    }
+
+
+    // Private Methods
+    // =========================================================================
 
     /**
      * Where a guest signs in to comment as a member: Craft's own sign-in page, unless the guest is on
@@ -1709,17 +1692,6 @@ class Api extends Component
     }
 
     /**
-     * Whether Craft works out the site's URLs from the request's own host, which `X-Forwarded-Host` can
-     * change. Nothing built then can be shared between visitors.
-     */
-    public function isHostDependent(): bool
-    {
-        $request = Craft::$app->getRequest();
-
-        return $request instanceof \craft\web\Request && $request->isWebAliasSetDynamically;
-    }
-
-    /**
      * A stamp that changes whenever cached public data does. A thread carries the stamp it was built
      * with as `threadVersion`, and `viewer` gives the current one under the same name, so a client can tell
      * when a CDN or the browser served it an older thread, such as just after its own comment.
@@ -1875,7 +1847,7 @@ class Api extends Component
      */
     private function _encodeCursor(array $payload): string
     {
-        $signed = Craft::$app->getSecurity()->hashData(Json::encode(['v' => self::CURSOR_VERSION, ...$payload]));
+        $signed = Craft::$app->getSecurity()->hashData(Json::encode(['v' => static::CURSOR_VERSION, ...$payload]));
 
         return rtrim(strtr(base64_encode($signed), '+/', '-_'), '=');
     }
@@ -1884,7 +1856,7 @@ class Api extends Component
     {
         $invalid = new ApiException(Craft::t('comments', 'That page link isn’t valid any more. Load the comments again.'), 'invalid_cursor', 400);
 
-        if (!is_string($cursor) || $cursor === '' || strlen($cursor) > self::CURSOR_MAX_LENGTH) {
+        if (!is_string($cursor) || $cursor === '' || strlen($cursor) > static::CURSOR_MAX_LENGTH) {
             throw $invalid;
         }
 
@@ -1892,7 +1864,7 @@ class Api extends Component
         $json = $decoded !== false ? Craft::$app->getSecurity()->validateData($decoded) : false;
         $data = is_string($json) ? Json::decodeIfJson($json) : null;
 
-        if (!is_array($data) || ($data['v'] ?? null) !== self::CURSOR_VERSION) {
+        if (!is_array($data) || ($data['v'] ?? null) !== static::CURSOR_VERSION) {
             throw $invalid;
         }
 
@@ -3166,17 +3138,4 @@ class Api extends Component
         return $mapped;
     }
 
-    private function _errorCategory(string $code): string
-    {
-        return match ($code) {
-            'validation_failed', 'file_type_not_allowed', 'file_too_large', 'too_many_files' => 'validation',
-            'protection_required', 'protection_expired', 'challenge_failed', 'possible_spam', 'protection_unavailable' => 'protection',
-            'rate_limited' => 'rate',
-            'sign_in_required', 'token_expired', 'token_revoked', 'session_expired', 'origin_not_allowed', 'csrf_failed', 'signature_invalid', 'user_not_eligible' => 'auth',
-            'forbidden', 'blocked', 'closed', 'edit_window_passed' => 'policy',
-            'not_found', 'conflict' => 'state',
-            'server_error' => 'server',
-            default => 'request',
-        };
-    }
 }

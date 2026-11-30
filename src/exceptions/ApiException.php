@@ -1,24 +1,12 @@
 <?php
 namespace verbb\comments\exceptions;
 
-use yii\base\UserException;
-
 /**
  * An error the data API returns as JSON, with its stable code, HTTP status and any field errors keyed
- * by field (`content`, `guest.name`, `fields.<handle>`).
+ * by field (`content`, `guest.name`, `fields.<handle>`). It moved to verbb-base with the rest of the
+ * shared data API code, and this name stays as an alias of `verbb\base\api\ApiException`, so catching
+ * either name catches every data API error.
  */
-class ApiException extends UserException
-{
-    // Public Methods
-    // =========================================================================
-
-    public function __construct(
-        string $message,
-        public readonly string $errorCode,
-        public readonly int $httpStatus = 400,
-        public readonly array $fieldErrors = [],
-        public readonly ?int $retryAfter = null,
-    ) {
-        parent::__construct($message);
-    }
+if (!class_exists('verbb\comments\exceptions\ApiException', false)) {
+    class_alias(\verbb\base\api\ApiException::class, 'verbb\comments\exceptions\ApiException');
 }

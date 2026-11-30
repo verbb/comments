@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+- Comments now requires Verbb Base 3.0.24 or later, and its data API runs on the shared code there. The endpoints, headers, JSON, error codes and messages, guest session tokens and member tokens are unchanged. `verbb\comments\exceptions\ApiException`, `verbb\comments\enums\RequestProfile` and `verbb\comments\models\RequestSignIn` are now aliases of their `verbb\base\api` classes, so code using either name keeps working.
+- Data API responses now send `X-Content-Type-Options: nosniff`.
+
 ## 4.0.1 - 2026-11-29
 
 ### Changed
