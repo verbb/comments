@@ -36,6 +36,8 @@ You set your own values on the same root element, with the `[data-comments-root]
 
 One thing that doesn't work is setting the tokens on `:root` or `body`. The thread's root sets every token itself, and an element's own value always beats one it would inherit from further up the page, so tokens set higher up never reach the thread.
 
+**Accent Color**, **Corners** and **Font** under **Comments** → **Settings** → **Appearance** cover the simplest brand changes without any CSS, and the tokens you set in this guide win over them. Wattle & Gum needs more than they offer, so this guide leaves them at their defaults.
+
 When a token doesn't cover what you want to change, every element in the thread also has a class name starting with `comments__`, such as `comments__author-name` for a commenter's name. These class names stay the same between releases, so they're safe to write rules against. You'll use a few of them later in the guide.
 
 [Theming](docs:template-guides/theming) lists every token with its light and dark defaults, and is worth keeping open in another tab while you work.

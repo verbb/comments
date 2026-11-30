@@ -1,8 +1,91 @@
 {% import '_includes/forms' as forms %}
 {% import 'verbb-base/_macros' as macros %}
 
+{# The theme and the brand controls on the left and a live preview of the thread on the right, stacking on narrow
+   screens. The preview's page sits outside the settings namespace, in `settings/index`. #}
+<div class="comments-appearance" data-comments-appearance data-defaults="{{ appearance.defaults | json_encode | e('html_attr') }}" data-preview="{{ appearance.preview | json_encode | e('html_attr') }}">
+    <div class="comments-appearance__controls">
+        <p class="light">{{ 'How the comment thread looks on your site. These apply to every site, and your own CSS still wins.' | t('comments') }}</p>
+
+        {{ forms.buttonGroupField({
+            first: true,
+            label: 'Theme' | t('comments'),
+            instructions: '“Auto” follows the visitor’s color scheme. “None” loads only the base styles the thread needs to work, for sites providing their own look.' | t('comments'),
+            id: 'theme',
+            name: 'theme',
+            value: settings.theme,
+            options: [
+                { label: 'Light' | t('comments'), value: 'light' },
+                { label: 'Dark' | t('comments'), value: 'dark' },
+                { label: 'Auto' | t('comments'), value: 'auto' },
+                { label: 'None' | t('comments'), value: 'none' },
+            ],
+            warning: macros.configWarning('theme', 'comments'),
+            errors: settings.getErrors('theme'),
+        }) }}
+
+        {# None adds no theme, so the settings that feed it are hidden until another theme is chosen. #}
+        <p class="notice with-icon{{ settings.theme != 'none' ? ' hidden' }}" data-comments-appearance-unstyled>{{ 'Comments loads only its base styles, so the thread shows its plain markup for your own CSS to style.' | t('comments') }}</p>
+
+        <div{{ settings.theme == 'none' ? ' class="hidden"' }} data-comments-appearance-styled>
+            {{ forms.colorField({
+                label: 'Accent Color' | t('comments'),
+                instructions: 'Buttons, links, selected controls and focus rings. Comments picks a readable text color for it, and a shade of it that reads well for links. Leave blank for the theme’s own blue.' | t('comments'),
+                id: 'accentColor',
+                name: 'accentColor',
+                value: settings.accentColor,
+                warning: macros.configWarning('accentColor', 'comments'),
+                errors: settings.getErrors('accentColor'),
+            }) }}
+
+            {{ forms.buttonGroupField({
+                label: 'Corners' | t('comments'),
+                instructions: 'How round the comment box, cards and menus are. Pill-shaped buttons stay round.' | t('comments'),
+                id: 'corners',
+                name: 'corners',
+                value: settings.corners,
+                options: [
+                    { label: 'Square' | t('comments'), value: 'square' },
+                    { label: 'Soft' | t('comments'), value: 'soft' },
+                    { label: 'Round' | t('comments'), value: 'round' },
+                ],
+                warning: macros.configWarning('corners', 'comments'),
+                errors: settings.getErrors('corners'),
+            }) }}
+
+            {{ forms.buttonGroupField({
+                label: 'Font' | t('comments'),
+                instructions: 'Use your site’s font so the thread fits in, or the system font.' | t('comments'),
+                id: 'font',
+                name: 'font',
+                value: settings.font,
+                options: [
+                    { label: 'Your site’s font' | t('comments'), value: 'site' },
+                    { label: 'System font' | t('comments'), value: 'system' },
+                ],
+                warning: macros.configWarning('font', 'comments'),
+                errors: settings.getErrors('font'),
+            }) }}
+        </div>
+
+        <div class="buttons comments-appearance__buttons">
+            <button type="button" class="btn" data-comments-appearance-reset>{{ 'Reset to Defaults' | t('comments') }}</button>
+            <button type="button" class="btn{{ settings.theme == 'none' ? ' hidden' }}" data-comments-appearance-copy data-css="{{ appearance.tokenCss }}" data-copied="{{ 'Copied the CSS.' | t('comments') }}">{{ 'Copy as CSS' | t('comments') }}</button>
+        </div>
+    </div>
+
+    <div class="comments-appearance__preview">
+        <h2 class="comments-appearance__preview-title">{{ 'Preview' | t('comments') }}</h2>
+        <pk-browser-frame url="{{ siteUrl() | replace('/^https?:\\/\\//', '') | trim('/') }}" devices desktop-label="{{ 'Desktop' | t('comments') }}" tablet-label="{{ 'Tablet' | t('comments') }}" phone-label="{{ 'Phone' | t('comments') }}">
+            <iframe class="comments-appearance__frame" title="{{ 'Appearance preview' | t('comments') }}" data-comments-appearance-frame></iframe>
+        </pk-browser-frame>
+        <p class="light comments-appearance__note">{{ 'Sample comments drawn by the thread’s own script and stylesheet, following the settings as you change them. With Your site’s font, the preview stands in a plain sans-serif for your site’s own font.' | t('comments') }}</p>
+    </div>
+</div>
+
+<hr>
+
 {{ forms.selectField({
-    first: true,
     label: 'Frontend Comment Order' | t('comments'),
     instructions: 'The default order comments are displayed on the public site.' | t('comments'),
     name: 'orderBy',
@@ -12,20 +95,6 @@
         { label: 'Oldest first' | t('comments'), value: 'asc' },
     ],
     warning: macros.configWarning('orderBy', 'comments'),
-}) }}
-
-{{ forms.selectField({
-    label: 'Theme' | t('comments'),
-    instructions: '“Auto” follows the visitor’s color scheme. “None” loads only the base styles the thread needs to work, for sites providing their own look.' | t('comments'),
-    name: 'theme',
-    value: settings.theme,
-    options: [
-        { label: 'Light' | t('comments'), value: 'light' },
-        { label: 'Dark' | t('comments'), value: 'dark' },
-        { label: 'Auto' | t('comments'), value: 'auto' },
-        { label: 'None' | t('comments'), value: 'none' },
-    ],
-    warning: macros.configWarning('theme', 'comments'),
 }) }}
 
 {{ forms.lightswitchField({

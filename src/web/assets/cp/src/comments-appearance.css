@@ -1,0 +1,52 @@
+/* The Appearance pane: the controls beside a preview of the thread, stacking on narrow screens. */
+.comments-appearance {
+    display: grid;
+    grid-template-columns: minmax(280px, 360px) minmax(0, 1fr);
+    gap: 32px;
+    align-items: start;
+}
+
+.comments-appearance__controls > p.light:first-child {
+    margin-top: 0;
+}
+
+.comments-appearance__buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 16px;
+}
+
+.comments-appearance__preview {
+    position: sticky;
+    top: 16px;
+    display: grid;
+    gap: 10px;
+}
+
+.comments-appearance__preview-title {
+    margin: 0;
+    font-size: 14px;
+}
+
+.comments-appearance__frame {
+    display: block;
+    width: 100%;
+    min-height: 480px;
+    border: 0;
+    background: #fff;
+}
+
+.comments-appearance__note {
+    margin: 0;
+}
+
+@media (max-width: 1100px) {
+    .comments-appearance {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .comments-appearance__preview {
+        position: static;
+    }
+}

@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Added
+- Add **Accent Color**, **Corners** and **Font** to **Settings** → **Appearance** (`accentColor`, `corners` and `font`), with a preview of the thread that follows them as you change them, and **Copy as CSS** for the same choices as properties. Accent Color puts white or near-black text on the colour, whichever reads better, and gives links and focus rings a shade of it that reads at 4.5:1 in the light and dark themes. ([Theming](https://verbb.io/craft-plugins/comments/docs/v4/template-guides/theming#appearance-settings))
+- Add fallbacks to the shared `--verbb-*` custom properties, such as `--verbb-accent`, `--verbb-text` and `--verbb-radius`, for the thread's colours, corners and font, so a site can style every Verbb plugin's front end from `:root` at once. ([Theming](https://verbb.io/craft-plugins/comments/docs/v4/template-guides/theming#styling-every-verbb-plugin-at-once))
+
 ### Changed
 - Comments now requires Verbb Base 3.0.24 or later, and its data API runs on the shared code there. The endpoints, headers, JSON, error codes and messages, guest session tokens and member tokens are unchanged. `verbb\comments\exceptions\ApiException`, `verbb\comments\enums\RequestProfile` and `verbb\comments\models\RequestSignIn` are now aliases of their `verbb\base\api` classes, so code using either name keeps working.
 - Data API responses now send `X-Content-Type-Options: nosniff`.

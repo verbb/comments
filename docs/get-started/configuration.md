@@ -811,6 +811,30 @@ The colour theme for public comments and the Editor. Supported values are `light
 :::
 
 ::: reference
+#### `accentColor`
+
+**Type:** `string` · **Default:** `''`
+
+The thread's accent colour as a hex value such as `#2f5d50`, for the **Post** and **Sign in** buttons, selected controls, links and focus rings. Comments picks a readable text colour for it, and shades of it that read well as links in the light and dark themes. Blank keeps the theme's own blue. See [Appearance Settings](docs:template-guides/theming#appearance-settings).
+:::
+
+::: reference
+#### `corners`
+
+**Type:** `string` · **Default:** `'round'`
+
+How round the comment box, cards and menus are. Supported values are `square`, `soft` and `round`. Pill-shaped buttons stay round.
+:::
+
+::: reference
+#### `font`
+
+**Type:** `string` · **Default:** `'site'`
+
+The thread's font. Supported values are `site`, which uses the page's own font, and `system`, which uses the system font.
+:::
+
+::: reference
 #### `showAvatar`
 
 **Type:** `bool` · **Default:** `true`

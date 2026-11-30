@@ -1058,6 +1058,9 @@ class Comments extends Component
             }
         }
 
+        // Appearance's properties print even when the site loads the stylesheet from its own build.
+        CommentsPlugin::$plugin->getAppearance()->register($nonce);
+
         if ($settings->outputDefaultJs) {
             $bundle = $view->registerAssetBundle(CommentsScriptAsset::class);
 

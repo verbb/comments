@@ -19,6 +19,7 @@ export default defineConfig({
         'comment-edit': path.resolve(cpRoot, 'src/comment-edit.ts'),
         'comment-fields': path.resolve(cpRoot, 'src/comment-fields.ts'),
         'comments-first-run': path.resolve(cpRoot, 'src/comments-first-run.ts'),
+        'comments-appearance': path.resolve(cpRoot, 'src/comments-appearance.ts'),
       },
       formats: ['es'],
       fileName: (_format, name) => `${name}.js`,

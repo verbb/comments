@@ -4,6 +4,18 @@ The bundled CSS draws the thread from a set of CSS custom properties, such as `-
 
 Start with the **Theme** setting under **Comments** → **Settings** → **Appearance**, or the [`theme`](docs:get-started/configuration#theme) config setting, which chooses **Light**, **Dark**, **Auto** or **None**. Auto follows the visitor's colour-scheme preference. None loads only the base styles the thread needs to work, for sites that [supply their own look](docs:template-guides/loading-comment-assets#choosing-what-the-bundled-css-includes), and the properties on this page then do nothing.
 
+## Appearance Settings
+
+The same page matches the thread to your brand without any CSS, with a preview of the thread beside the controls that changes as you do.
+
+- **Accent Color** fills the **Post** and **Sign in** buttons and selected controls, with white or near-black text on it, whichever reads better. Links and focus rings use a shade of it that reads at 4.5:1 against the thread's backgrounds, darker in the light theme and lighter in the dark one. Leave it blank for the theme's own blue.
+- **Corners** is **Square**, **Soft** or **Round**, the default, and sets how round the comment box, cards and menus are. Pill-shaped buttons stay round.
+- **Font** is **Your site's font**, the default, or **System font**.
+
+Each one is also a config setting, [`accentColor`](docs:get-started/configuration#accentColor), [`corners`](docs:get-started/configuration#corners) and [`font`](docs:get-started/configuration#font). They apply to every site, and they're added to the page as `--comments-appearance-*` properties on `:root`, which print only for a setting you've changed. They're hidden while **Theme** is **None**, which has nothing for them to style.
+
+**Copy as CSS** copies the same choices as the properties below, ready for the `[data-comments-root]` rule in your own stylesheet. A property you set there always wins over the Appearance settings.
+
 For a walkthrough that takes a thread from the default look to your site's colours, fonts and spacing, with dark mode, follow [Make a Custom Theme](docs:user-guides/theming-markup/make-a-custom-theme). This page is the reference it builds on.
 
 ## Setting a Property
@@ -44,6 +56,33 @@ A value that comes from your content, such as each section's brand colour, can b
 ```
 
 Each entry's thread uses the colour picked on that entry, and entries without one keep the theme's defaults. The selector is the thread's `id`, which `render()` sets to `comments-` followed by the element's ID and its site ID, so the colour only reaches this entry's thread when a page shows more than one.
+
+### Styling Every Verbb Plugin at Once
+
+Comments shares a small set of `--verbb-*` properties with other Verbb plugins that often sit on the same site, such as Forum and Critic. Set them once on `:root`, and every plugin's front end takes them up. Unlike Comments' own properties, they reach the thread from `:root`, because the thread only reads them. Each one is a fallback, so a Comments property you set wins over it, and so does a changed Appearance setting, which lets one plugin differ from the rest.
+
+```css
+:root {
+    --verbb-accent: #2f5d50;
+    --verbb-on-accent: #ffffff;
+    --verbb-radius: 0.75rem;
+}
+```
+
+| Shared Property | Comments Property It Sets |
+| --- | --- |
+| `--verbb-accent` | `--comments-color-accent` |
+| `--verbb-on-accent` | `--comments-color-on-accent` |
+| `--verbb-text` | `--comments-color-text` |
+| `--verbb-text-muted` | `--comments-color-muted` |
+| `--verbb-surface` | `--comments-color-panel`, which only the dark theme uses |
+| `--verbb-surface-raised` | `--comments-color-surface` |
+| `--verbb-border` | `--comments-color-border` |
+| `--verbb-radius` | `--comments-radius` |
+| `--verbb-font` | `--comments-font-family` |
+| `--verbb-focus` | `--comments-color-focus` |
+
+A shared property applies in every theme, so set it for the theme your site uses, or change it alongside your site's own dark mode.
 
 ### Dark and Auto Themes
 
@@ -190,6 +229,8 @@ Confirmations and errors, such as "Comment posted.", appear as a small message a
 | `--comments-color-toast-danger` | `#ff9a93` | `#b3261e` | The icon beside an error. |
 
 ### Internal Properties
+
+The colour, corner and font properties fall back to the Appearance settings' `--comments-appearance-*` properties, and then to the shared `--verbb-*` ones, before their defaults. The Appearance properties belong to the settings page, so set the properties above rather than those.
 
 The bundled CSS also sets `--_comments-tint-border` on held and reported comments, and `--_comments-toast-icon` on the message, to share a value between its own rules. They aren't part of the supported set, so they can change in any release. Use the properties above instead.
 

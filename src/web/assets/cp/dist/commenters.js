@@ -1,5 +1,7 @@
-import { C as e, S as t, _ as n, a as r, b as i, d as a, f as o, g as s, i as c, o as l, p as u, s as d, v as f, w as p, x as m, y as h } from "./chunks/pk-copy-button-Dfji6-PV.js";
-import { a as g, i as _, n as v, o as y, r as b, s as x, t as S } from "./chunks/directive.js";
+import { a as e, d as t, f as n, g as r, h as i, i as a, o, u as s } from "./chunks/pk-copy-button-Dfji6-PV.js";
+import { a as c, i as l, l as u, n as d, o as f, r as p, s as m, t as h } from "./chunks/has-slot-DJv86HKx.js";
+import { i as g, n as _, r as v, t as y } from "./chunks/lit-html.js";
+import { n as b, r as x, t as S } from "./chunks/directive.js";
 import { a as C, c as w, d as T, i as E, l as ee, n as te, o as D, r as ne, s as re, t as ie, u as ae } from "./chunks/pk-state-panel-BjL_ch5N.js";
 import { t as oe } from "./chunks/repeat.js";
 // node_modules/@verbb/plugin-kit-web/dist/chunks/dismissible-stack-D_0W3Azi.js
@@ -176,7 +178,7 @@ function ke(e, t = {}) {
 		c.disconnect(), window.clearInterval(l);
 	} };
 }
-var Ae = p`
+var Ae = u`
     @layer pk-component {
         :host {
             /* Not display:contents — that flattens the trigger slot into flex parents
@@ -422,7 +424,7 @@ var Ae = p`
             background: #e4edf6;
         }
     }
-`, je, Me = l(r.xmark), Ne = () => {
+`, je, Me = e(a.xmark), Ne = () => {
 	let e = document.activeElement;
 	for (; e?.shadowRoot?.activeElement;) e = e.shadowRoot.activeElement;
 	return e instanceof HTMLElement ? e : null;
@@ -433,7 +435,7 @@ var Ae = p`
 		n = n.parentNode ?? (n instanceof ShadowRoot ? n.host : null);
 	}
 	return !1;
-}, k = class extends m {
+}, k = class extends c {
 	static {
 		je = this;
 	}
@@ -577,13 +579,13 @@ var Ae = p`
 		this.triggerElement && this.triggerElement.removeEventListener("click", this.onTriggerClick), this.triggerElement = t ?? null, this.syncHasTriggerAttribute(), this.triggerElement && this.triggerElement.addEventListener("click", this.onTriggerClick);
 	}
 	render() {
-		let e = !this.hasCustomHeaderSlot() && !this.withoutHeader && !!this.label, t = e && !this.withoutBodyPadding, n = this.querySelector(":scope > [slot=\"footer\"]") !== null;
-		return x`
+		let e = !this.hasCustomHeaderSlot() && !this.withoutHeader && !!this.label, t = e && !this.withoutBodyPadding, r = this.querySelector(":scope > [slot=\"footer\"]") !== null;
+		return g`
             <slot name="trigger" @slotchange=${this.onTriggerSlotChange}></slot>
             <dialog
                 part="panel"
-                aria-label=${this.label || _}
-                class=${d({
+                aria-label=${this.label || y}
+                class=${o({
 			dialog: !0,
 			open: this.open,
 			"dialog--wide": this.size === "wide"
@@ -594,62 +596,62 @@ var Ae = p`
                 @pointerdown=${this.handleDialogPointerDown}
             >
                 <slot name="header">
-                    ${e ? x`
+                    ${e ? g`
                             <header part="header" class="header">
                                 <h2 part="title" class="title">
                                     <slot name="label">${this.label}</slot>
                                 </h2>
-                                ${this.description ? x`
+                                ${this.description ? g`
                                         <p part="description" class="description">
                                             <slot name="description">${this.description}</slot>
                                         </p>
-                                    ` : x`<slot name="description" hidden></slot>`}
+                                    ` : g`<slot name="description" hidden></slot>`}
                                 <button type="button" class="close" data-dialog="close" aria-label="Close">
-                                    <span class="close-icon" aria-hidden="true">${u(Me)}</span>
+                                    <span class="close-icon" aria-hidden="true">${n(Me)}</span>
                                 </button>
                             </header>
-                        ` : _}
+                        ` : y}
                 </slot>
                 <div
                     part="body"
-                    class=${d({
+                    class=${o({
 			body: !0,
 			"body--padded": t
 		})}
                 >
                     <slot></slot>
                 </div>
-                ${n ? x`
+                ${r ? g`
                         <footer part="footer" class="footer">
                             <slot name="footer" @slotchange=${this.onFooterSlotChange}></slot>
                         </footer>
-                    ` : x`<slot name="footer" @slotchange=${this.onFooterSlotChange} hidden></slot>`}
+                    ` : g`<slot name="footer" @slotchange=${this.onFooterSlotChange} hidden></slot>`}
             </dialog>
         `;
 	}
 };
-t([i({
+f([l({
 	type: Boolean,
 	reflect: !0
-})], k.prototype, "open", void 0), t([i()], k.prototype, "label", void 0), t([i()], k.prototype, "description", void 0), t([i({
+})], k.prototype, "open", void 0), f([l()], k.prototype, "label", void 0), f([l()], k.prototype, "description", void 0), f([l({
 	attribute: "disable-pointer-dismissal",
 	type: Boolean,
 	reflect: !0
-})], k.prototype, "disablePointerDismissal", void 0), t([i({
+})], k.prototype, "disablePointerDismissal", void 0), f([l({
 	attribute: "without-header",
 	type: Boolean,
 	reflect: !0
-})], k.prototype, "withoutHeader", void 0), t([i({
+})], k.prototype, "withoutHeader", void 0), f([l({
 	attribute: "without-body-padding",
 	type: Boolean,
 	reflect: !0
-})], k.prototype, "withoutBodyPadding", void 0), t([i({
+})], k.prototype, "withoutBodyPadding", void 0), f([l({
 	attribute: "disable-scroll-lock",
 	type: Boolean,
 	reflect: !0
-})], k.prototype, "disableScrollLock", void 0), t([i({ reflect: !0 })], k.prototype, "size", void 0), t([f("dialog")], k.prototype, "dialogElement", void 0), t([h()], k.prototype, "triggerElement", void 0), k = je = t([e("pk-dialog")], k);
+})], k.prototype, "disableScrollLock", void 0), f([l({ reflect: !0 })], k.prototype, "size", void 0), f([d("dialog")], k.prototype, "dialogElement", void 0), f([p()], k.prototype, "triggerElement", void 0), k = je = f([m("pk-dialog")], k);
 // node_modules/@verbb/plugin-kit-web/dist/chunks/pk-radio-DGABEd3l.js
-var Fe = p`
+var Fe = u`
     @layer pk-component {
         :host {
             display: inline-flex;
@@ -767,7 +769,7 @@ var Fe = p`
             display: none;
         }
     }
-`, A = class extends m {
+`, A = class extends c {
 	constructor(...e) {
 		super(...e), this.value = "", this.checked = !1, this.disabled = !1, this.invalid = !1, this.required = !1, this.tabIndex = -1, this.ariaLabel = null, this.forceDisabled = !1, this.hasDefaultSlotContent = !1;
 	}
@@ -795,17 +797,17 @@ var Fe = p`
 	}
 	render() {
 		let e = this.disabled || this.forceDisabled;
-		return x`
+		return g`
             <label
                 part="base"
-                class=${d({
+                class=${o({
 			item: !0,
 			"pk-radio-group__item": !0,
 			"item--with-label": this.hasDefaultSlotContent
 		})}
-                data-state=${this.checked ? "checked" : _}
+                data-state=${this.checked ? "checked" : y}
                 ?data-disabled=${e}
-                aria-disabled=${e ? "true" : _}
+                aria-disabled=${e ? "true" : y}
             >
                 <span part="control" class="control pk-radio-group__control">
                     <span part="indicator" class="indicator pk-radio-group__indicator">
@@ -821,13 +823,13 @@ var Fe = p`
                     ?required=${this.required}
                     value=${this.value}
                     tabindex=${this.tabIndex}
-                    aria-label=${this.ariaLabel ?? _}
-                    aria-invalid=${this.invalid ? "true" : _}
+                    aria-label=${this.ariaLabel ?? y}
+                    aria-invalid=${this.invalid ? "true" : y}
                     aria-checked=${this.checked ? "true" : "false"}
                     @change=${this.handleChange}
                 />
                 <span
-                    class=${d({
+                    class=${o({
 			label: !0,
 			"is-empty": !this.hasDefaultSlotContent
 		})}
@@ -838,24 +840,24 @@ var Fe = p`
         `;
 	}
 };
-t([i()], A.prototype, "value", void 0), t([i({
+f([l()], A.prototype, "value", void 0), f([l({
 	type: Boolean,
 	reflect: !0
-})], A.prototype, "checked", void 0), t([i({
+})], A.prototype, "checked", void 0), f([l({
 	type: Boolean,
 	reflect: !0
-})], A.prototype, "disabled", void 0), t([i({
+})], A.prototype, "disabled", void 0), f([l({
 	type: Boolean,
 	reflect: !0
-})], A.prototype, "invalid", void 0), t([i({
+})], A.prototype, "invalid", void 0), f([l({
 	type: Boolean,
 	reflect: !0
-})], A.prototype, "required", void 0), t([i({ type: Number })], A.prototype, "tabIndex", void 0), t([i({ attribute: "aria-label" })], A.prototype, "ariaLabel", void 0), t([i({
+})], A.prototype, "required", void 0), f([l({ type: Number })], A.prototype, "tabIndex", void 0), f([l({ attribute: "aria-label" })], A.prototype, "ariaLabel", void 0), f([l({
 	type: Boolean,
 	attribute: !1
-})], A.prototype, "forceDisabled", void 0), t([f(".input")], A.prototype, "input", void 0), t([h()], A.prototype, "hasDefaultSlotContent", void 0), A = t([e("pk-radio")], A);
+})], A.prototype, "forceDisabled", void 0), f([d(".input")], A.prototype, "input", void 0), f([p()], A.prototype, "hasDefaultSlotContent", void 0), A = f([m("pk-radio")], A);
 // node_modules/@verbb/plugin-kit-web/dist/chunks/pk-radio-group-BAqRdR_z.js
-var Ie = p`
+var Ie = u`
     @layer pk-component {
         :host {
             display: block;
@@ -877,7 +879,7 @@ var Ie = p`
     }
 `, j = class extends ee {
 	constructor(...e) {
-		super(...e), this.assumeInteractionOn = ["change"], this.hasSlotController = new c(this, "instructions", "hint", "label"), this._value = null, this.defaultValue = "", this.orientation = "vertical", this.invalid = !1, this.label = "", this.instructions = "", this.ariaLabel = null, this.items = [], this.syncItems = () => {
+		super(...e), this.assumeInteractionOn = ["change"], this.hasSlotController = new h(this, "instructions", "hint", "label"), this._value = null, this.defaultValue = "", this.orientation = "vertical", this.invalid = !1, this.label = "", this.instructions = "", this.ariaLabel = null, this.items = [], this.syncItems = () => {
 			this.items = this.getAllRadios(), this.applySelection();
 		}, this.handleRadioClick = (e) => {
 			let t = e.target.closest("pk-radio");
@@ -994,35 +996,35 @@ var Ie = p`
 	}
 	render() {
 		let e = this.hasSlotController.test("label"), t = D((e, t) => this.hasSlotController.test(e, t), this.instructions), n = !!this.label || e;
-		return x`
+		return g`
             <div part="form-control" class="form-control">
-                ${n ? x`
+                ${n ? g`
                         <div part="label" class="form-control__label" id="label">
                             <slot name="label">${this.label}</slot>
                         </div>
-                    ` : _}
+                    ` : y}
 
-                ${t ? x`
+                ${t ? g`
                         <div part="instructions" class="form-control__instructions" id="instructions">
                             <slot name="instructions">${this.instructions}</slot>
                             <slot name="hint"></slot>
                         </div>
-                    ` : _}
+                    ` : y}
 
                 <div
                     part="radios"
-                    class=${d({
+                    class=${o({
 			group: !0,
 			"pk-radio-group": !0,
 			"group--horizontal": this.orientation === "horizontal",
 			"pk-radio-group--horizontal": this.orientation === "horizontal"
 		})}
                     role="radiogroup"
-                    aria-labelledby=${n ? "label" : _}
-                    aria-label=${n ? _ : this.ariaLabel ?? _}
-                    aria-describedby=${t ? "instructions" : _}
-                    aria-invalid=${this.invalid ? "true" : _}
-                    aria-required=${this.required ? "true" : _}
+                    aria-labelledby=${n ? "label" : y}
+                    aria-label=${n ? y : this.ariaLabel ?? y}
+                    aria-describedby=${t ? "instructions" : y}
+                    aria-invalid=${this.invalid ? "true" : y}
+                    aria-required=${this.required ? "true" : y}
                 >
                     <slot @slotchange=${this.syncItems}></slot>
                 </div>
@@ -1030,15 +1032,15 @@ var Ie = p`
         `;
 	}
 };
-t([h()], j.prototype, "value", null), t([i({
+f([p()], j.prototype, "value", null), f([l({
 	attribute: "value",
 	reflect: !0
-})], j.prototype, "defaultValue", void 0), t([i({ reflect: !0 })], j.prototype, "orientation", void 0), t([i({
+})], j.prototype, "defaultValue", void 0), f([l({ reflect: !0 })], j.prototype, "orientation", void 0), f([l({
 	type: Boolean,
 	reflect: !0
-})], j.prototype, "invalid", void 0), t([i()], j.prototype, "label", void 0), t([i()], j.prototype, "instructions", void 0), t([i({ attribute: "aria-label" })], j.prototype, "ariaLabel", void 0), t([f("slot:not([name])")], j.prototype, "defaultSlot", void 0), t([h()], j.prototype, "items", void 0), j = t([e("pk-radio-group")], j);
+})], j.prototype, "invalid", void 0), f([l()], j.prototype, "label", void 0), f([l()], j.prototype, "instructions", void 0), f([l({ attribute: "aria-label" })], j.prototype, "ariaLabel", void 0), f([d("slot:not([name])")], j.prototype, "defaultSlot", void 0), f([p()], j.prototype, "items", void 0), j = f([m("pk-radio-group")], j);
 // node_modules/@verbb/plugin-kit-web/dist/chunks/pk-status-CdiRBRyh.js
-var Le = p`
+var Le = u`
     @layer pk-component {
         :host {
             display: inline-block;
@@ -1096,7 +1098,7 @@ var Le = p`
             box-shadow: inset 0 0 0 2px var(--pk-status-ring, var(--pk-color-gray-500));
         }
     }
-`, Re = class extends m {
+`, Re = class extends c {
 	constructor(...e) {
 		super(...e), this.status = "on", this.ariaLabel = null;
 	}
@@ -1104,19 +1106,19 @@ var Le = p`
 		this.styles = Le;
 	}
 	render() {
-		return x`
+		return g`
             <span
                 part="base"
                 class="status"
                 role="status"
-                aria-label=${this.ariaLabel ?? _}
+                aria-label=${this.ariaLabel ?? y}
             ></span>
         `;
 	}
 };
-t([i({ reflect: !0 })], Re.prototype, "status", void 0), t([i({ attribute: "aria-label" })], Re.prototype, "ariaLabel", void 0), Re = t([e("pk-status")], Re);
+f([l({ reflect: !0 })], Re.prototype, "status", void 0), f([l({ attribute: "aria-label" })], Re.prototype, "ariaLabel", void 0), Re = f([m("pk-status")], Re);
 // node_modules/@verbb/plugin-kit-web/dist/chunks/pk-status-label-CopQRSZz.js
-var ze = p`
+var ze = u`
     @layer pk-component {
         :host {
             display: inline-flex;
@@ -1272,7 +1274,7 @@ var ze = p`
 	grey: "gray",
 	disabled: "gray",
 	inactive: "gray"
-}, Ve = class extends m {
+}, Ve = class extends c {
 	constructor(...e) {
 		super(...e), this.status = "gray";
 	}
@@ -1281,7 +1283,7 @@ var ze = p`
 	}
 	render() {
 		let e = Object.hasOwn(Be, this.status);
-		return x`<span
+		return g`<span
             part="base"
             class="base"
             data-tone=${e ? Be[this.status] : "gray"}
@@ -1296,13 +1298,13 @@ var ze = p`
         </span>`;
 	}
 };
-t([i({ reflect: !0 })], Ve.prototype, "status", void 0), Ve = t([e("pk-status-label")], Ve);
+f([l({ reflect: !0 })], Ve.prototype, "status", void 0), Ve = f([m("pk-status-label")], Ve);
 // node_modules/@verbb/plugin-kit-web/dist/chunks/active-elements-739kISON.js
 function* He(e = document.activeElement) {
 	e != null && (yield e, "shadowRoot" in e && e.shadowRoot && e.shadowRoot.mode !== "closed" && (yield* He(e.shadowRoot.activeElement)));
 }
 // node_modules/@verbb/plugin-kit-web/dist/chunks/pk-textarea-CpAAH8YI.js
-var Ue = p`
+var Ue = u`
     @layer pk-component {
         :host {
             display: block;
@@ -1431,7 +1433,7 @@ var Ue = p`
     }
 `, M = class extends ee {
 	constructor(...e) {
-		super(...e), this.assumeInteractionOn = ["blur", "input"], this.hasSlotController = new c(this, "instructions", "hint", "label"), this.controlId = E("pk-textarea"), this.placeholder = "", this._value = null, this.defaultValue = null, this.size = "default", this.label = "", this.instructions = "", this.readonly = !1, this.invalid = !1, this.fitCell = !1, this.withLabel = !1, this.withInstructions = !1;
+		super(...e), this.assumeInteractionOn = ["blur", "input"], this.hasSlotController = new h(this, "instructions", "hint", "label"), this.controlId = E("pk-textarea"), this.placeholder = "", this._value = null, this.defaultValue = null, this.size = "default", this.label = "", this.instructions = "", this.readonly = !1, this.invalid = !1, this.fitCell = !1, this.withLabel = !1, this.withInstructions = !1;
 	}
 	static {
 		this.styles = [T, Ue];
@@ -1507,9 +1509,9 @@ var Ue = p`
 	}
 	render() {
 		let e = this.hasLabelContent(), t = this.hasInstructionsContent();
-		return x`
+		return g`
             <div part="form-control" class="form-control">
-                ${e ? x`
+                ${e ? g`
                         <label
                             part="label"
                             class="form-control__label"
@@ -1518,9 +1520,9 @@ var Ue = p`
                         >
                             <slot name="label">${this.label}</slot>
                         </label>
-                    ` : _}
+                    ` : y}
 
-                ${t ? x`
+                ${t ? g`
                         <p
                             part="instructions"
                             class="form-control__instructions"
@@ -1529,15 +1531,15 @@ var Ue = p`
                             <slot name="instructions">${this.instructions}</slot>
                             <slot name="hint"></slot>
                         </p>
-                    ` : _}
+                    ` : y}
 
                 <textarea
                     part="textarea"
                     class="textarea"
-                    id=${e ? `${this.controlId}-control` : _}
+                    id=${e ? `${this.controlId}-control` : y}
                     rows=${te(this.fitCell ? this.rows ?? 1 : this.rows)}
                     .value=${ne(this.value)}
-                    placeholder=${this.placeholder || _}
+                    placeholder=${this.placeholder || y}
                     maxlength=${te(this.maxlength)}
                     ?disabled=${this.disabled}
                     ?readonly=${this.readonly}
@@ -1557,31 +1559,31 @@ var Ue = p`
         `;
 	}
 };
-t([f("textarea")], M.prototype, "input", void 0), t([i()], M.prototype, "placeholder", void 0), t([h()], M.prototype, "value", null), t([i({
+f([d("textarea")], M.prototype, "input", void 0), f([l()], M.prototype, "placeholder", void 0), f([p()], M.prototype, "value", null), f([l({
 	attribute: "value",
 	reflect: !0
-})], M.prototype, "defaultValue", void 0), t([i({ reflect: !0 })], M.prototype, "size", void 0), t([i()], M.prototype, "label", void 0), t([i()], M.prototype, "instructions", void 0), t([i({
+})], M.prototype, "defaultValue", void 0), f([l({ reflect: !0 })], M.prototype, "size", void 0), f([l()], M.prototype, "label", void 0), f([l()], M.prototype, "instructions", void 0), f([l({
 	type: Boolean,
 	reflect: !0
-})], M.prototype, "readonly", void 0), t([i({
+})], M.prototype, "readonly", void 0), f([l({
 	type: Boolean,
 	reflect: !0
-})], M.prototype, "invalid", void 0), t([i({
+})], M.prototype, "invalid", void 0), f([l({
 	type: Boolean,
 	reflect: !0,
 	attribute: "fit-cell"
-})], M.prototype, "fitCell", void 0), t([i({ type: Number })], M.prototype, "rows", void 0), t([i({
+})], M.prototype, "fitCell", void 0), f([l({ type: Number })], M.prototype, "rows", void 0), f([l({
 	type: Number,
 	attribute: "max-length"
-})], M.prototype, "maxlength", void 0), t([i({
+})], M.prototype, "maxlength", void 0), f([l({
 	attribute: "with-label",
 	type: Boolean
-})], M.prototype, "withLabel", void 0), t([i({
+})], M.prototype, "withLabel", void 0), f([l({
 	attribute: "with-instructions",
 	type: Boolean
-})], M.prototype, "withInstructions", void 0), M = t([e("pk-textarea")], M);
+})], M.prototype, "withInstructions", void 0), M = f([m("pk-textarea")], M);
 // node_modules/@verbb/plugin-kit-web/dist/chunks/styles-Bz7GOec0.js
-var We = p`
+var We = u`
     :host {
         display: block;
         min-width: 0;
@@ -2350,12 +2352,12 @@ var We = p`
             padding-inline: 10px;
         }
     }
-`, Ge = class extends m {
+`, Ge = class extends c {
 	constructor(...e) {
 		super(...e), this.htmlFor = "";
 	}
 	static {
-		this.styles = [We, p`
+		this.styles = [We, u`
             :host {
                 display: block;
                 min-width: 0;
@@ -2388,13 +2390,13 @@ var We = p`
 		return e?.localName === "pk-data-table" ? e : null;
 	}
 	render() {
-		return x`<div class="mount"></div>`;
+		return g`<div class="mount"></div>`;
 	}
 };
-t([i({ attribute: "for" })], Ge.prototype, "htmlFor", void 0), t([f(".mount")], Ge.prototype, "mount", void 0), Ge = t([e("pk-data-table-toolbar")], Ge);
+f([l({ attribute: "for" })], Ge.prototype, "htmlFor", void 0), f([d(".mount")], Ge.prototype, "mount", void 0), Ge = f([m("pk-data-table-toolbar")], Ge);
 // node_modules/@verbb/plugin-kit-web/dist/chunks/pk-checkbox-bfqcQikR.js
 function Ke() {
-	return x`
+	return g`
         <svg xmlns="http://www.w3.org/2000/svg" role="img" aria-hidden="true" viewBox="0 0 640 640">
             <path
                 fill="currentColor"
@@ -2404,13 +2406,13 @@ function Ke() {
     `;
 }
 function qe() {
-	return x`
+	return g`
         <svg xmlns="http://www.w3.org/2000/svg" role="img" aria-hidden="true" viewBox="0 0 640 640">
             <path fill="currentColor" d="M96 352V288H544V352H96z" />
         </svg>
     `;
 }
-var Je = [p`
+var Je = [u`
     @layer pk-component {
         .control {
             display: inline-flex;
@@ -2492,7 +2494,7 @@ var Je = [p`
             opacity: 1;
         }
     }
-`, p`
+`, u`
     @layer pk-component {
         :host {
             display: inline-flex;
@@ -2582,7 +2584,7 @@ var Je = [p`
     }
 `], N = class extends ee {
 	constructor(...e) {
-		super(...e), this.assumeInteractionOn = ["change"], this.hasSlotController = new c(this, "hint"), this.checked = !1, this.indeterminate = !1, this.disabled = !1, this.invalid = !1, this.checkboxValue = "on", this.defaultChecked = !1, this.ariaLabel = null, this.hint = "", this.withHint = !1, this.hasDefaultSlotContent = !1;
+		super(...e), this.assumeInteractionOn = ["change"], this.hasSlotController = new h(this, "hint"), this.checked = !1, this.indeterminate = !1, this.disabled = !1, this.invalid = !1, this.checkboxValue = "on", this.defaultChecked = !1, this.ariaLabel = null, this.hint = "", this.withHint = !1, this.hasDefaultSlotContent = !1;
 	}
 	static {
 		this.shadowRootOptions = {
@@ -2631,10 +2633,10 @@ var Je = [p`
 	}
 	render() {
 		let e = this.hasDefaultSlotContent, t = !!this.hint || this.hasSlotController.test("hint", this.withHint);
-		return x`
+		return g`
             <label
                 part="base"
-                class=${d({
+                class=${o({
 			root: !0,
 			"root--with-hint": t
 		})}
@@ -2646,55 +2648,55 @@ var Je = [p`
                     .checked=${this.checked}
                     ?disabled=${this.disabled}
                     ?required=${this.required}
-                    name=${this.name ?? _}
+                    name=${this.name ?? y}
                     value=${this.checkboxValue}
-                    aria-labelledby=${e ? "label" : _}
-                    aria-describedby=${t ? "hint" : _}
-                    aria-label=${e ? _ : this.ariaLabel ?? _}
-                    aria-invalid=${this.invalid ? "true" : _}
+                    aria-labelledby=${e ? "label" : y}
+                    aria-describedby=${t ? "hint" : y}
+                    aria-label=${e ? y : this.ariaLabel ?? y}
+                    aria-invalid=${this.invalid ? "true" : y}
                     @change=${this.handleChange}
                 />
                 <span part="control" class="control">
                     <span part="checked-icon" class="icon-check">${Ke()}</span>
                     <span part="indeterminate-icon" class="icon-indeterminate">${qe()}</span>
                 </span>
-                ${e || t ? x`
+                ${e || t ? g`
                         <span class="text">
-                            ${e ? x`
+                            ${e ? g`
                                     <span part="label" class="label" id="label">
                                         <slot @slotchange=${this.defaultSlotChanged}></slot>
                                     </span>
-                                ` : x`<slot @slotchange=${this.defaultSlotChanged} hidden></slot>`}
-                            ${t ? x`
+                                ` : g`<slot @slotchange=${this.defaultSlotChanged} hidden></slot>`}
+                            ${t ? g`
                                     <span part="hint" class="hint" id="hint">
                                         <slot name="hint">${this.hint}</slot>
                                     </span>
-                                ` : _}
+                                ` : y}
                         </span>
-                    ` : x`<slot @slotchange=${this.defaultSlotChanged} hidden></slot>`}
+                    ` : g`<slot @slotchange=${this.defaultSlotChanged} hidden></slot>`}
             </label>
         `;
 	}
 };
-t([i({
+f([l({
 	type: Boolean,
 	reflect: !0
-})], N.prototype, "checked", void 0), t([i({
+})], N.prototype, "checked", void 0), f([l({
 	type: Boolean,
 	reflect: !0
-})], N.prototype, "indeterminate", void 0), t([i({
+})], N.prototype, "indeterminate", void 0), f([l({
 	type: Boolean,
 	reflect: !0
-})], N.prototype, "disabled", void 0), t([i({
+})], N.prototype, "disabled", void 0), f([l({
 	type: Boolean,
 	reflect: !0
-})], N.prototype, "invalid", void 0), t([i()], N.prototype, "checkboxValue", void 0), t([i({
+})], N.prototype, "invalid", void 0), f([l()], N.prototype, "checkboxValue", void 0), f([l({
 	attribute: "default-checked",
 	type: Boolean
-})], N.prototype, "defaultChecked", void 0), t([i({ attribute: "aria-label" })], N.prototype, "ariaLabel", void 0), t([i()], N.prototype, "hint", void 0), t([i({
+})], N.prototype, "defaultChecked", void 0), f([l({ attribute: "aria-label" })], N.prototype, "ariaLabel", void 0), f([l()], N.prototype, "hint", void 0), f([l({
 	type: Boolean,
 	attribute: "with-hint"
-})], N.prototype, "withHint", void 0), t([f(".input")], N.prototype, "input", void 0), t([h()], N.prototype, "hasDefaultSlotContent", void 0), N = t([e("pk-checkbox")], N);
+})], N.prototype, "withHint", void 0), f([d(".input")], N.prototype, "input", void 0), f([p()], N.prototype, "hasDefaultSlotContent", void 0), N = f([m("pk-checkbox")], N);
 // node_modules/@verbb/plugin-kit-web/dist/chunks/popup-placement-animation-ClUYI79z.js
 function Ye(e) {
 	let t = e.split("-")[0];
@@ -3533,7 +3535,7 @@ var Vn = class extends Event {
 			composed: !0
 		});
 	}
-}, Hn = p`
+}, Hn = u`
     @layer pk-component {
         :host {
             display: contents;
@@ -3642,7 +3644,7 @@ function Wn(e) {
 function Gn(e, t) {
 	if ($e && !Un(e) && t === "scroll") return $t(e).filter((e) => e instanceof Element);
 }
-var H = class extends m {
+var H = class extends c {
 	constructor(...e) {
 		super(...e), this.anchor = "", this.active = !1, this.boundary = "viewport", this.placement = "bottom-start", this.distance = 4, this.skidding = 0, this.flip = !0, this.flipFallbackPlacements = "", this.flipFallbackStrategy = "best-fit", this.flipPadding = 8, this.shift = !0, this.shiftPadding = 8, this.arrow = !1, this.arrowPlacement = "anchor", this.arrowPadding = 10, this.autoSizePadding = 8, this.anchorTracking = !0, this.hoverBridge = !1, this.anchorElement = null, this.settlingInitialPosition = !1, this.settleGeneration = 0;
 	}
@@ -3795,57 +3797,57 @@ var H = class extends m {
 	}
 	render() {
 		let e = !$e || this.positionMethod === "fixed", t = this.usesPopoverTopLayer();
-		return x`
+		return g`
             <slot name="anchor" @slotchange=${() => {
 			this.handleAnchorChange();
 		}}></slot>
-            ${this.hoverBridge ? x`
+            ${this.hoverBridge ? g`
                 <div
                     part="hover-bridge"
-                    class=${d({
+                    class=${o({
 			"hover-bridge": !0,
 			"hover-bridge-visible": this.active
 		})}
                     aria-hidden="true"
                 ></div>
-            ` : _}
+            ` : y}
             <div
-                popover=${t ? "manual" : _}
+                popover=${t ? "manual" : y}
                 part="popup"
-                class=${d({
+                class=${o({
 			popup: !0,
 			active: this.active,
 			"popup-fixed": e
 		})}
             >
-                ${this.arrow ? x`<div part="arrow" class="arrow"></div>` : _}
+                ${this.arrow ? g`<div part="arrow" class="arrow"></div>` : y}
                 <slot></slot>
             </div>
         `;
 	}
 };
-t([i()], H.prototype, "anchor", void 0), t([i({
+f([l()], H.prototype, "anchor", void 0), f([l({
 	type: Boolean,
 	reflect: !0
-})], H.prototype, "active", void 0), t([i({ attribute: "position-method" })], H.prototype, "positionMethod", void 0), t([i({ reflect: !0 })], H.prototype, "boundary", void 0), t([i({ reflect: !0 })], H.prototype, "placement", void 0), t([i({ type: Number })], H.prototype, "distance", void 0), t([i({ type: Number })], H.prototype, "skidding", void 0), t([i({ type: Boolean })], H.prototype, "flip", void 0), t([i({ attribute: "flip-fallback-placements" })], H.prototype, "flipFallbackPlacements", void 0), t([i({ attribute: "flip-fallback-strategy" })], H.prototype, "flipFallbackStrategy", void 0), t([i({
+})], H.prototype, "active", void 0), f([l({ attribute: "position-method" })], H.prototype, "positionMethod", void 0), f([l({ reflect: !0 })], H.prototype, "boundary", void 0), f([l({ reflect: !0 })], H.prototype, "placement", void 0), f([l({ type: Number })], H.prototype, "distance", void 0), f([l({ type: Number })], H.prototype, "skidding", void 0), f([l({ type: Boolean })], H.prototype, "flip", void 0), f([l({ attribute: "flip-fallback-placements" })], H.prototype, "flipFallbackPlacements", void 0), f([l({ attribute: "flip-fallback-strategy" })], H.prototype, "flipFallbackStrategy", void 0), f([l({
 	attribute: "flip-padding",
 	type: Number
-})], H.prototype, "flipPadding", void 0), t([i({ type: Boolean })], H.prototype, "shift", void 0), t([i({
+})], H.prototype, "flipPadding", void 0), f([l({ type: Boolean })], H.prototype, "shift", void 0), f([l({
 	attribute: "shift-padding",
 	type: Number
-})], H.prototype, "shiftPadding", void 0), t([i({ type: Boolean })], H.prototype, "arrow", void 0), t([i({ attribute: "arrow-placement" })], H.prototype, "arrowPlacement", void 0), t([i({
+})], H.prototype, "shiftPadding", void 0), f([l({ type: Boolean })], H.prototype, "arrow", void 0), f([l({ attribute: "arrow-placement" })], H.prototype, "arrowPlacement", void 0), f([l({
 	attribute: "arrow-padding",
 	type: Number
-})], H.prototype, "arrowPadding", void 0), t([i()], H.prototype, "sync", void 0), t([i({ attribute: "auto-size" })], H.prototype, "autoSize", void 0), t([i({
+})], H.prototype, "arrowPadding", void 0), f([l()], H.prototype, "sync", void 0), f([l({ attribute: "auto-size" })], H.prototype, "autoSize", void 0), f([l({
 	attribute: "auto-size-padding",
 	type: Number
-})], H.prototype, "autoSizePadding", void 0), t([i({
+})], H.prototype, "autoSizePadding", void 0), f([l({
 	attribute: "anchor-tracking",
 	type: Boolean
-})], H.prototype, "anchorTracking", void 0), t([i({
+})], H.prototype, "anchorTracking", void 0), f([l({
 	attribute: "hover-bridge",
 	type: Boolean
-})], H.prototype, "hoverBridge", void 0), t([f(".popup")], H.prototype, "popupElement", void 0), t([f(".arrow")], H.prototype, "arrowElement", void 0), H = t([e("pk-popup")], H);
+})], H.prototype, "hoverBridge", void 0), f([d(".popup")], H.prototype, "popupElement", void 0), f([d(".arrow")], H.prototype, "arrowElement", void 0), H = f([m("pk-popup")], H);
 // node_modules/@verbb/plugin-kit-web/dist/chunks/popup-pointer-Bh_d205v.js
 function Kn(e) {
 	if (e.panel instanceof Element) {
@@ -3866,7 +3868,7 @@ function Jn(e, t = {}) {
 	return qn(e, t);
 }
 // node_modules/@verbb/plugin-kit-web/dist/chunks/popup-content-animation.styles-CJ8zGJz-.js
-var Yn = p`
+var Yn = u`
     @layer pk-component {
         .pk-popup-content {
             transform-origin: var(--pk-transform-origin, top);
@@ -3970,9 +3972,9 @@ var Yn = p`
         }
     }
 `, Xn = [
-	s(),
+	i(),
 	Yn,
-	p`
+	u`
         @layer pk-component {
             :host {
                 /* Flex column parents stretch cross-axis size — pin to content.
@@ -4046,7 +4048,7 @@ var Yn = p`
             }
         }
     `
-], U = class extends m {
+], U = class extends c {
 	constructor(...e) {
 		super(...e), this.open = !1, this.label = "", this.placement = "bottom", this.sideOffset = 4, this.flush = !1, this.withArrow = !1, this.for = "", this.anchor = null, this.triggerElement = null, this.closing = !1, this.panelAnimated = !1, this.triggerId = E("pk-popover-trigger"), this.dismissRegistered = !1, this.syncingOpenSideEffects = !1, this.exitAnimationPromise = null, this.handleToggleClick = (e) => {
 			e.preventDefault(), e.stopPropagation(), !this.closing && (this.open = !this.open);
@@ -4159,7 +4161,7 @@ var Yn = p`
 	}
 	render() {
 		let e = this.getAnchor();
-		return x`
+		return g`
             <slot name="trigger" @slotchange=${this.onTriggerSlotChange}></slot>
             <pk-popup
                 .active=${this.open || this.closing}
@@ -4173,15 +4175,15 @@ var Yn = p`
                 <div
                     part="panel"
                     role="dialog"
-                    aria-label=${this.label || this.triggerElement?.getAttribute("aria-label") || this.triggerElement?.textContent?.trim() || _}
-                    class=${d({
+                    aria-label=${this.label || this.triggerElement?.getAttribute("aria-label") || this.triggerElement?.textContent?.trim() || y}
+                    class=${o({
 			panel: !0,
 			"pk-popup-content": !0,
 			closing: this.closing
 		})}
                     ?hidden=${!this.open && !this.closing}
-                    data-open=${this.panelAnimated && !this.closing ? "" : _}
-                    tabindex=${this.open ? "-1" : _}
+                    data-open=${this.panelAnimated && !this.closing ? "" : y}
+                    tabindex=${this.open ? "-1" : y}
                 >
                     <slot></slot>
                 </div>
@@ -4189,20 +4191,20 @@ var Yn = p`
         `;
 	}
 };
-t([i({
+f([l({
 	type: Boolean,
 	reflect: !0
-})], U.prototype, "open", void 0), t([i()], U.prototype, "label", void 0), t([i({ reflect: !0 })], U.prototype, "placement", void 0), t([i({
+})], U.prototype, "open", void 0), f([l()], U.prototype, "label", void 0), f([l({ reflect: !0 })], U.prototype, "placement", void 0), f([l({
 	attribute: "side-offset",
 	type: Number
-})], U.prototype, "sideOffset", void 0), t([i({
+})], U.prototype, "sideOffset", void 0), f([l({
 	type: Boolean,
 	reflect: !0
-})], U.prototype, "flush", void 0), t([i({
+})], U.prototype, "flush", void 0), f([l({
 	attribute: "with-arrow",
 	type: Boolean,
 	reflect: !0
-})], U.prototype, "withArrow", void 0), t([i({ reflect: !0 })], U.prototype, "for", void 0), t([i({ attribute: !1 })], U.prototype, "anchor", void 0), t([f("pk-popup")], U.prototype, "popupElement", void 0), t([h()], U.prototype, "triggerElement", void 0), t([h()], U.prototype, "closing", void 0), t([h()], U.prototype, "panelAnimated", void 0), U = t([e("pk-popover")], U);
+})], U.prototype, "withArrow", void 0), f([l({ reflect: !0 })], U.prototype, "for", void 0), f([l({ attribute: !1 })], U.prototype, "anchor", void 0), f([d("pk-popup")], U.prototype, "popupElement", void 0), f([p()], U.prototype, "triggerElement", void 0), f([p()], U.prototype, "closing", void 0), f([p()], U.prototype, "panelAnimated", void 0), U = f([m("pk-popover")], U);
 // node_modules/@verbb/plugin-kit-web/dist/chunks/sync-listbox-separators-saLEtPpJ.js
 var Zn = /* @__PURE__ */ new Set([
 	"ArrowDown",
@@ -4282,8 +4284,8 @@ var ir = (e) => e.hidden || e.hasAttribute("data-pk-filter-empty"), ar = (e) => 
 		let i = n(e, -1), a = n(e, 1);
 		r.hidden = !i || !a || ir(i) || ir(a);
 	}
-}, or = [Yn, p`
-    ${n}
+}, or = [Yn, u`
+    ${r}
     @layer pk-component {
         :host {
             display: inline-block;
@@ -4736,9 +4738,9 @@ var ir = (e) => e.hidden || e.hasAttribute("data-pk-filter-empty"), ar = (e) => 
             height: 0.875rem;
         }
     }
-`], sr = l(r.chevronDown), W = class extends ee {
+`], sr = e(a.chevronDown), W = class extends ee {
 	constructor(...e) {
-		super(...e), this.assumeInteractionOn = ["blur", "input"], this.open = !1, this.multiple = !1, this.placement = "bottom-start", this.sideOffset = 4, this.clearable = !1, this.withClear = !1, this.invalid = !1, this.size = "default", this.placeholder = "", this.value = "", this.defaultValue = "", this.values = [], this.defaultValues = [], this.ariaLabel = null, this.loopFocus = !1, this.hasSlotController = new c(this, "start", "end"), this.listboxId = E("pk-select-listbox"), this.triggerId = E("pk-select-trigger"), this.options = [], this.highlightedIndex = 0, this.dismissRegistered = !1, this.panelEventTarget = null, this.typeToSelect = rr([], () => {}), this.closing = !1, this.panelAnimated = !1, this.handleOptionsMutation = (e = {}) => {
+		super(...e), this.assumeInteractionOn = ["blur", "input"], this.open = !1, this.multiple = !1, this.placement = "bottom-start", this.sideOffset = 4, this.clearable = !1, this.withClear = !1, this.invalid = !1, this.size = "default", this.placeholder = "", this.value = "", this.defaultValue = "", this.values = [], this.defaultValues = [], this.ariaLabel = null, this.loopFocus = !1, this.hasSlotController = new h(this, "start", "end"), this.listboxId = E("pk-select-listbox"), this.triggerId = E("pk-select-trigger"), this.options = [], this.highlightedIndex = 0, this.dismissRegistered = !1, this.panelEventTarget = null, this.typeToSelect = rr([], () => {}), this.closing = !1, this.panelAnimated = !1, this.handleOptionsMutation = (e = {}) => {
 			let t = this.getOptionElements(), n = t.length !== this.options.length || t.some((e, t) => e !== this.options[t]);
 			this.options = t, n && this.open && this.observeOptionSizes(), this.applySelection(), this.updateTypeToSelect(), e.render !== !1 && n && this.requestUpdate();
 		}, this.syncOptions = () => {
@@ -5054,7 +5056,7 @@ var ir = (e) => e.hidden || e.hasAttribute("data-pk-filter-empty"), ar = (e) => 
 		}), e.key.length !== 1 || e.ctrlKey || e.metaKey || e.altKey || this.typeToSelect.handleKey(e);
 	}
 	renderTags() {
-		return this.getSelectedOptions().map((e) => x`
+		return this.getSelectedOptions().map((e) => g`
             <span class="tag" part="tag">
                 <span class="tag-label">${e.getLabel()}</span>
                 <button
@@ -5070,20 +5072,20 @@ var ir = (e) => e.hidden || e.hasAttribute("data-pk-filter-empty"), ar = (e) => 
         `);
 	}
 	renderChevronIcon() {
-		return x`
-            <span class="icon" aria-hidden="true">${u(sr)}</span>
+		return g`
+            <span class="icon" aria-hidden="true">${n(sr)}</span>
         `;
 	}
 	renderHostDecorationSlot(e) {
-		return this.hasSlotController.test(e) ? x`
+		return this.hasSlotController.test(e) ? g`
             <span part=${e} class=${e === "start" ? "control-start" : "control-end"}>
                 <slot name=${e}></slot>
             </span>
-        ` : x`<slot name=${e} hidden></slot>`;
+        ` : g`<slot name=${e} hidden></slot>`;
 	}
 	render() {
 		let e = this.getDisplayValue(), t = !this.hasSelection(), n = (this.clearable || this.withClear) && this.hasSelection() && !this.disabled;
-		return x`
+		return g`
             <input
                 class="value-input"
                 part="value-input"
@@ -5093,18 +5095,18 @@ var ir = (e) => e.hidden || e.hasAttribute("data-pk-filter-empty"), ar = (e) => 
                 ?required=${this.required}
                 @input=${() => this.updateValidity()}
             />
-            ${this.multiple ? x`
+            ${this.multiple ? g`
                     <div
                         part="control"
-                        class=${d({
+                        class=${o({
 			control: !0,
 			"is-disabled": this.disabled
 		})}
                     >
                         ${this.renderHostDecorationSlot("start")}
-                        ${this.hasSelection() ? x`
+                        ${this.hasSelection() ? g`
                                 <div class="tags" part="tags">${this.renderTags()}</div>
-                                ${n ? x`
+                                ${n ? g`
                                         <button
                                             type="button"
                                             class="clear-button"
@@ -5114,15 +5116,15 @@ var ir = (e) => e.hidden || e.hasAttribute("data-pk-filter-empty"), ar = (e) => 
                                         >
                                             ×
                                         </button>
-                                    ` : _}
-                            ` : x`
+                                    ` : y}
+                            ` : g`
                                 <button
                                     part="trigger"
                                     type="button"
                                     class="trigger"
                                     id=${this.triggerId}
                                     ?disabled=${this.disabled}
-                                    aria-label=${this.ariaLabel ?? _}
+                                    aria-label=${this.ariaLabel ?? y}
                                     aria-haspopup="listbox"
                                     aria-expanded=${this.open ? "true" : "false"}
                                     aria-controls=${this.listboxId}
@@ -5143,17 +5145,17 @@ var ir = (e) => e.hidden || e.hasAttribute("data-pk-filter-empty"), ar = (e) => 
                             ${this.renderChevronIcon()}
                         </button>
                     </div>
-                ` : x`
+                ` : g`
                     <button
                         part="control"
                         type="button"
-                        class=${d({
+                        class=${o({
 			control: !0,
 			"is-disabled": this.disabled
 		})}
                         id=${this.triggerId}
                         ?disabled=${this.disabled}
-                        aria-label=${this.ariaLabel ?? _}
+                        aria-label=${this.ariaLabel ?? y}
                         aria-haspopup="listbox"
                         aria-expanded=${this.open ? "true" : "false"}
                         aria-controls=${this.listboxId}
@@ -5162,12 +5164,12 @@ var ir = (e) => e.hidden || e.hasAttribute("data-pk-filter-empty"), ar = (e) => 
                         ${this.renderHostDecorationSlot("start")}
                         <span part="trigger-start" class="trigger-start"></span>
                         <span
-                            class=${d({
+                            class=${o({
 			value: !0,
 			"is-placeholder": t
 		})}
                         >${e}</span>
-                        ${n ? x`
+                        ${n ? g`
                                 <span
                                     class="clear-button"
                                     part="clear-button"
@@ -5178,7 +5180,7 @@ var ir = (e) => e.hidden || e.hasAttribute("data-pk-filter-empty"), ar = (e) => 
                                 >
                                     ×
                                 </span>
-                            ` : _}
+                            ` : y}
                         ${this.renderHostDecorationSlot("end")}
                         ${this.renderChevronIcon()}
                     </button>
@@ -5195,7 +5197,7 @@ var ir = (e) => e.hidden || e.hasAttribute("data-pk-filter-empty"), ar = (e) => 
             >
                 <div
                     part="panel"
-                    class=${d({
+                    class=${o({
 			panel: !0,
 			"pk-popup-content": !0,
 			closing: this.closing
@@ -5205,7 +5207,7 @@ var ir = (e) => e.hidden || e.hasAttribute("data-pk-filter-empty"), ar = (e) => 
                     aria-multiselectable=${this.multiple ? "true" : "false"}
                     tabindex="-1"
                     ?hidden=${!this.open && !this.closing}
-                    data-open=${this.panelAnimated && !this.closing ? "" : _}
+                    data-open=${this.panelAnimated && !this.closing ? "" : y}
                     @slotchange=${this.syncOptions}
                 >
                     <slot></slot>
@@ -5214,31 +5216,31 @@ var ir = (e) => e.hidden || e.hasAttribute("data-pk-filter-empty"), ar = (e) => 
         `;
 	}
 };
-t([i({
+f([l({
 	type: Boolean,
 	reflect: !0
-})], W.prototype, "open", void 0), t([i({
+})], W.prototype, "open", void 0), f([l({
 	type: Boolean,
 	reflect: !0
-})], W.prototype, "multiple", void 0), t([i({ reflect: !0 })], W.prototype, "placement", void 0), t([i({
+})], W.prototype, "multiple", void 0), f([l({ reflect: !0 })], W.prototype, "placement", void 0), f([l({
 	attribute: "side-offset",
 	type: Number
-})], W.prototype, "sideOffset", void 0), t([i({
+})], W.prototype, "sideOffset", void 0), f([l({
 	type: Boolean,
 	reflect: !0
-})], W.prototype, "clearable", void 0), t([i({
+})], W.prototype, "clearable", void 0), f([l({
 	attribute: "with-clear",
 	type: Boolean
-})], W.prototype, "withClear", void 0), t([i({
+})], W.prototype, "withClear", void 0), f([l({
 	type: Boolean,
 	reflect: !0
-})], W.prototype, "invalid", void 0), t([i({ reflect: !0 })], W.prototype, "size", void 0), t([i({ reflect: !0 })], W.prototype, "width", void 0), t([i()], W.prototype, "placeholder", void 0), t([i()], W.prototype, "value", void 0), t([i({ attribute: "default-value" })], W.prototype, "defaultValue", void 0), t([i({
+})], W.prototype, "invalid", void 0), f([l({ reflect: !0 })], W.prototype, "size", void 0), f([l({ reflect: !0 })], W.prototype, "width", void 0), f([l()], W.prototype, "placeholder", void 0), f([l()], W.prototype, "value", void 0), f([l({ attribute: "default-value" })], W.prototype, "defaultValue", void 0), f([l({
 	type: Array,
 	attribute: !1
-})], W.prototype, "values", void 0), t([i({ attribute: !1 })], W.prototype, "defaultValues", void 0), t([i({ attribute: "aria-label" })], W.prototype, "ariaLabel", void 0), t([i({
+})], W.prototype, "values", void 0), f([l({ attribute: !1 })], W.prototype, "defaultValues", void 0), f([l({ attribute: "aria-label" })], W.prototype, "ariaLabel", void 0), f([l({
 	attribute: "loop-focus",
 	type: Boolean
-})], W.prototype, "loopFocus", void 0), t([f(".trigger-start")], W.prototype, "triggerStartElement", void 0), t([f("pk-popup")], W.prototype, "popupElement", void 0), t([f(".control")], W.prototype, "controlElement", void 0), t([f("button.control, .control > button.trigger")], W.prototype, "triggerButton", void 0), t([f(".value-input")], W.prototype, "input", void 0), t([h()], W.prototype, "highlightedIndex", void 0), t([h()], W.prototype, "closing", void 0), t([h()], W.prototype, "panelAnimated", void 0), W = t([e("pk-select")], W);
+})], W.prototype, "loopFocus", void 0), f([d(".trigger-start")], W.prototype, "triggerStartElement", void 0), f([d("pk-popup")], W.prototype, "popupElement", void 0), f([d(".control")], W.prototype, "controlElement", void 0), f([d("button.control, .control > button.trigger")], W.prototype, "triggerButton", void 0), f([d(".value-input")], W.prototype, "input", void 0), f([p()], W.prototype, "highlightedIndex", void 0), f([p()], W.prototype, "closing", void 0), f([p()], W.prototype, "panelAnimated", void 0), W = f([m("pk-select")], W);
 // node_modules/@verbb/plugin-kit-web/dist/chunks/pk-option-Br87xU6D.js
 function cr(e, t) {
 	let n = String(e ?? ""), r = String(t ?? "").trim();
@@ -5262,7 +5264,7 @@ function cr(e, t) {
 		match: !1
 	}];
 }
-var lr = p`
+var lr = u`
     @layer pk-component {
         :host {
             display: block;
@@ -5373,7 +5375,7 @@ var lr = p`
             color: inherit;
         }
     }
-`, ur = l(r.check), G = class extends m {
+`, ur = e(a.check), G = class extends c {
 	constructor(...e) {
 		super(...e), this.value = "", this.label = "", this.disabled = !1, this.selected = !1, this.highlighted = !1, this.hidden = !1, this.focusIndex = -1, this.optionId = "", this.matchQuery = "";
 	}
@@ -5441,28 +5443,28 @@ var lr = p`
 	}
 	renderLabel() {
 		let e = this.matchQuery.trim();
-		if (!e || this.hasRichLabelContent()) return x`
+		if (!e || this.hasRichLabelContent()) return g`
                 <span part="label" class="label">
                     <slot></slot>
                 </span>
             `;
 		let t = cr(this.getLabel(), e);
-		return x`
+		return g`
             <span part="label" class="label">
-                ${t.map((e) => e.match ? x`<mark class="match">${e.text}</mark>` : x`<span>${e.text}</span>`)}
+                ${t.map((e) => e.match ? g`<mark class="match">${e.text}</mark>` : g`<span>${e.text}</span>`)}
             </span>
         `;
 	}
 	render() {
-		return x`
+		return g`
             <button
                 part="option"
                 type="button"
                 class="option"
                 role="option"
-                id=${this.optionId || _}
+                id=${this.optionId || y}
                 ?disabled=${this.disabled}
-                aria-disabled=${this.disabled ? "true" : _}
+                aria-disabled=${this.disabled ? "true" : y}
                 aria-selected=${this.selected ? "true" : "false"}
                 tabindex=${this.focusIndex}
                 @click=${this.handleClick}
@@ -5473,29 +5475,29 @@ var lr = p`
                     <slot name="start"></slot>
                 </span>
                 ${this.renderLabel()}
-                <span part="check" class="check" aria-hidden="true">${u(ur)}</span>
+                <span part="check" class="check" aria-hidden="true">${n(ur)}</span>
             </button>
         `;
 	}
 };
-t([i()], G.prototype, "value", void 0), t([i()], G.prototype, "label", void 0), t([i({
+f([l()], G.prototype, "value", void 0), f([l()], G.prototype, "label", void 0), f([l({
 	type: Boolean,
 	reflect: !0
-})], G.prototype, "disabled", void 0), t([i({
+})], G.prototype, "disabled", void 0), f([l({
 	type: Boolean,
 	reflect: !0
-})], G.prototype, "selected", void 0), t([i({
+})], G.prototype, "selected", void 0), f([l({
 	type: Boolean,
 	reflect: !0
-})], G.prototype, "highlighted", void 0), t([i({
+})], G.prototype, "highlighted", void 0), f([l({
 	type: Boolean,
 	reflect: !0
-})], G.prototype, "hidden", void 0), t([i({
+})], G.prototype, "hidden", void 0), f([l({
 	type: Number,
 	attribute: "focus-index"
-})], G.prototype, "focusIndex", void 0), t([i()], G.prototype, "optionId", void 0), t([i({ attribute: !1 })], G.prototype, "matchQuery", void 0), G = t([e("pk-option")], G);
+})], G.prototype, "focusIndex", void 0), f([l()], G.prototype, "optionId", void 0), f([l({ attribute: !1 })], G.prototype, "matchQuery", void 0), G = f([m("pk-option")], G);
 // node_modules/@verbb/plugin-kit-web/dist/chunks/pk-button-group-B17QRNSi.js
-var dr = p`
+var dr = u`
     @layer pk-component {
         :host {
             display: inline-flex;
@@ -5788,7 +5790,7 @@ function kr(e) {
 	for (let r of e) Sr(r) ? (n.length && t.push(n), n = []) : n.push(r);
 	return n.length && t.push(n), t;
 }
-var Ar = class extends m {
+var Ar = class extends c {
 	constructor(...e) {
 		super(...e), this.orientation = "horizontal", this.separators = !0, this.exclusive = !1, this.label = "";
 	}
@@ -5828,24 +5830,24 @@ var Ar = class extends m {
 		}
 	}
 	render() {
-		return x`
-            <div part="base" class="group" role="group" aria-label=${this.label || _}>
+		return g`
+            <div part="base" class="group" role="group" aria-label=${this.label || y}>
                 <slot @slotchange=${this.handleSlotChange}></slot>
             </div>
         `;
 	}
 };
-t([i({ reflect: !0 })], Ar.prototype, "orientation", void 0), t([i({
+f([l({ reflect: !0 })], Ar.prototype, "orientation", void 0), f([l({
 	type: Boolean,
 	reflect: !0,
 	converter: xr
-})], Ar.prototype, "separators", void 0), t([i({
+})], Ar.prototype, "separators", void 0), f([l({
 	type: Boolean,
 	reflect: !0
-})], Ar.prototype, "exclusive", void 0), t([i()], Ar.prototype, "label", void 0), t([f("slot:not([name])")], Ar.prototype, "defaultSlot", void 0), Ar = t([e("pk-button-group")], Ar);
+})], Ar.prototype, "exclusive", void 0), f([l()], Ar.prototype, "label", void 0), f([d("slot:not([name])")], Ar.prototype, "defaultSlot", void 0), Ar = f([m("pk-button-group")], Ar);
 // node_modules/@verbb/plugin-kit-web/dist/chunks/pk-dropdown-item-DPM5KJ--.js
 var K = {
-	default: p`
+	default: u`
         --pk-dropdown-item-padding-block: 8px;
         --pk-dropdown-item-padding-inline: 12px;
         --pk-dropdown-item-gap: 0.625rem;
@@ -5856,7 +5858,7 @@ var K = {
         --pk-dropdown-label-font-size: 13px;
         --pk-dropdown-details-font-size: var(--pk-font-size-sm);
     `,
-	xs: p`
+	xs: u`
         --pk-dropdown-item-padding-block: 3px;
         --pk-dropdown-item-padding-inline: 8px;
         --pk-dropdown-item-gap: 0.375rem;
@@ -5867,7 +5869,7 @@ var K = {
         --pk-dropdown-label-font-size: 11px;
         --pk-dropdown-details-font-size: 11px;
     `,
-	sm: p`
+	sm: u`
         --pk-dropdown-item-padding-block: 4px;
         --pk-dropdown-item-padding-inline: 10px;
         --pk-dropdown-item-gap: 0.4375rem;
@@ -5878,7 +5880,7 @@ var K = {
         --pk-dropdown-label-font-size: 11px;
         --pk-dropdown-details-font-size: 12px;
     `,
-	lg: p`
+	lg: u`
         --pk-dropdown-item-padding-block: 10px;
         --pk-dropdown-item-padding-inline: 14px;
         --pk-dropdown-item-gap: 0.75rem;
@@ -5889,7 +5891,7 @@ var K = {
         --pk-dropdown-label-font-size: 14px;
         --pk-dropdown-details-font-size: var(--pk-font-size-sm);
     `,
-	xl: p`
+	xl: u`
         --pk-dropdown-item-padding-block: 12px;
         --pk-dropdown-item-padding-inline: 16px;
         --pk-dropdown-item-gap: 0.75rem;
@@ -5900,7 +5902,7 @@ var K = {
         --pk-dropdown-label-font-size: 15px;
         --pk-dropdown-details-font-size: var(--pk-font-size-base);
     `
-}, jr = p`
+}, jr = u`
     @layer pk-component {
         :host {
             ${K.default}
@@ -5922,7 +5924,7 @@ var K = {
             ${K.xl}
         }
     }
-`, Mr = p`
+`, Mr = u`
     @layer pk-component {
         .panel[data-size='default'],
         .submenu-panel[data-size='default'] {
@@ -5950,14 +5952,14 @@ var K = {
         }
     }
 `;
-p`
+u`
     ${jr}
     ${Mr}
 `;
 var Nr = [
 	Yn,
 	Mr,
-	p`
+	u`
     @layer pk-component {
         :host {
             display: block;
@@ -6156,12 +6158,12 @@ var Nr = [
         }
     }
 `
-], Pr, Fr = l(a), Ir = l(o), q = class extends m {
+], Pr, Fr = e(s), Ir = e(t), q = class extends c {
 	static {
 		Pr = this;
 	}
 	constructor(...e) {
-		super(...e), this.value = "", this.type = "normal", this.radioGroup = "", this.disabled = !1, this.destructive = !1, this.checked = !1, this.submenuOpen = !1, this.active = !1, this.submenuAnimated = !1, this.hasSlotController = new c(this, "submenu", "details", "start", "prefix"), this.handleMouseEnter = () => {
+		super(...e), this.value = "", this.type = "normal", this.radioGroup = "", this.disabled = !1, this.destructive = !1, this.checked = !1, this.submenuOpen = !1, this.active = !1, this.submenuAnimated = !1, this.hasSlotController = new h(this, "submenu", "details", "start", "prefix"), this.handleMouseEnter = () => {
 			this.hasSubmenu() && !this.disabled && (this.notifyParentOfOpening(), this.submenuOpen = !0);
 		}, this.handleHostClick = (e) => {
 			this.disabled && (e.preventDefault(), e.stopImmediatePropagation());
@@ -6225,29 +6227,29 @@ var Nr = [
 		this.disabled ? (e.preventDefault(), e.stopImmediatePropagation()) : this.hasSubmenu() && (e.preventDefault(), this.openSubmenu());
 	}
 	render() {
-		let e = this.hasSubmenu(), t = this.type === "checkbox" || this.type === "radio", n = this.hasSlotController.test("start") || this.hasSlotController.test("prefix");
-		return x`
+		let e = this.hasSubmenu(), t = this.type === "checkbox" || this.type === "radio", r = this.hasSlotController.test("start") || this.hasSlotController.test("prefix");
+		return g`
             <button
                 part="item"
                 type="button"
                 class="item"
                 ?disabled=${this.disabled}
-                aria-disabled=${this.disabled ? "true" : _}
+                aria-disabled=${this.disabled ? "true" : y}
                 @click=${this.handleClick}
             >
                 <span
                     part="prefix"
-                    class=${n ? "prefix" : "prefix prefix--empty"}
+                    class=${r ? "prefix" : "prefix prefix--empty"}
                 >
                     <slot name="start"></slot>
                     <slot name="prefix"></slot>
                 </span>
                 <span part="label" class="label"><slot></slot></span>
                 <span class="details"><slot name="details"></slot></span>
-                ${t ? x`<span part="check" class="check" aria-hidden="true">${u(Fr)}</span>` : _}
-                ${e ? x`<span class="submenu-icon" aria-hidden="true">${u(Ir)}</span>` : _}
+                ${t ? g`<span part="check" class="check" aria-hidden="true">${n(Fr)}</span>` : y}
+                ${e ? g`<span class="submenu-icon" aria-hidden="true">${n(Ir)}</span>` : y}
             </button>
-            ${e ? x`
+            ${e ? g`
                 <pk-popup
                     .active=${this.submenuOpen}
                     .anchor=${this}
@@ -6267,30 +6269,30 @@ var Nr = [
                         role="menu"
                         data-size=${Lr(this)}
                         ?hidden=${!this.submenuOpen}
-                        data-open=${this.submenuAnimated ? "" : _}
+                        data-open=${this.submenuAnimated ? "" : y}
                         aria-orientation="vertical"
                     >
                         <slot name="submenu"></slot>
                     </div>
                 </pk-popup>
-            ` : _}
+            ` : y}
         `;
 	}
 };
-t([i()], q.prototype, "value", void 0), t([i({ reflect: !0 })], q.prototype, "type", void 0), t([i({ attribute: "radio-group" })], q.prototype, "radioGroup", void 0), t([i({
+f([l()], q.prototype, "value", void 0), f([l({ reflect: !0 })], q.prototype, "type", void 0), f([l({ attribute: "radio-group" })], q.prototype, "radioGroup", void 0), f([l({
 	type: Boolean,
 	reflect: !0
-})], q.prototype, "disabled", void 0), t([i({
+})], q.prototype, "disabled", void 0), f([l({
 	type: Boolean,
 	reflect: !0
-})], q.prototype, "destructive", void 0), t([i({
+})], q.prototype, "destructive", void 0), f([l({
 	type: Boolean,
 	reflect: !0
-})], q.prototype, "checked", void 0), t([i({
+})], q.prototype, "checked", void 0), f([l({
 	attribute: "submenu-open",
 	type: Boolean,
 	reflect: !0
-})], q.prototype, "submenuOpen", void 0), t([i({ type: Boolean })], q.prototype, "active", void 0), t([h()], q.prototype, "submenuAnimated", void 0), t([f(".submenu-panel")], q.prototype, "submenuPanelElement", void 0), t([f("pk-popup")], q.prototype, "submenuPopupElement", void 0), q = Pr = t([e("pk-dropdown-item")], q);
+})], q.prototype, "submenuOpen", void 0), f([l({ type: Boolean })], q.prototype, "active", void 0), f([p()], q.prototype, "submenuAnimated", void 0), f([d(".submenu-panel")], q.prototype, "submenuPanelElement", void 0), f([d("pk-popup")], q.prototype, "submenuPopupElement", void 0), q = Pr = f([m("pk-dropdown-item")], q);
 function Lr(e) {
 	let t = e.parentElement?.getAttribute("data-size");
 	if (t === "xs" || t === "sm" || t === "default" || t === "lg" || t === "xl") return t;
@@ -6299,10 +6301,10 @@ function Lr(e) {
 }
 // node_modules/@verbb/plugin-kit-web/dist/chunks/pk-dropdown-menu-CxPvOe32.js
 var Rr = [
-	s(),
+	i(),
 	jr,
 	Mr,
-	p`
+	u`
         @layer pk-component {
             /* Standalone: keep a real box so the trigger is not a flex-stretched
                child of the page (display:contents flattened pk-button to full card width).
@@ -6468,7 +6470,7 @@ var Rr = [
             }
         }
     `
-], zr = /* @__PURE__ */ new Set(), J = class extends m {
+], zr = /* @__PURE__ */ new Set(), J = class extends c {
 	constructor(...e) {
 		super(...e), this.open = !1, this.size = "default", this.placement = "bottom-start", this.sideOffset = 4, this.distance = 4, this.skidding = 0, this.for = "", this.userTypedQuery = "", this.userTypedTimeout = 0, this.openSubmenuStack = [], this.openedByKeyboard = !1, this.triggerElement = null, this.handleMenuClick = (e) => {
 			let t = this.resolveMenuItem(e);
@@ -6705,7 +6707,7 @@ var Rr = [
 	}
 	render() {
 		let e = this.hasUpdated ? this.popupElement?.active : this.open, t = this.for ? this.getAnchor() : "";
-		return x`
+		return g`
             <pk-popup
                 .anchor=${t}
                 placement=${this.placement}
@@ -6741,13 +6743,13 @@ var Rr = [
         `;
 	}
 };
-t([i({
+f([l({
 	type: Boolean,
 	reflect: !0
-})], J.prototype, "open", void 0), t([i({ reflect: !0 })], J.prototype, "size", void 0), t([i({ reflect: !0 })], J.prototype, "placement", void 0), t([i({
+})], J.prototype, "open", void 0), f([l({ reflect: !0 })], J.prototype, "size", void 0), f([l({ reflect: !0 })], J.prototype, "placement", void 0), f([l({
 	attribute: "side-offset",
 	type: Number
-})], J.prototype, "sideOffset", void 0), t([i({ type: Number })], J.prototype, "distance", void 0), t([i({ type: Number })], J.prototype, "skidding", void 0), t([i({ reflect: !0 })], J.prototype, "for", void 0), t([f("slot:not([name])")], J.prototype, "defaultSlot", void 0), t([f("#menu")], J.prototype, "menuElement", void 0), t([f("pk-popup")], J.prototype, "popupElement", void 0), J = t([e("pk-dropdown-menu")], J);
+})], J.prototype, "sideOffset", void 0), f([l({ type: Number })], J.prototype, "distance", void 0), f([l({ type: Number })], J.prototype, "skidding", void 0), f([l({ reflect: !0 })], J.prototype, "for", void 0), f([d("slot:not([name])")], J.prototype, "defaultSlot", void 0), f([d("#menu")], J.prototype, "menuElement", void 0), f([d("pk-popup")], J.prototype, "popupElement", void 0), J = f([m("pk-dropdown-menu")], J);
 // node_modules/@verbb/plugin-kit-web/dist/chunks/translate-DrB3jtbL.js
 var Br = "plugin-kit";
 function Vr(e) {
@@ -6757,9 +6759,9 @@ function Vr(e) {
 	return typeof n == "string" && n !== "" ? n : e;
 }
 // node_modules/lit-html/directives/style-map.js
-var Hr = "important", Ur = " !" + Hr, Wr = S(class extends v {
+var Hr = "important", Ur = " !" + Hr, Wr = S(class extends b {
 	constructor(e) {
-		if (super(e), e.type !== b.ATTRIBUTE || e.name !== "style" || e.strings?.length > 2) throw Error("The `styleMap` directive must be used in the `style` attribute and must be the only part in the attribute.");
+		if (super(e), e.type !== x.ATTRIBUTE || e.name !== "style" || e.strings?.length > 2) throw Error("The `styleMap` directive must be used in the `style` attribute and must be the only part in the attribute.");
 	}
 	render(e) {
 		return Object.keys(e).reduce((t, n) => {
@@ -6779,7 +6781,7 @@ var Hr = "important", Ur = " !" + Hr, Wr = S(class extends v {
 				e.includes("-") || t ? n.setProperty(e, t ? r.slice(0, -11) : r, t ? Hr : "") : n[e] = r;
 			}
 		}
-		return y;
+		return v;
 	}
 });
 // node_modules/@verbb/plugin-kit-web/dist/chunks/pk-data-table-BINSj5GM.js
@@ -7151,7 +7153,7 @@ var ti = class {
 		}), await this.dialog?.hide();
 	}
 	renderValue(e, t) {
-		if (!qr(t.operator)) return _;
+		if (!qr(t.operator)) return y;
 		if (e.type === "select" || e.type === "multi-select" || e.type === "boolean") {
 			let n = e.type === "boolean" ? [{
 				value: "true",
@@ -7160,7 +7162,7 @@ var ti = class {
 				value: "false",
 				label: this.text("no")
 			}] : e.options ?? [];
-			return x`<pk-select
+			return g`<pk-select
                 class="filter-value"
                 width="full"
                 aria-label=${e.label}
@@ -7172,12 +7174,12 @@ var ti = class {
 				let r = n.currentTarget;
 				this.change(t.id, { value: e.type === "multi-select" ? [...r.values] : r.value });
 			}}
-                >${n.map((e) => x`<pk-option .value=${e.value}>${e.label}</pk-option>`)}</pk-select
+                >${n.map((e) => g`<pk-option .value=${e.value}>${e.label}</pk-option>`)}</pk-select
             >`;
 		}
 		let n = t.operator === "between", r = n ? Array.isArray(t.value) ? t.value : [t.value, ""] : [Array.isArray(t.value) ? t.value[0] ?? "" : t.value];
-		return x`<div class="filter-values">
-            ${r.map((i, a) => x`<pk-input
+		return g`<div class="filter-values">
+            ${r.map((i, a) => g`<pk-input
                         class="filter-input"
                         type=${e.type === "date-range" ? "date" : e.type === "number-range" ? "number" : "text"}
                         .label=${n ? `${e.label}: ${this.text(a ? "to" : "from")}` : e.label}
@@ -7191,11 +7193,11 @@ var ti = class {
         </div>`;
 	}
 	renderTrigger(e) {
-		if (!this.host.filters.length && !this.host.showFilters) return _;
+		if (!this.host.filters.length && !this.host.showFilters) return y;
 		let t = Object.keys(this.host.query.filters).length + (this.host.query.criteria && Object.keys(this.host.query.criteria).length ? 1 : 0);
-		return x`<pk-button
+		return g`<pk-button
             class="filter-trigger"
-            slot=${e ?? _}
+            slot=${e ?? y}
             variant="transparent"
             size="sm"
             ?data-active=${this.opened || t > 0}
@@ -7212,11 +7214,11 @@ var ti = class {
                 <path
                     d="M3 4h18a1 1 0 0 1 .8 1.6L15 14v6a1 1 0 0 1-1.5.86l-4-2.4A1 1 0 0 1 9 17.6V14L2.2 5.6A1 1 0 0 1 3 4Z"
                 /></svg
-            >${t ? x`<span>${t}</span>` : _}</pk-button
+            >${t ? g`<span>${t}</span>` : y}</pk-button
         >`;
 	}
 	renderDialog() {
-		return x`<pk-dialog
+		return g`<pk-dialog
             class="filter-dialog"
             .label=${this.text("filterResults")}
             without-header
@@ -7225,70 +7227,70 @@ var ti = class {
 			e.key === "Enter" && e.composedPath().some((e) => e.localName === "pk-input") && !e.composedPath().some((e) => e.localName === "pk-select") && (e.preventDefault(), this.apply());
 		}}
             ><div class="filter-builder" part="filter-builder">
-                ${this.rules.length ? x`<p class="filter-intro">${this.text("filterMatch")}</p>` : _}
-                ${oe(this.rules, (e) => e.id, (e, t) => {
-			let n = this.host.filters.find((t) => t.id === e.id);
-			return n ? x`<div
+                ${this.rules.length ? g`<p class="filter-intro">${this.text("filterMatch")}</p>` : y}
+                ${oe(this.rules, (e) => e.id, (t, r) => {
+			let i = this.host.filters.find((e) => e.id === t.id);
+			return i ? g`<div
                             class="filter-rule"
                             part="filter-rule"
-                            data-id=${e.id}
+                            data-id=${t.id}
                             role="group"
-                            aria-label=${n.label}
+                            aria-label=${i.label}
                         >
                             <pk-select
                                 class="filter-type"
-                                aria-label=${`${n.label}: ${this.text("filterType")}`}
+                                aria-label=${`${i.label}: ${this.text("filterType")}`}
                                 width="full"
-                                .value=${e.id}
-                                @change=${(t) => {
+                                .value=${t.id}
+                                @change=${(e) => {
 				this.pendingType = {
-					id: e.id,
-					nextId: t.currentTarget.value
+					id: t.id,
+					nextId: e.currentTarget.value
 				};
 			}}
-                                @pk-after-hide=${(t) => {
-				if (t.target !== t.currentTarget || this.pendingType?.id !== e.id) return;
+                                @pk-after-hide=${(e) => {
+				if (e.target !== e.currentTarget || this.pendingType?.id !== t.id) return;
 				let n = this.pendingType.nextId;
 				this.pendingType = void 0;
 				let r = this.host.filters.find((e) => e.id === n);
-				r && n !== e.id && (this.change(e.id, {
+				r && n !== t.id && (this.change(t.id, {
 					id: n,
 					operator: Kr(r),
 					value: ""
 				}), this.host.updateComplete.then(() => this.focusRule(n)));
 			}}
                             >
-                                ${[n, ...this.available].map((e) => x`<pk-option .value=${e.id}>${e.label}</pk-option>`)}
+                                ${[i, ...this.available].map((e) => g`<pk-option .value=${e.id}>${e.label}</pk-option>`)}
                             </pk-select>
                             <pk-select
                                 class="filter-operator"
                                 width="full"
-                                .value=${e.operator}
-                                aria-label=${this.text("filterOperator", { label: n.label })}
-                                @change=${(t) => {
-				let r = t.currentTarget.value;
-				this.change(e.id, {
-					operator: r,
-					value: r === "between" ? Array.isArray(e.value) ? e.value : [e.value, ""] : n.type === "multi-select" ? e.value : Array.isArray(e.value) ? e.value[0] ?? "" : e.value
+                                .value=${t.operator}
+                                aria-label=${this.text("filterOperator", { label: i.label })}
+                                @change=${(e) => {
+				let n = e.currentTarget.value;
+				this.change(t.id, {
+					operator: n,
+					value: n === "between" ? Array.isArray(t.value) ? t.value : [t.value, ""] : i.type === "multi-select" ? t.value : Array.isArray(t.value) ? t.value[0] ?? "" : t.value
 				});
 			}}
                             >
-                                ${Gr(n).map((e) => x`<pk-option .value=${e}>${this.operatorLabel(n, e)}</pk-option>`)}
+                                ${Gr(i).map((e) => g`<pk-option .value=${e}>${this.operatorLabel(i, e)}</pk-option>`)}
                             </pk-select>
-                            ${this.renderValue(n, e)}
+                            ${this.renderValue(i, t)}
                             <pk-button
                                 class="filter-remove"
                                 variant="transparent"
                                 size="sm"
-                                aria-label=${this.text("removeFilter", { label: n.label })}
-                                @click=${() => this.remove(e.id)}
+                                aria-label=${this.text("removeFilter", { label: i.label })}
+                                @click=${() => this.remove(t.id)}
                                 ><span class="icon" aria-hidden="true"
-                                    >${u(l(r.xmark))}</span
+                                    >${n(e(a.xmark))}</span
                                 ></pk-button
                             >
-                        </div>` : _;
+                        </div>` : y;
 		})}
-                ${this.host.filters.length ? x`<div class="filter-add">
+                ${this.host.filters.length ? g`<div class="filter-add">
                               <pk-select
                                   class="add-filter"
                                   aria-label=${this.text("addFilter")}
@@ -7304,11 +7306,11 @@ var ti = class {
 			let t = this.pendingAdd;
 			this.pendingAdd = void 0, this.add(t);
 		}}
-                                  >${this.available.map((e) => x`<pk-option .value=${e.id}>${e.label}</pk-option>`)}</pk-select
+                                  >${this.available.map((e) => g`<pk-option .value=${e.id}>${e.label}</pk-option>`)}</pk-select
                               >
-                          </div>` : _}
+                          </div>` : y}
                 <slot name="filters"></slot>
-                ${this.error ? x`<p class="filter-error" role="alert">${this.error}</p>` : _}
+                ${this.error ? g`<p class="filter-error" role="alert">${this.error}</p>` : y}
             </div>
             <div slot="footer" class="filter-footer" part="filter-footer">
                 <pk-button
@@ -7513,7 +7515,7 @@ function li(e, t) {
 	};
 	return ai.set(e, m), m;
 }
-var X = class extends m {
+var X = class extends c {
 	constructor(...e) {
 		super(...e), this.filterController = new ri(this), this.label = "Records", this.rows = [], this.columns = [], this.filters = [], this.rowKey = "id", this.query = Zr(), this.view = {
 			hiddenColumns: [],
@@ -7577,13 +7579,13 @@ var X = class extends m {
 		this.toolbarHost = e, this.requestUpdate();
 	}
 	detachToolbar(e) {
-		this.toolbarHost === e && (e.mount && g(_, e.mount, { host: this }), this.toolbarHost = void 0, this.requestUpdate());
+		this.toolbarHost === e && (e.mount && _(y, e.mount, { host: this }), this.toolbarHost = void 0, this.requestUpdate());
 	}
 	get toolbarRoot() {
 		return this.toolbarHost?.renderRoot ?? this.renderRoot;
 	}
 	updated(e) {
-		this.toolbarHost?.mount && g(this.renderToolbar(), this.toolbarHost.mount, { host: this }), this.resizeObserver || this.observeLayout(), this.measureLayout(), this.restorePagingFocus(), (e.has("query") || e.has("dataSource") || e.has("mode")) && this.mode === "remote" && this.dataSource && this.refresh();
+		this.toolbarHost?.mount && _(this.renderToolbar(), this.toolbarHost.mount, { host: this }), this.resizeObserver || this.observeLayout(), this.measureLayout(), this.restorePagingFocus(), (e.has("query") || e.has("dataSource") || e.has("mode")) && this.mode === "remote" && this.dataSource && this.refresh();
 	}
 	observeLayout() {
 		this.resizeObserver?.disconnect(), this.resizeObserver = new ResizeObserver(() => {
@@ -7856,16 +7858,16 @@ var X = class extends m {
 			columnOrder: n
 		}));
 	}
-	icon(e, t) {
-		return x`<span
+	icon(t, r) {
+		return g`<span
             class="icon"
-            slot=${t ?? _}
+            slot=${r ?? y}
             aria-hidden="true"
-            >${u(l(e))}</span
+            >${n(e(t))}</span
         >`;
 	}
 	directionIcon(e) {
-		return x`<svg
+		return g`<svg
             class="direction-icon"
             viewBox="0 0 24 24"
             aria-hidden="true"
@@ -7945,7 +7947,7 @@ var X = class extends m {
 	}
 	renderView() {
 		let e = this.query.sort[0], t = this.manualOrder ? [] : this.columns.filter((e) => e.sortable), n = this.columns.filter((e) => e.hideable === !1 || !this.view.hiddenColumns.includes(e.id)).length;
-		return x`<pk-popover
+		return g`<pk-popover
             class="view-popover"
             .label=${this.text("view")}
             @pk-hide=${this.finishViewChildren}
@@ -7953,10 +7955,10 @@ var X = class extends m {
             flush
         >
             <pk-button slot="trigger" with-caret
-                >${this.icon(r.slidersOutline, "start")}${this.text("view")}</pk-button
+                >${this.icon(a.slidersOutline, "start")}${this.text("view")}</pk-button
             >
             <div class="view-grid">
-                ${t.length ? x`<div class="view-label">
+                ${t.length ? g`<div class="view-label">
                                   ${this.text("sortBy")}
                               </div>
                               <div
@@ -7974,16 +7976,16 @@ var X = class extends m {
 				direction: e?.direction ?? "asc"
 			}] });
 		}}
-                                      >${t.map((e) => x`<pk-option value=${e.id}>${e.label}</pk-option>`)}</pk-select
+                                      >${t.map((e) => g`<pk-option value=${e.id}>${e.label}</pk-option>`)}</pk-select
                                   >
                                   <pk-button-group
                                       .label=${this.text("sortDirection")}
-                                      >${["asc", "desc"].map((t) => x`<pk-button .disabled=${!e} variant=${e?.direction === t ? "secondary" : "default"} aria-label=${this.text(t === "asc" ? "ascending" : "descending")} aria-pressed=${e?.direction === t ? "true" : "false"} @click=${() => e && this.setQuery({ sort: [{
+                                      >${["asc", "desc"].map((t) => g`<pk-button .disabled=${!e} variant=${e?.direction === t ? "secondary" : "default"} aria-label=${this.text(t === "asc" ? "ascending" : "descending")} aria-pressed=${e?.direction === t ? "true" : "false"} @click=${() => e && this.setQuery({ sort: [{
 			id: e.id,
 			direction: t
 		}] })}>${this.directionIcon(t)}</pk-button>`)}</pk-button-group
                                   >
-                              </div>` : _}
+                              </div>` : y}
                 <div class="view-label columns-label">
                     ${this.text("columns")}
                 </div>
@@ -7996,7 +7998,7 @@ var X = class extends m {
                     <span id="reorder-help" class="sr-only"
                         >${this.text("reorderHelp")}</span
                     >
-                    ${oe(this.orderedColumns, (e) => e.id, (e) => x`<div
+                    ${oe(this.orderedColumns, (e) => e.id, (e) => g`<div
                                 class="column-option"
                                 data-column=${e.id}
                                 ?data-dragging=${this.drag?.moved && this.drag.id === e.id}
@@ -8016,7 +8018,7 @@ var X = class extends m {
 			this.drag && t.key === "Escape" ? (t.preventDefault(), t.stopPropagation(), this.cancelColumnDrag()) : this.drag || (t.key === "ArrowUp" || t.key === "ArrowDown") && (t.preventDefault(), this.moveColumn(e.id, t.key === "ArrowUp" ? -1 : 1));
 		}}
                                 >
-                                    ${this.icon(r.gripMove)}
+                                    ${this.icon(a.gripMove)}
                                 </button>
                                 <pk-checkbox
                                     .checked=${e.hideable === !1 || !this.view.hiddenColumns.includes(e.id)}
@@ -8045,7 +8047,7 @@ var X = class extends m {
         </pk-popover>`;
 	}
 	renderExport() {
-		return this.exportFormats.length ? x`<pk-dropdown-menu
+		return this.exportFormats.length ? g`<pk-dropdown-menu
             placement="top-end"
             @pk-select=${(e) => {
 			if (this.loading || this.exporting || !this.exportFormats.some((t) => t.value === e.detail.value && !t.disabled)) return;
@@ -8066,8 +8068,8 @@ var X = class extends m {
                 .loading=${this.exporting}
                 aria-label=${this.text(this.exporting ? "exporting" : "export")}
                 >${this.text(this.exporting ? "exporting" : "export")}</pk-button
-            >${this.exportFormats.map((e) => x`<pk-dropdown-item value=${e.value} .disabled=${!!e.disabled}>${e.label}</pk-dropdown-item>`)}</pk-dropdown-menu
-        >` : _;
+            >${this.exportFormats.map((e) => g`<pk-dropdown-item value=${e.value} .disabled=${!!e.disabled}>${e.label}</pk-dropdown-item>`)}</pk-dropdown-menu
+        >` : y;
 	}
 	sortColumn(e) {
 		if (this.manualOrder) return;
@@ -8083,50 +8085,50 @@ var X = class extends m {
 		this.searchDraft = t, clearTimeout(this.searchTimer), t ? this.searchTimer = setTimeout(() => this.setQuery({ search: t }), this.searchDelay) : this.query.search && this.setQuery({ search: "" });
 	}
 	renderToolbar() {
-		return this.hideToolbar ? _ : x`<div class="toolbar" part="toolbar">
+		return this.hideToolbar ? y : g`<div class="toolbar" part="toolbar">
             <slot name="toolbar-start"></slot>
-            ${this.searchable ? x`<pk-input class="search" type="search" with-clear .clearLabel=${this.text("clearSearch")} .label=${this.text("search")} placeholder=${this.text("search")} .value=${this.searchDraft ?? this.query.search} @input=${this.inputSearch}>${this.icon(r.magnifyingGlass, "start")}${this.filterController.renderTrigger("end")}</pk-input>` : _}
+            ${this.searchable ? g`<pk-input class="search" type="search" with-clear .clearLabel=${this.text("clearSearch")} .label=${this.text("search")} placeholder=${this.text("search")} .value=${this.searchDraft ?? this.query.search} @input=${this.inputSearch}>${this.icon(a.magnifyingGlass, "start")}${this.filterController.renderTrigger("end")}</pk-input>` : y}
             <div class="toolbar-end">
-                ${this.searchable ? _ : this.filterController.renderTrigger()}
+                ${this.searchable ? y : this.filterController.renderTrigger()}
                 <slot name="toolbar-controls"></slot>
-                ${this.columnControls ? this.renderView() : _}
+                ${this.columnControls ? this.renderView() : y}
                 <slot name="toolbar-end"></slot>
             </div>
         </div>`;
 	}
 	renderCell(e, t) {
-		let n = $r(e, t), i = this.key(e), a = {
+		let n = $r(e, t), r = this.key(e), i = {
 			row: e,
 			column: t,
 			value: n,
-			rowKey: i
+			rowKey: r
 		};
-		if (t.renderCell) return t.renderCell(a);
-		if (t.type === "custom") return x`<slot name=${Qr(i, t.id)}
+		if (t.renderCell) return t.renderCell(i);
+		if (t.type === "custom") return g`<slot name=${Qr(r, t.id)}
                 >${Y(n)}</slot
             >`;
 		if (n == null || n === "") return "—";
 		if (t.type === "handle") {
 			let e = Y(n);
-			return x`<span class="cell-handle" part="handle">
+			return g`<span class="cell-handle" part="handle">
                 <code>${e}</code><pk-copy-button
                     .value=${e}
                     .ariaLabel=${this.text("copyHandle", { label: e })}
                     .copiedLabel=${this.text("copiedHandle", { label: e })}
-                    >${this.icon(r.clipboard, "icon")}</pk-copy-button>
+                    >${this.icon(a.clipboard, "icon")}</pk-copy-button>
             </span>`;
 		}
 		if (t.type === "number" && Number.isFinite(Number(n))) return new Intl.NumberFormat(this.locale || void 0, t.numberOptions).format(Number(n));
 		if (t.type === "date") {
 			let e = n instanceof Date ? n : new Date(Y(n));
-			return Number.isFinite(e.getTime()) ? x`<time datetime=${e.toISOString()}
+			return Number.isFinite(e.getTime()) ? g`<time datetime=${e.toISOString()}
                 >${new Intl.DateTimeFormat(this.locale || void 0, {
 				...this.timeZone ? { timeZone: this.timeZone } : {},
 				...t.dateOptions
 			}).format(e)}</time
             >` : "—";
 		}
-		if (t.type === "status") return x`<pk-status-label
+		if (t.type === "status") return g`<pk-status-label
                 .status=${t.status?.(e) ?? Y(n)}
                 >${Y(n)}</pk-status-label
             >`;
@@ -8142,9 +8144,9 @@ var X = class extends m {
 			} catch {
 				return Y(n);
 			}
-			return x`<a
+			return g`<a
                 href=${r}
-                class=${t.wrap === !0 ? _ : "cell-link"}
+                class=${t.wrap === !0 ? y : "cell-link"}
                 title=${Y(n)}
                 >${Y(n)}</a
             >`;
@@ -8162,42 +8164,42 @@ var X = class extends m {
 		});
 	}
 	renderRowActions(e, t) {
-		if (!t.length) return _;
-		let n = (e) => (e.display ?? (e.preset ? "inline" : "menu")) === "inline", i = t.filter((e) => !n(e));
-		return x`<div class="row-actions" part="row-actions">
+		if (!t.length) return y;
+		let n = (e) => (e.display ?? (e.preset ? "inline" : "menu")) === "inline", r = t.filter((e) => !n(e));
+		return g`<div class="row-actions" part="row-actions">
             ${t.filter(n).map((t) => {
 			let n = this.text("rowAction", {
 				label: this.actionLabel(t),
 				id: this.accessibleRowLabel(e)
 			});
-			return x`<pk-button
+			return g`<pk-button
                     class="row-action"
-                    data-preset=${t.preset ?? _}
+                    data-preset=${t.preset ?? y}
                     size="sm"
                     variant="none"
                     aria-label=${n}
                     .disabled=${!!t.disabled}
                     @click=${() => this.activateAction(t, e)}
                     >${t.preset ? this.icon({
-				edit: r.pen,
-				move: r.gripMove,
-				delete: r.xmark
+				edit: a.pen,
+				move: a.gripMove,
+				delete: a.xmark
 			}[t.preset], "start") : this.actionLabel(t)}</pk-button>`;
 		})}
-            ${i.length ? x`<pk-dropdown-menu placement="bottom-end"
+            ${r.length ? g`<pk-dropdown-menu placement="bottom-end"
                 @pk-select=${(t) => {
 			t.stopPropagation();
-			let n = i.find((e) => e.id === t.detail.value);
+			let n = r.find((e) => e.id === t.detail.value);
 			n && this.activateAction(n, e);
 		}}>
                 <pk-button slot="trigger" size="sm" variant="none"
                     aria-label=${this.text("actions", { id: this.accessibleRowLabel(e) })}
-                    >${this.icon(r.ellipsis, "start")}</pk-button>
-                ${i.map((e) => x`<pk-dropdown-item
+                    >${this.icon(a.ellipsis, "start")}</pk-button>
+                ${r.map((e) => g`<pk-dropdown-item
                     value=${e.id}
                     .disabled=${!!e.disabled}
                     >${this.actionLabel(e)}</pk-dropdown-item>`)}
-            </pk-dropdown-menu>` : _}
+            </pk-dropdown-menu>` : y}
         </div>`;
 	}
 	page(e, t) {
@@ -8211,25 +8213,25 @@ var X = class extends m {
 		});
 	}
 	render() {
-		let e = this.result, t = this.orderedColumns.filter((e) => e.hideable === !1 || !this.view.hiddenColumns.includes(e.id)), n = e.rows.filter((e) => this.isRowSelectable?.(e) !== !1).map((e) => this.key(e)), i = new Set(this.selectable ? this.selectedKeys : []), a = n.length > 0 && n.every((e) => i.has(e)), o = e.rows.length ? this.query.pageIndex * this.query.pageSize + 1 : 0, s = e.rows.length ? o + e.rows.length - 1 : 0, c = this.pagination === "cursor" ? !!e.nextCursor : e.total == null ? !!e.hasNext : s < e.total, l = this.pagination === "cursor" ? this.query.pageIndex > 0 && e.previousCursor !== void 0 : this.query.pageIndex > 0, u = this.loading || !!this.error, d = this.loading && this.sortLoading, f = this.loading && !d, p = this.layout === "index" && !this.hideFooter && this.hasHorizontalOverflow, m = this.text(e.total == null ? "unknownRange" : "range", {
+		let e = this.result, t = this.orderedColumns.filter((e) => e.hideable === !1 || !this.view.hiddenColumns.includes(e.id)), n = e.rows.filter((e) => this.isRowSelectable?.(e) !== !1).map((e) => this.key(e)), r = new Set(this.selectable ? this.selectedKeys : []), i = n.length > 0 && n.every((e) => r.has(e)), o = e.rows.length ? this.query.pageIndex * this.query.pageSize + 1 : 0, s = e.rows.length ? o + e.rows.length - 1 : 0, c = this.pagination === "cursor" ? !!e.nextCursor : e.total == null ? !!e.hasNext : s < e.total, l = this.pagination === "cursor" ? this.query.pageIndex > 0 && e.previousCursor !== void 0 : this.query.pageIndex > 0, u = this.loading || !!this.error, d = this.loading && this.sortLoading, f = this.loading && !d, p = this.layout === "index" && !this.hideFooter && this.hasHorizontalOverflow, m = this.text(e.total == null ? "unknownRange" : "range", {
 			start: o,
 			end: s,
 			total: e.total ?? 0
 		});
-		return x`
-            ${this.toolbarHost ? _ : x`<div class="header-shell" part="header-shell">
+		return g`
+            ${this.toolbarHost ? y : g`<div class="header-shell" part="header-shell">
                 ${this.renderToolbar()}
             </div>`}
             ${this.filterController.renderDialog()}
-            ${this.manualOrder ? x`
+            ${this.manualOrder ? g`
                 <span id="row-order-help" class="sr-only">${this.text("reorderRowHelp")}</span>
-                ${this.rowOrderFiltered ? x`<p class="row-order-hint">${this.text("reorderRowsFiltered")}</p>` : _}
+                ${this.rowOrderFiltered ? g`<p class="row-order-hint">${this.text("reorderRowsFiltered")}</p>` : y}
                 <span role="status" class="sr-only">${this.rowOrderAnnouncement}</span>
-            ` : _}
+            ` : y}
             <div role="status" aria-live="polite" class="sr-only">
-                ${this.loading ? this.text(e.rows.length ? "updating" : "loading") : i.size ? `${m}. ${this.text("selected", { count: i.size })}` : m}
+                ${this.loading ? this.text(e.rows.length ? "updating" : "loading") : r.size ? `${m}. ${this.text("selected", { count: r.size })}` : m}
             </div>
-            ${this.error ? x`<pk-state-panel variant="error" .heading=${this.error}><pk-button slot="actions" @click=${() => this.refresh()}>${this.text("retry")}</pk-button></pk-state-panel>` : _}
+            ${this.error ? g`<pk-state-panel variant="error" .heading=${this.error}><pk-button slot="actions" @click=${() => this.refresh()}>${this.text("retry")}</pk-button></pk-state-panel>` : y}
             <div class="table-frame">
                 <div
                     class="scroll"
@@ -8247,29 +8249,29 @@ var X = class extends m {
                         </caption>
                         <thead>
                             <tr>
-                                ${this.selectable ? x`<th class="small"><pk-checkbox aria-label=${this.text("selectPage")} .checked=${a} .indeterminate=${!a && n.some((e) => i.has(e))} .disabled=${u || n.length === 0} @change=${() => this.selectPage(!a)}></pk-checkbox></th>` : _}
+                                ${this.selectable ? g`<th class="small"><pk-checkbox aria-label=${this.text("selectPage")} .checked=${i} .indeterminate=${!i && n.some((e) => r.has(e))} .disabled=${u || n.length === 0} @change=${() => this.selectPage(!i)}></pk-checkbox></th>` : y}
                                 ${t.map((e) => {
 			let t = !this.manualOrder && this.query.sort.find((t) => t.id === e.id);
-			return x`<th
+			return g`<th
                                         scope="col"
                                         style=${Wr({ width: e.width })}
                                         class=${e.align ?? (e.type === "number" ? "end" : "")}
                                         ?data-sorted=${!!t}
                                         ?data-sortable=${!(!e.sortable || this.manualOrder)}
-                                        aria-sort=${t ? t.direction === "asc" ? "ascending" : "descending" : _}
+                                        aria-sort=${t ? t.direction === "asc" ? "ascending" : "descending" : y}
                                     >
-                                        ${e.sortable && !this.manualOrder ? x`<button class="sort" aria-label=${this.text("sort", { label: e.label })} @click=${() => this.sortColumn(e.id)}>${e.label}${t ? d ? x`<pk-spinner class="sort-spinner" size="xs" aria-hidden="true"></pk-spinner>` : this.icon(t.direction === "asc" ? r.chevronUp : r.chevronDown) : _}</button>` : e.label}
+                                        ${e.sortable && !this.manualOrder ? g`<button class="sort" aria-label=${this.text("sort", { label: e.label })} @click=${() => this.sortColumn(e.id)}>${e.label}${t ? d ? g`<pk-spinner class="sort-spinner" size="xs" aria-hidden="true"></pk-spinner>` : this.icon(t.direction === "asc" ? a.chevronUp : a.chevronDown) : y}</button>` : e.label}
                                     </th>`;
 		})}
-                                ${this.rowActions ? x`<th class="small"><span class="sr-only">${this.text("actions", { id: "" })}</span></th>` : _}
-                                ${this.manualOrder ? x`<th class="small" scope="col"><span class="sr-only">${this.text("rowOrder")}</span></th>` : _}
+                                ${this.rowActions ? g`<th class="small"><span class="sr-only">${this.text("actions", { id: "" })}</span></th>` : y}
+                                ${this.manualOrder ? g`<th class="small" scope="col"><span class="sr-only">${this.text("rowOrder")}</span></th>` : y}
                             </tr>
                         </thead>
                         <tbody class=${u && !d ? "busy" : ""} ?inert=${u} ?data-loading=${f}>
                             ${oe(e.rows, (e) => this.key(e), (e) => {
 			let n = this.rowActions?.(e) ?? [];
-			return x`<tr
-                                        ?data-selected=${this.selectable && i.has(this.key(e))}
+			return g`<tr
+                                        ?data-selected=${this.selectable && r.has(this.key(e))}
                                         ?data-selectable=${this.canSelectRow(e)}
                                         @click=${(t) => this.clickRow(t, e)}
                                         @keydown=${(t) => this.keyRow(t, e)}
@@ -8277,10 +8279,10 @@ var X = class extends m {
 				t.button === 0 && this.canSelectRow(e) && (t.shiftKey || t.metaKey || t.ctrlKey) && !this.isRowControl(t) && t.preventDefault();
 			}}
                                     >
-                                        ${this.selectable ? x`<td class="small">
+                                        ${this.selectable ? g`<td class="small">
                                                       <pk-checkbox
                                                           aria-label=${this.text("selectRow", { id: this.accessibleRowLabel(e) })}
-                                                          .checked=${ne(i.has(this.key(e)))}
+                                                          .checked=${ne(r.has(this.key(e)))}
                                                           .disabled=${u || this.isRowSelectable?.(e) === !1}
                                                           @mousedown=${(e) => {
 				e.shiftKey && (e.preventDefault(), e.currentTarget.focus({ preventScroll: !0 }));
@@ -8288,37 +8290,37 @@ var X = class extends m {
                                                           @click=${(t) => this.clickRowCheckbox(t, e)}
                                                           @change=${() => this.changeRowCheckbox(e)}
                                                       ></pk-checkbox>
-                                                  </td>` : _}
-                                        ${t.map((t) => x`<td part="cell" class=${`${t.align ?? (t.type === "number" ? "end" : "")} ${t.wrap ?? ![
+                                                  </td>` : y}
+                                        ${t.map((t) => g`<td part="cell" class=${`${t.align ?? (t.type === "number" ? "end" : "")} ${t.wrap ?? ![
 				"number",
 				"date",
 				"status",
 				"handle"
 			].includes(t.type ?? "text") ? "" : "nowrap"}`}>${this.renderCell(e, t)}</td>`)}
-                                        ${this.rowActions ? x`<td class="small">
+                                        ${this.rowActions ? g`<td class="small">
                                                       ${this.renderRowActions(e, n)}
-                                                  </td>` : _}
-                                        ${this.manualOrder ? x`<td class="small">
+                                                  </td>` : y}
+                                        ${this.manualOrder ? g`<td class="small">
                                             <button class="row-handle" part="row-handle" type="button"
                                                 aria-label=${this.text("reorderRow", { label: this.accessibleRowLabel(e) })}
                                                 aria-describedby="row-order-help"
                                                 aria-disabled=${this.canReorderRows ? "false" : "true"}
                                                 @pointerdown=${(e) => this.rowOrder.start(e)}
                                                 @keydown=${(t) => this.keyRowOrder(t, e)}
-                                                >${this.icon(r.gripMove)}</button>
-                                        </td>` : _}
+                                                >${this.icon(a.gripMove)}</button>
+                                        </td>` : y}
                                     </tr>`;
 		})}
                         </tbody>
                     </table>
-                    ${f ? x`
-                        ${e.rows.length ? _ : x`<div class="loading-space" aria-hidden="true"></div>`}
+                    ${f ? g`
+                        ${e.rows.length ? y : g`<div class="loading-space" aria-hidden="true"></div>`}
                         <div class="loading-indicator" aria-hidden="true"><pk-spinner></pk-spinner></div>
-                    ` : _}
-                    ${!e.rows.length && !f && !this.error ? x`<slot name="empty"><pk-state-panel .heading=${this.text(this.query.search || Object.keys(this.query.filters).length ? "noResults" : "empty")}></pk-state-panel></slot>` : _}
+                    ` : y}
+                    ${!e.rows.length && !f && !this.error ? g`<slot name="empty"><pk-state-panel .heading=${this.text(this.query.search || Object.keys(this.query.filters).length ? "noResults" : "empty")}></pk-state-panel></slot>` : y}
                 </div>
-                ${this.hideFooter ? _ : x`<div class="footer-shell" part="footer-shell">
-                              ${p ? x`<div class="scrollbar" part="scrollbar" role="region" aria-label=${this.text("scrollColumns", { label: this.label })} tabindex="0" @scroll=${(e) => this.syncHorizontalScroll(e, ".scroll")}><div style=${Wr({ width: `${this.tableScrollWidth}px` })}></div></div>` : _}
+                ${this.hideFooter ? y : g`<div class="footer-shell" part="footer-shell">
+                              ${p ? g`<div class="scrollbar" part="scrollbar" role="region" aria-label=${this.text("scrollColumns", { label: this.label })} tabindex="0" @scroll=${(e) => this.syncHorizontalScroll(e, ".scroll")}><div style=${Wr({ width: `${this.tableScrollWidth}px` })}></div></div>` : y}
                               <div class="footer" part="footer">
                                   <nav
                                       class="pager"
@@ -8330,7 +8332,7 @@ var X = class extends m {
                                           aria-label=${this.text("previous")}
                                           .disabled=${!l || this.loading}
                                           @click=${() => this.page(-1, e)}
-                                          >${this.icon(r.chevronLeft)}</pk-button
+                                          >${this.icon(a.chevronLeft)}</pk-button
                                       >
                                       <pk-button
                                           size="sm"
@@ -8338,24 +8340,24 @@ var X = class extends m {
                                           aria-label=${this.text("next")}
                                           .disabled=${!c || this.loading}
                                           @click=${() => this.page(1, e)}
-                                          >${this.icon(r.chevronRight)}</pk-button
+                                          >${this.icon(a.chevronRight)}</pk-button
                                       >
                                       <span>${m}</span>
                                   </nav>
-                                  ${this.selectable ? x`<div
+                                  ${this.selectable ? g`<div
                                                 class="selection"
                                                 part="selection"
-                                                ?data-empty=${i.size === 0}
-                                                ?inert=${u || i.size === 0}
-                                                aria-hidden=${i.size === 0 ? "true" : _}
+                                                ?data-empty=${r.size === 0}
+                                                ?inert=${u || r.size === 0}
+                                                aria-hidden=${r.size === 0 ? "true" : y}
                                             >
                                                 <span class="selection-count"
-                                                    >${this.text("selected", { count: i.size })}</span
+                                                    >${this.text("selected", { count: r.size })}</span
                                                 >
                                                 <slot
                                                     name="selection-actions"
                                                 ></slot>
-                                            </div>` : _}
+                                            </div>` : y}
                                   <slot name="footer"></slot>
                                   <div class="footer-actions">
                                       ${this.renderExport()}
@@ -8366,31 +8368,31 @@ var X = class extends m {
         `;
 	}
 };
-t([i()], X.prototype, "label", void 0), t([i({ attribute: !1 })], X.prototype, "rows", void 0), t([i({ attribute: !1 })], X.prototype, "columns", void 0), t([i({ attribute: !1 })], X.prototype, "filters", void 0), t([i({ attribute: !1 })], X.prototype, "rowKey", void 0), t([i({ attribute: !1 })], X.prototype, "query", void 0), t([i({ attribute: !1 })], X.prototype, "view", void 0), t([i()], X.prototype, "mode", void 0), t([i()], X.prototype, "pagination", void 0), t([i({ attribute: !1 })], X.prototype, "dataSource", void 0), t([i({ type: Number })], X.prototype, "total", void 0), t([i({
+f([l()], X.prototype, "label", void 0), f([l({ attribute: !1 })], X.prototype, "rows", void 0), f([l({ attribute: !1 })], X.prototype, "columns", void 0), f([l({ attribute: !1 })], X.prototype, "filters", void 0), f([l({ attribute: !1 })], X.prototype, "rowKey", void 0), f([l({ attribute: !1 })], X.prototype, "query", void 0), f([l({ attribute: !1 })], X.prototype, "view", void 0), f([l()], X.prototype, "mode", void 0), f([l()], X.prototype, "pagination", void 0), f([l({ attribute: !1 })], X.prototype, "dataSource", void 0), f([l({ type: Number })], X.prototype, "total", void 0), f([l({
 	type: Boolean,
 	attribute: "has-next"
-})], X.prototype, "hasNext", void 0), t([i({ attribute: "next-cursor" })], X.prototype, "nextCursor", void 0), t([i({ attribute: "previous-cursor" })], X.prototype, "previousCursor", void 0), t([i({ type: Boolean })], X.prototype, "loading", void 0), t([i()], X.prototype, "error", void 0), t([i({ type: Boolean })], X.prototype, "searchable", void 0), t([i({
+})], X.prototype, "hasNext", void 0), f([l({ attribute: "next-cursor" })], X.prototype, "nextCursor", void 0), f([l({ attribute: "previous-cursor" })], X.prototype, "previousCursor", void 0), f([l({ type: Boolean })], X.prototype, "loading", void 0), f([l()], X.prototype, "error", void 0), f([l({ type: Boolean })], X.prototype, "searchable", void 0), f([l({
 	type: Boolean,
 	attribute: "show-filters"
-})], X.prototype, "showFilters", void 0), t([i({
+})], X.prototype, "showFilters", void 0), f([l({
 	type: Boolean,
 	attribute: "column-controls"
-})], X.prototype, "columnControls", void 0), t([i({
+})], X.prototype, "columnControls", void 0), f([l({
 	type: Boolean,
 	attribute: "hide-toolbar"
-})], X.prototype, "hideToolbar", void 0), t([i({
+})], X.prototype, "hideToolbar", void 0), f([l({
 	type: Boolean,
 	attribute: "hide-footer"
-})], X.prototype, "hideFooter", void 0), t([i({ type: Boolean })], X.prototype, "selectable", void 0), t([i({
+})], X.prototype, "hideFooter", void 0), f([l({ type: Boolean })], X.prototype, "selectable", void 0), f([l({
 	type: Boolean,
 	attribute: "manual-order"
-})], X.prototype, "manualOrder", void 0), t([i({
+})], X.prototype, "manualOrder", void 0), f([l({
 	type: Boolean,
 	attribute: "reorder-disabled"
-})], X.prototype, "reorderDisabled", void 0), t([i({ attribute: !1 })], X.prototype, "selectedKeys", void 0), t([i({ attribute: !1 })], X.prototype, "isRowSelectable", void 0), t([i({ attribute: !1 })], X.prototype, "rowActions", void 0), t([i({ attribute: !1 })], X.prototype, "exportFormats", void 0), t([i({ type: Boolean })], X.prototype, "exporting", void 0), t([i({ attribute: !1 })], X.prototype, "defaultView", void 0), t([i({ attribute: !1 })], X.prototype, "defaultSort", void 0), t([i({
+})], X.prototype, "reorderDisabled", void 0), f([l({ attribute: !1 })], X.prototype, "selectedKeys", void 0), f([l({ attribute: !1 })], X.prototype, "isRowSelectable", void 0), f([l({ attribute: !1 })], X.prototype, "rowActions", void 0), f([l({ attribute: !1 })], X.prototype, "exportFormats", void 0), f([l({ type: Boolean })], X.prototype, "exporting", void 0), f([l({ attribute: !1 })], X.prototype, "defaultView", void 0), f([l({ attribute: !1 })], X.prototype, "defaultSort", void 0), f([l({
 	type: Number,
 	attribute: "search-delay"
-})], X.prototype, "searchDelay", void 0), t([i({ reflect: !0 })], X.prototype, "size", void 0), t([i({ reflect: !0 })], X.prototype, "layout", void 0), t([i({ attribute: !1 })], X.prototype, "rowLabel", void 0), t([i()], X.prototype, "locale", void 0), t([i({ attribute: "time-zone" })], X.prototype, "timeZone", void 0), t([i({ attribute: !1 })], X.prototype, "labels", void 0), t([h()], X.prototype, "loaded", void 0), t([h()], X.prototype, "searchDraft", void 0), t([h()], X.prototype, "dragOffsets", void 0), t([h()], X.prototype, "reorderAnnouncement", void 0), t([h()], X.prototype, "rowOrderAnnouncement", void 0), t([h()], X.prototype, "tableScrollWidth", void 0), t([h()], X.prototype, "hasHorizontalOverflow", void 0), X = t([e("pk-data-table")], X);
+})], X.prototype, "searchDelay", void 0), f([l({ reflect: !0 })], X.prototype, "size", void 0), f([l({ reflect: !0 })], X.prototype, "layout", void 0), f([l({ attribute: !1 })], X.prototype, "rowLabel", void 0), f([l()], X.prototype, "locale", void 0), f([l({ attribute: "time-zone" })], X.prototype, "timeZone", void 0), f([l({ attribute: !1 })], X.prototype, "labels", void 0), f([p()], X.prototype, "loaded", void 0), f([p()], X.prototype, "searchDraft", void 0), f([p()], X.prototype, "dragOffsets", void 0), f([p()], X.prototype, "reorderAnnouncement", void 0), f([p()], X.prototype, "rowOrderAnnouncement", void 0), f([p()], X.prototype, "tableScrollWidth", void 0), f([p()], X.prototype, "hasHorizontalOverflow", void 0), X = f([m("pk-data-table")], X);
 // src/web/assets/cp/src/commenters.ts
 var Z = (e, t = {}) => window.Craft?.t("comments", e, t) ?? e, ui = {
 	trusted: "teal",

@@ -3,6 +3,7 @@ namespace verbb\comments\base;
 
 use verbb\comments\Comments;
 use verbb\comments\services\Api;
+use verbb\comments\services\Appearance;
 use verbb\comments\services\Avatars;
 use verbb\comments\services\CommentAssets;
 use verbb\comments\services\CommentEditor;
@@ -49,6 +50,7 @@ trait PluginTrait
         return [
             'components' => [
                 'api' => Api::class,
+                'appearance' => Appearance::class,
                 'avatars' => Avatars::class,
                 'comments' => CommentsService::class,
                 'conversations' => Conversations::class,
@@ -99,6 +101,11 @@ trait PluginTrait
     public function getApi(): Api
     {
         return $this->get('api');
+    }
+
+    public function getAppearance(): Appearance
+    {
+        return $this->get('appearance');
     }
 
     public function getAvatars(): Avatars

@@ -11,25 +11,29 @@
    last, and that includes the dark and auto themes' values. A layer rather than `:where()` also lets
    a site whose own CSS uses layers, such as Tailwind's, put `comments-tokens` first in its `@layer`
    statement, where unlayered `:where()` rules would always beat its layered ones. Only the tokens are
-   layered, so the thread's own rules still hold against a site's broad element styles. */
+   layered, so the thread's own rules still hold against a site's broad element styles.
+
+   The colour, corner and font tokens fall back to the Appearance settings' --comments-appearance-*
+   properties, then to the --verbb-* properties a site can set once for every Verbb plugin, then to the
+   theme's default. Both kinds inherit from :root, which Comments' own tokens don't. */
 @layer comments-tokens {
   [data-comments-root] {
-    --comments-font-family: inherit;
+    --comments-font-family: var(--comments-appearance-font, var(--verbb-font, inherit));
     --comments-font-size: 1rem;
     --comments-line-height: 1.5;
-    --comments-color-text: #1f2328;
-    --comments-color-muted: #5a6068;
-    --comments-color-link: #0b57d0;
-    --comments-color-border: #d6d9dd;
+    --comments-color-text: var(--verbb-text, #1f2328);
+    --comments-color-muted: var(--verbb-text-muted, #5a6068);
+    --comments-color-link: var(--comments-appearance-link, #0b57d0);
+    --comments-color-border: var(--verbb-border, #d6d9dd);
     --comments-color-control-border: #8b9198;
-    --comments-color-surface: #fff;
+    --comments-color-surface: var(--verbb-surface-raised, #fff);
     --comments-color-surface-muted: #f5f6f7;
-    --comments-color-accent: #0b57d0;
-    --comments-color-on-accent: #fff;
+    --comments-color-accent: var(--comments-appearance-accent, var(--verbb-accent, #0b57d0));
+    --comments-color-on-accent: var(--comments-appearance-on-accent, var(--verbb-on-accent, #fff));
     --comments-color-danger: #b3261e;
     --comments-color-success: #146c2e;
     --comments-color-warning: #a85d00;
-    --comments-color-focus: #0b57d0;
+    --comments-color-focus: var(--comments-appearance-focus, var(--verbb-focus, #0b57d0));
     --comments-color-scrim: rgb(0 0 0 / 45%);
     --comments-color-toast: #1f2328;
     --comments-color-on-toast: #fff;
@@ -56,7 +60,7 @@
     --comments-space-3: 0.75rem;
     --comments-space-4: 1rem;
     --comments-space-5: 1.5rem;
-    --comments-radius: 0.5rem;
+    --comments-radius: var(--comments-appearance-radius, var(--verbb-radius, 0.5rem));
     --comments-avatar-size: 2.25rem;
     --comments-gif-max-size: 15rem;
     --comments-thread-indent: 0.875rem;
@@ -64,19 +68,19 @@
   }
 
   [data-comments-root][data-comments-theme='dark'] {
-    --comments-color-text: #eceef0;
-    --comments-color-muted: #b4b9c0;
-    --comments-color-link: #8ab4f8;
-    --comments-color-border: #43484f;
+    --comments-color-text: var(--verbb-text, #eceef0);
+    --comments-color-muted: var(--verbb-text-muted, #b4b9c0);
+    --comments-color-link: var(--comments-appearance-link-dark, #8ab4f8);
+    --comments-color-border: var(--verbb-border, #43484f);
     --comments-color-control-border: #70767e;
-    --comments-color-surface: #1f2226;
+    --comments-color-surface: var(--verbb-surface-raised, #1f2226);
     --comments-color-surface-muted: #2a2e33;
-    --comments-color-panel: #17191c;
-    --comments-color-accent: #8ab4f8;
-    --comments-color-on-accent: #10223f;
+    --comments-color-panel: var(--verbb-surface, #17191c);
+    --comments-color-accent: var(--comments-appearance-accent, var(--verbb-accent, #8ab4f8));
+    --comments-color-on-accent: var(--comments-appearance-on-accent, var(--verbb-on-accent, #10223f));
     --comments-color-danger: #f2b8b5;
     --comments-color-success: #7dd99b;
-    --comments-color-focus: #8ab4f8;
+    --comments-color-focus: var(--comments-appearance-focus-dark, var(--verbb-focus, #8ab4f8));
     --comments-color-toast: #eceef0;
     --comments-color-on-toast: #17191c;
     --comments-color-toast-success: #146c2e;
@@ -92,19 +96,19 @@
 
   @media (prefers-color-scheme: dark) {
     [data-comments-root][data-comments-theme='auto'] {
-      --comments-color-text: #eceef0;
-      --comments-color-muted: #b4b9c0;
-      --comments-color-link: #8ab4f8;
-      --comments-color-border: #43484f;
+      --comments-color-text: var(--verbb-text, #eceef0);
+      --comments-color-muted: var(--verbb-text-muted, #b4b9c0);
+      --comments-color-link: var(--comments-appearance-link-dark, #8ab4f8);
+      --comments-color-border: var(--verbb-border, #43484f);
       --comments-color-control-border: #70767e;
-      --comments-color-surface: #1f2226;
+      --comments-color-surface: var(--verbb-surface-raised, #1f2226);
       --comments-color-surface-muted: #2a2e33;
-      --comments-color-panel: #17191c;
-      --comments-color-accent: #8ab4f8;
-      --comments-color-on-accent: #10223f;
+      --comments-color-panel: var(--verbb-surface, #17191c);
+      --comments-color-accent: var(--comments-appearance-accent, var(--verbb-accent, #8ab4f8));
+      --comments-color-on-accent: var(--comments-appearance-on-accent, var(--verbb-on-accent, #10223f));
       --comments-color-danger: #f2b8b5;
       --comments-color-success: #7dd99b;
-      --comments-color-focus: #8ab4f8;
+      --comments-color-focus: var(--comments-appearance-focus-dark, var(--verbb-focus, #8ab4f8));
       --comments-color-toast: #eceef0;
       --comments-color-on-toast: #17191c;
       --comments-color-toast-success: #146c2e;

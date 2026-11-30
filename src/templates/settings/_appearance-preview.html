@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="{{ language }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ 'Appearance preview' | t('comments') }}</title>
+{# The thread's built stylesheets. None loads the base alone, as it does on the site. #}
+<link rel="stylesheet" href="{{ themeCssUrl }}" data-comments-preview-css="theme">
+<link rel="stylesheet" href="{{ baseCssUrl }}" data-comments-preview-css="base" disabled>
+<style data-appearance></style>
+{# A stand-in for a site's page: an ordinary sans-serif, so Your site’s font and System font differ a little, and a
+   light or dark page behind the thread, as the theme expects. #}
+<style>
+    body { margin: 0; padding: 32px 24px; font: 16px/1.6 "Helvetica Neue", Helvetica, Arial, sans-serif; background: #ffffff; color: #1f2933; }
+    body[data-page="dark"] { background: #0f1113; color: #e8ecf1; }
+    .preview-article { max-width: 680px; margin: 0 auto; }
+    .preview-title { margin: 0 0 12px; font-size: 26px; line-height: 1.25; }
+    .preview-line { height: 10px; margin: 0 0 12px; border-radius: 5px; background: #eceff2; }
+    body[data-page="dark"] .preview-line { background: #23272c; }
+    .preview-line:last-of-type { margin-bottom: 36px; }
+</style>
+<script>
+    // The data API's answers come from the settings page's sample comments, so the preview needs no real
+    // thread and saves nothing. Anything else, such as a vote, is answered with an error.
+    window.fetch = function(input) {
+        var url = typeof input === 'string' ? input : input.url;
+        var answer = window.parent.commentsAppearanceAnswer ? window.parent.commentsAppearanceAnswer(url) : null;
+
+        return Promise.resolve(new Response(answer || {{ unavailable | json_encode | raw }}, {
+            status: answer ? 200 : 403,
+            headers: { 'Content-Type': 'application/json', 'X-Comments-Api-Version': '{{ apiVersion }}' },
+        }));
+    };
+</script>
+</head>
+<body>
+<article class="preview-article">
+    <h1 class="preview-title">{{ 'Planting for a dry summer' | t('comments') }}</h1>
+    <div class="preview-line"></div>
+    <div class="preview-line" style="width: 92%"></div>
+    <div class="preview-line" style="width: 70%"></div>
+    {{ tag('section', {
+        id: 'comments-preview',
+        class: 'comments',
+        'aria-labelledby': 'comments-preview-heading',
+        'data-comments-root': true,
+        'data-comments-api-version': apiVersion,
+        'data-comments-endpoint': endpoint,
+        'data-comments-owner-id': '1',
+        'data-comments-site-id': '1',
+        'data-comments-load-mode': 'eager',
+        'data-comments-theme': theme,
+        'data-comments-config': { sort: 'newest', limit: 20 } | json_encode,
+        'data-comments-count': count,
+        'data-comments-labels': mountLabels | json_encode,
+        html: tag('h2', { id: 'comments-preview-heading', class: 'comments__heading', text: '{count, plural, =1{# comment} other{# comments}}' | t('comments', { count: count }) }),
+    }) }}
+</article>
+<script type="module" src="{{ scriptUrl }}"></script>
+</body>
+</html>

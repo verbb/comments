@@ -215,6 +215,23 @@ function declarations(text, stack, visit) {
     if (match) visit(match[1], match[2].replace(/\s+/g, ' '), [...stack]);
 }
 
+/**
+ * A token's value as `var(--comments-appearance-…, var(--verbb-…, DEFAULT))`, as the default and the
+ * properties it falls back to first, in order.
+ */
+function fallbackChain(value) {
+    const fallbacks = [];
+    let rest = value.trim();
+    let open;
+
+    while ((open = /^var\((--(?:comments-appearance|verbb)-[\w-]+)\s*,\s*/.exec(rest)) && rest.endsWith(')')) {
+        fallbacks.push(open[1]);
+        rest = rest.slice(open[0].length, -1).trim();
+    }
+
+    return { value: rest, fallbacks };
+}
+
 function readTokens(path) {
     const files = filesUnder(path, '.css');
     const tokens = new Map();
@@ -222,7 +239,7 @@ function readTokens(path) {
     const used = new Map();
 
     const token = (name) => {
-        if (!tokens.has(name)) tokens.set(name, { name, light: null, dark: null, other: [], declaredIn: null, usedWithFallback: null });
+        if (!tokens.has(name)) tokens.set(name, { name, light: null, dark: null, other: [], fallbacks: [], declaredIn: null, usedWithFallback: null });
         return tokens.get(name);
     };
 
@@ -241,6 +258,17 @@ function readTokens(path) {
             const context = stack.join(' ');
             const entry = token(property);
             entry.declaredIn ??= name;
+
+            // A token that falls back to the Appearance settings and the shared `--verbb-*` properties
+            // before its default lists them, and the default is the value.
+            const read = fallbackChain(value);
+            value = read.value;
+
+            for (const fallback of read.fallbacks) {
+                if (!entry.fallbacks.includes(fallback)) entry.fallbacks.push(fallback);
+            }
+
+            entry.fallbacks.sort((a, b) => Number(a.startsWith('--verbb-')) - Number(b.startsWith('--verbb-')));
 
             if (!stack.includes('@layer comments-tokens')) {
                 entry.other.push({ context: stack.filter((item) => item.startsWith('@media')).join(' ') || stack.at(-1), value });
@@ -261,6 +289,9 @@ function readTokens(path) {
                 internal.add(match[1]);
                 continue;
             }
+
+            // The Appearance settings' own properties, which Comments prints, not a site.
+            if (match[1].startsWith('--comments-appearance-')) continue;
 
             if (!used.has(match[1])) used.set(match[1], { file: name, fallback: match[2]?.trim() ?? null });
         }
@@ -493,9 +524,9 @@ export function renderReference(reference) {
     const tokenRows = reference.tokens.public.map((token) => {
         const other = token.other.map((item) => `${item.value} under ${code(item.context.replace(/\s+/g, ' '))}`).join(', ');
         const light = token.light ?? (token.usedWithFallback ? 'Not set, so each rule’s own fallback applies' : 'Not set');
-        return [code(token.name), token.light ? code(token.light) : light, token.dark ? code(token.dark) : '', other];
+        return [code(token.name), token.light ? code(token.light) : light, token.dark ? code(token.dark) : '', other, token.fallbacks.map(code).join(', ')];
     });
-    files['tokens.md'] = header([`${INPUTS.css}/*.css`]) + table(['Property', 'Light', 'Dark and auto', 'Elsewhere'], tokenRows) + '\n';
+    files['tokens.md'] = header([`${INPUTS.css}/*.css`]) + table(['Property', 'Light', 'Dark and auto', 'Elsewhere', 'Falls back to'], tokenRows) + '\n';
 
     // themeConfig controls.
     const controlRows = reference.controls.map((control) => [code(control.name), note(notes, 'controls', control.name) ?? '', control.styleClasses.map(code).join(', ')]);

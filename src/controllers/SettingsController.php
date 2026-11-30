@@ -3,9 +3,11 @@ namespace verbb\comments\controllers;
 
 use verbb\comments\Comments;
 use verbb\comments\elements\Comment;
+use verbb\comments\exceptions\ApiException;
 use verbb\comments\helpers\SettingsTabs;
 use verbb\comments\models\Settings;
 use verbb\comments\services\FormFields;
+use verbb\comments\services\Frontend;
 use verbb\comments\services\SpamSettings;
 
 use Craft;
@@ -56,10 +58,13 @@ class SettingsController extends BaseSettingsController
             return $this->redirect($pane === 'general' ? 'comments/settings' : 'comments/settings/' . $pane);
         }
 
+        $settings = Comments::$plugin->getSettings();
+
         return $this->renderTemplate('comments/settings/index', [
-            'settings' => Comments::$plugin->getSettings(),
+            'settings' => $settings,
             'selectedTab' => $pane,
             'tab' => $tabs[$pane],
+            'appearance' => $pane === 'appearance' ? $this->_appearance($settings) : null,
         ]);
     }
 
@@ -112,5 +117,73 @@ class SettingsController extends BaseSettingsController
         $translated = array_diff_key((new Settings())->translateLegacySettings($stored), $stored, array_flip(SpamSettings::KEYS));
 
         return array_replace($translated, $settings);
+    }
+
+
+    // Private Methods
+    // =========================================================================
+
+    /**
+     * What the Appearance pane needs: each control's default for Reset to Defaults, the CSS Copy as CSS
+     * copies, sample comments for the preview in the site's language, and the preview's page, which runs
+     * the thread's built stylesheet and script against those samples.
+     */
+    private function _appearance(Settings $settings): array
+    {
+        $defaults = new Settings();
+        $assets = Craft::$app->getAssetManager();
+        $dist = '@verbb/comments/web/assets/frontend/dist';
+        $api = Comments::$plugin->getApi();
+        $count = 3;
+
+        return [
+            'defaults' => [
+                'theme' => $defaults->theme,
+                'accentColor' => $defaults->accentColor,
+                'corners' => $defaults->corners,
+                'font' => $defaults->font,
+            ],
+            'tokenCss' => Comments::$plugin->getAppearance()->getTokenCss($settings),
+            'preview' => [
+                'apiVersion' => Frontend::API_VERSION,
+                'labels' => $api->labels(),
+                'locale' => Craft::$app->language,
+                'ownerBadge' => $settings->ownerBadgeLabel ? Craft::t('comments', $settings->ownerBadgeLabel) : null,
+                'comments' => [
+                    [
+                        'name' => 'Rosa Liang',
+                        'text' => Craft::t('comments', 'We swapped half the lawn for kangaroo grass last spring and haven’t watered it since. It went gold in February and came straight back after the first rain.'),
+                        'timeAgo' => Craft::t('comments', '2 hours ago'),
+                    ],
+                    [
+                        'name' => 'Sam Whitlock',
+                        'text' => Craft::t('comments', 'That’s great to hear. Did you sow seed or plant tubestock?'),
+                        'timeAgo' => Craft::t('comments', '1 hour ago'),
+                    ],
+                    [
+                        'name' => 'Pete from Orange',
+                        'text' => Craft::t('comments', 'Mulch made the biggest difference for us. Thanks for the list!'),
+                        'timeAgo' => Craft::t('comments', '5 hours ago'),
+                    ],
+                ],
+            ],
+            'document' => $this->getView()->renderTemplate('comments/settings/_appearance-preview', [
+                'language' => Craft::$app->language,
+                'themeCssUrl' => $assets->getPublishedUrl($dist, true, 'css/comments.css'),
+                'baseCssUrl' => $assets->getPublishedUrl($dist, true, 'css/comments-base.css'),
+                'scriptUrl' => $assets->getPublishedUrl($dist, true, 'js/comments.js'),
+                'endpoint' => 'https://comments-preview.invalid/api',
+                'apiVersion' => Frontend::API_VERSION,
+                'theme' => $settings->resolveTheme(),
+                'count' => $count,
+                'mountLabels' => [
+                    'comments' => Craft::t('comments', 'Comments'),
+                    'loading' => Craft::t('comments', 'Loading comments…'),
+                    'showComments' => Craft::t('comments', 'Show comments'),
+                    'showCommentsCount' => Craft::t('comments', 'Show comments ({count})'),
+                ],
+                'unavailable' => json_encode($api->errorData(new ApiException(Craft::t('comments', 'This is a preview, so nothing is saved.'), 'forbidden', 403))),
+            ]),
+        ];
     }
 }

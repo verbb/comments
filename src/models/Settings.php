@@ -166,6 +166,9 @@ class Settings extends Model
 
     public const GIPHY_RATINGS = ['g', 'pg', 'pg-13', 'r'];
 
+    // The radius each Corners choice gives the thread's controls, menus and editor. Round is the theme's own.
+    public const CORNERS = ['square' => '0', 'soft' => '0.25rem', 'round' => '0.5rem'];
+
     // Saving the settings pages, which leave the Spam settings to the Spam Protection page.
     public const SCENARIO_SETTINGS = 'settings';
 
@@ -306,6 +309,11 @@ class Settings extends Model
     // The thread's colours: `light`, `dark`, `auto` to follow the visitor's system, or `none` for the
     // structural stylesheet only.
     public string $theme = 'light';
+    // Appearance: the accent colour as a hex value, or blank for the theme's own, the corners from
+    // `CORNERS`, and `site` for the page's own font or `system` for the system font.
+    public string $accentColor = '';
+    public string $corners = 'round';
+    public string $font = 'site';
     public bool $allowMentions = true;
     public bool $allowAttachments = false;
     // The UID of the volume uploads go to, which is what project config keeps, so it's the same volume on
@@ -352,6 +360,10 @@ class Settings extends Model
         $rules[] = [['interactionMode'], 'in', 'range' => array_column(InteractionMode::cases(), 'value')];
         $rules[] = [['authoringMode'], 'in', 'range' => array_column(AuthoringMode::cases(), 'value')];
         $rules[] = [['theme'], 'in', 'range' => ['light', 'dark', 'auto', 'none']];
+        $rules[] = [['accentColor'], 'trim'];
+        $rules[] = [['accentColor'], 'match', 'pattern' => '/^#[0-9a-f]{6}$/i', 'message' => Craft::t('comments', 'Enter a hex color such as #0b57d0, or leave it blank.')];
+        $rules[] = [['corners'], 'in', 'range' => array_keys(self::CORNERS)];
+        $rules[] = [['font'], 'in', 'range' => ['site', 'system']];
         $rules[] = [['loadMode'], 'in', 'range' => array_column(LoadMode::cases(), 'value')];
         $rules[] = [['orderBy', 'sortDefaultDirection'], 'in', 'range' => ['asc', 'desc']];
         $rules[] = [['sortDefaultKey'], 'in', 'range' => ['commentDate', 'dateUpdated', 'thread', 'status']];
@@ -935,6 +947,13 @@ class Settings extends Model
                 static fn(mixed $row): mixed => is_string($row) ? ['origin' => $row] : $row,
                 $values['allowedOrigins'],
             );
+        }
+
+        // Appearance's colour is kept in lower case with its "#", which Craft's colour input doesn't post,
+        // and a config file's null means the theme's own.
+        if (array_key_exists('accentColor', $values)) {
+            $color = is_string($values['accentColor']) ? strtolower(trim($values['accentColor'])) : '';
+            $values['accentColor'] = preg_match('/^[0-9a-f]{6}$/', $color) ? '#' . $color : $color;
         }
 
         foreach (['challengeProvider', 'spamClassifier'] as $attribute) {

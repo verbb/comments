@@ -14,3 +14,15 @@
 {% block settingsContent %}
     {% include 'comments/settings/_panes/' ~ selectedTab %}
 {% endblock %}
+
+{# The Appearance preview's page, with the thread's own stylesheet and script. It's JSON, which keeps its <html> and
+   <head> as a <template> wouldn't, and escapes its own script tags. It sits outside the settings namespace, which
+   would otherwise rename the page's ids. #}
+{% block blockContent %}
+    {{ parent() }}
+
+    {% if selectedTab == 'appearance' %}
+        {% do view.registerAssetBundle('verbb\\comments\\web\\assets\\cp\\CommentsAppearanceAsset') %}
+        <script type="application/json" data-comments-appearance-doc>{{ appearance.document | json_encode | raw }}</script>
+    {% endif %}
+{% endblock %}
