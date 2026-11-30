@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.9.9 - 2026-11-30 [CRITICAL]
 
 ### Changed
 - When saving or trashing a comment from the front end fails, the JSON response now only includes the comment’s ID, UID, owner, site, status and date, not its name, email or text.
