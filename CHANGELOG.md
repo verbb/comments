@@ -3,18 +3,18 @@
 ## 2.0.29 - 2026-11-30
 
 ### Fixed
-- Fixed a high-severity broken access control vulnerability.
+- Fixed a high-severity broken access control vulnerability. ([GHSA-wffq-3wr2-c9wf](https://github.com/verbb/comments/security/advisories/GHSA-wffq-3wr2-c9wf))
 
 ## 2.0.28 - 2026-11-29 [CRITICAL]
 
 ### Fixed
-- Fixed a critical-severity object injection vulnerability.
+- Fixed a critical-severity object injection vulnerability. ([GHSA-5r6c-j8x9-p3f5](https://github.com/verbb/comments/security/advisories/GHSA-5r6c-j8x9-p3f5))
 
 ## 2.0.27 - 2026-11-21 [CRITICAL]
 
 ### Fixed
-- Fixed a critical-severity broken access control vulnerability.
-- Fixed a high-severity missing authorization vulnerability.
+- Fixed a critical-severity broken access control vulnerability. ([GHSA-5w53-xj26-vf9p](https://github.com/verbb/comments/security/advisories/GHSA-5w53-xj26-vf9p))
+- Fixed a high-severity missing authorization vulnerability. ([GHSA-4552-4fh6-2fxx](https://github.com/verbb/comments/security/advisories/GHSA-4552-4fh6-2fxx))
 - Fixed a moderate-severity missing authorization vulnerability.
 - Fixed a moderate-severity information disclosure vulnerability.
 - Fixed a low-severity moderation bypass vulnerability.
