@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 3.0.30 - 2026-12-01
 
 ### Fixed
 - Fixed a high-severity broken access control vulnerability.
