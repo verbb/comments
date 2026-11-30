@@ -6,8 +6,8 @@
 - When saving or trashing a comment from the front end fails, the JSON response now only includes the comment’s ID, UID, owner, site, status and date, not its name, email or text.
 
 ### Fixed
+- Fixed a critical-severity information disclosure vulnerability.
 - Fixed a high-severity broken access control vulnerability.
-- Fixed a high-severity information disclosure vulnerability.
 - Fixed two high-severity missing authorization vulnerabilities.
 
 ## 1.9.8 - 2026-11-29 [CRITICAL]
