@@ -38,7 +38,7 @@
     "extra": {
         "name": "Comments",
         "handle": "comments",
-        "changelogUrl": "https://raw.githubusercontent.com/verbb/comments/craft-5/CHANGELOG.md",
+        "changelogUrl": "https://raw.githubusercontent.com/verbb/comments/3.x/CHANGELOG.md",
         "class": "verbb\\comments\\Comments"
     }
 }
