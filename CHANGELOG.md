@@ -173,7 +173,7 @@
 ## 3.0.29 - 2026-11-29 [CRITICAL]
 
 ### Fixed
-- Fixed a critical-severity object injection vulnerability.
+- Fixed a critical-severity object injection vulnerability. ([GHSA-5r6c-j8x9-p3f5](https://github.com/verbb/comments/security/advisories/GHSA-5r6c-j8x9-p3f5))
 
 ## 3.0.28 - 2026-11-24
 
@@ -183,7 +183,7 @@
 ## 3.0.27 - 2026-11-21 [CRITICAL]
 
 ### Fixed
-- Fixed a critical-severity broken access control vulnerability.
+- Fixed a critical-severity broken access control vulnerability. ([GHSA-5w53-xj26-vf9p](https://github.com/verbb/comments/security/advisories/GHSA-5w53-xj26-vf9p))
 - Fixed a moderate-severity missing authorization vulnerability.
 - Fixed a low-severity moderation bypass vulnerability.
 - Fix moderator notifications going to every user, and every signed-in user skipping moderation when moderators are excluded, after the moderator user group is deleted.
@@ -208,7 +208,7 @@
 ## 3.0.23 - 2026-11-01
 
 ### Fixed
-- Fixed a high-severity missing authorization vulnerability.
+- Fixed a high-severity missing authorization vulnerability. ([GHSA-4552-4fh6-2fxx](https://github.com/verbb/comments/security/advisories/GHSA-4552-4fh6-2fxx))
 - Fix an error when saving or trashing a comment on the front-end while “Reply with GIFs” (GIPHY) support is enabled.
 - Fix an error when rendering comments on assets, categories or users while “Auto-close Comments” is enabled.
 - Fix an error when commenting on an asset while specific asset volumes are selected in the permissions settings.
