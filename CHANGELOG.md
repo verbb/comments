@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 4.1.0 - 2026-11-30
 
 ### Added
 - Add **Accent Color**, **Corners** and **Font** to **Settings** → **Appearance** (`accentColor`, `corners` and `font`), with a preview of the thread that follows them as you change them, and **Copy as CSS** for the same choices as properties. Accent Color puts white or near-black text on the colour, whichever reads better, and gives links and focus rings a shade of it that reads at 4.5:1 in the light and dark themes. ([Theming](https://verbb.io/craft-plugins/comments/docs/v4/template-guides/theming#appearance-settings))
