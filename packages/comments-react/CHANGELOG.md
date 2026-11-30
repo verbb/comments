@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 4.1.0 - 2026-11-30
+
+### Changed
+- Released alongside Comments 4.1.0 with no changes to this package.
+
 ## 4.0.1 - 2026-11-28
 
 ### Changed

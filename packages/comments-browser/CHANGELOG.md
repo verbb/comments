@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 4.1.0 - 2026-11-30
+
 ### Added
 - Add fallbacks to the Appearance settings' `--comments-appearance-*` properties and the shared `--verbb-*` properties, such as `--verbb-accent`, for the theme's colour, corner and font tokens. A `--comments-*` property a site sets still wins.
 
