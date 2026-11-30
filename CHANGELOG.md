@@ -10,10 +10,10 @@
 ### Fixed
 - Fixed a critical-severity object injection vulnerability.
 
-## 2.0.27 - 2026-11-21
+## 2.0.27 - 2026-11-21 [CRITICAL]
 
 ### Fixed
-- Fixed a high-severity broken access control vulnerability.
+- Fixed a critical-severity broken access control vulnerability.
 - Fixed a high-severity missing authorization vulnerability.
 - Fixed a moderate-severity missing authorization vulnerability.
 - Fixed a moderate-severity information disclosure vulnerability.
