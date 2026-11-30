@@ -170,6 +170,11 @@
 - Remove `renderComment()`, `getRenderVariables()`, `getRenderJsVariables()`, `publishFrontEndAssets()` and `getComponentTemplatePath()` from the comments service, as threads are drawn in the browser.
 - Remove the `comments/new` control panel routes, which never opened a form. Moderators reply from a comment's page instead, and new discussions start on the site.
 
+## 3.0.29 - 2026-11-29 [CRITICAL]
+
+### Fixed
+- Fixed a critical-severity object injection vulnerability.
+
 ## 3.0.28 - 2026-11-24
 
 ### Changed
