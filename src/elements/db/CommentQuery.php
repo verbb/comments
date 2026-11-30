@@ -7,6 +7,7 @@ use verbb\comments\elements\Comment;
 use verbb\comments\enums\ContentFormat;
 use verbb\comments\helpers\CommentsHelper;
 use verbb\comments\helpers\StringHelper;
+use verbb\comments\integrations\CommentMcpModeration;
 
 use Craft;
 use craft\base\ElementInterface;
@@ -580,6 +581,11 @@ class CommentQuery extends ElementQuery
             }
 
             $this->subQuery->andWhere(Db::parseParam('comments_comments.email', $this->email));
+        }
+
+        // Craft 5.12's MCP search would otherwise say whether comments match for someone who can't see them.
+        if ($this->search && CommentMcpModeration::hidesSearchResults()) {
+            return false;
         }
 
         // Craft's search index holds each comment's author address (`authorEmail`) and its custom fields,

@@ -18,6 +18,8 @@ use verbb\comments\helpers\CommentsHelper;
 use verbb\comments\helpers\EditorContexts;
 use verbb\comments\helpers\ProjectConfigData;
 use verbb\comments\integrations\CommentFeedMeElement;
+use verbb\comments\integrations\CommentMcpAdapter;
+use verbb\comments\integrations\CommentMcpTools;
 use verbb\comments\models\RequestSignIn;
 use verbb\comments\models\Settings;
 use verbb\comments\services\Comments as CommentsService;
@@ -62,12 +64,16 @@ use craft\events\UserEvent;
 use craft\helpers\Cp;
 use craft\helpers\Db;
 use craft\helpers\UrlHelper;
+use craft\mcp\elements\ElementAdapterRegistry;
+use craft\mcp\events\ElementSerializing;
+use craft\mcp\serializers\ElementSerializer;
 use craft\models\FieldLayout;
 use craft\services\Dashboard;
 use craft\services\Elements;
 use craft\services\Fields;
 use craft\services\Gc;
 use craft\services\Gql;
+use craft\services\Mcp;
 use craft\services\Plugins;
 use craft\services\ProjectConfig;
 use craft\services\Search;
@@ -180,6 +186,7 @@ class Comments extends Plugin
         $this->_registerEventHandlers();
         $this->_registerProjectConfigEventHandlers();
         $this->_registerFeedMeSupport();
+        $this->_registerMcpSupport();
         $this->_registerSiteRoutes();
 
         // Registered unconditionally: Craft hides the permission UI on editions without user
@@ -690,6 +697,42 @@ class Comments extends Plugin
                 $event->elements[] = CommentFeedMeElement::class;
             });
         }
+    }
+
+    private function _registerMcpSupport(): void
+    {
+        // Craft's MCP server arrived in 5.12, after Comments' minimum Craft version.
+        if (!class_exists(ElementAdapterRegistry::class)) {
+            return;
+        }
+
+        Event::on(ElementAdapterRegistry::class, ElementAdapterRegistry::EVENT_REGISTER_ADAPTERS, function(RegisterComponentTypesEvent $event) {
+            $event->types[] = CommentMcpAdapter::class;
+        });
+
+        Event::on(Mcp::class, Mcp::EVENT_REGISTER_CAPABILITY_TYPES, function(RegisterComponentTypesEvent $event) {
+            $event->types[] = CommentMcpTools::class;
+        });
+
+        // Craft serializes an element as every attribute it has, which for a comment includes its author's
+        // address, IP address and user agent. Wherever MCP serializes one, including Craft's own `search_query`
+        // and the public server, it gets Comments' shape instead, keeping custom fields the reader may see.
+        Event::on(ElementSerializer::class, ElementSerializer::EVENT_SERIALIZING, function(ElementSerializing $event) {
+            $comment = $event->element;
+
+            if (!$comment instanceof Comment) {
+                return;
+            }
+
+            $handles = $event->public
+                ? array_column($this->getFormFields()->shownFields($comment), 'handle')
+                : array_map(static fn($field): string => $field->handle, $comment->getFieldLayout()?->getCustomFields() ?? []);
+
+            $event->serializedData = [
+                ...CommentMcpAdapter::data($comment, $event->public),
+                ...array_intersect_key($event->serializedData, array_flip($handles)),
+            ];
+        });
     }
 
     private function _registerWidgets(): void

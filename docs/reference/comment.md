@@ -418,7 +418,7 @@ Returns the number of downvotes made on this comment.
 
 **Returns:** `bool`
 
-Whether the comment has at least [`downvoteCommentLimit`](docs:get-started/configuration#downvoteCommentLimit) downvotes, while that's set and voting is up and down.
+Returns true if the comment has at least [`downvoteCommentLimit`](docs:get-started/configuration#downvoteCommentLimit) downvotes, while that's set and voting is up and down.
 :::
 
 ::: reference
@@ -426,7 +426,7 @@ Whether the comment has at least [`downvoteCommentLimit`](docs:get-started/confi
 
 **Returns:** `string|null`
 
-Why the thread folds this comment away: `reports` after [`flaggedCommentLimit`](docs:get-started/configuration#flaggedCommentLimit) open reports, `downvotes` when it's [poorly rated](#isPoorlyRated), or `null`. A folded comment is still published.
+Returns why the thread folds this comment away, which is `reports` after [`flaggedCommentLimit`](docs:get-started/configuration#flaggedCommentLimit) open reports, `downvotes` when it's [poorly rated](#isPoorlyRated), or `null`. A folded comment is still published.
 :::
 
 ::: reference
@@ -434,7 +434,7 @@ Why the thread folds this comment away: `reports` after [`flaggedCommentLimit`](
 
 **Returns:** `int`
 
-The author's total votes across their approved comments, upvotes or likes less downvotes, or `0` for a guest.
+Returns the author's total votes across their approved comments, upvotes or likes less downvotes, or `0` for a guest.
 :::
 
 ::: reference

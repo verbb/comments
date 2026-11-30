@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Added
+- Add support for Craft 5.12’s MCP server, so an AI client can list the moderation queue, read an element’s comments as a thread and change the status of up to 50 comments at once, through the same moderation decisions, history, notifications and events as the control panel. Comments also work with Craft’s `elements_*` tools, following Comments’ permissions, and email addresses, IP addresses and user agents stay admin-only. ([MCP](https://verbb.io/craft-plugins/comments/docs/v4/integrations/mcp))
+
 ## 4.1.0 - 2026-11-30
 
 ### Added
