@@ -6,14 +6,14 @@
 - When saving or trashing a comment from the front end fails, the JSON response now only includes the comment’s ID, UID, owner, site, status and date, not its name, email or text.
 
 ### Fixed
-- Fixed a critical-severity information disclosure vulnerability.
-- Fixed a high-severity broken access control vulnerability.
-- Fixed two high-severity missing authorization vulnerabilities.
+- Fixed a critical-severity information disclosure vulnerability. ([GHSA-5w53-xj26-vf9p](https://github.com/verbb/comments/security/advisories/GHSA-5w53-xj26-vf9p))
+- Fixed a high-severity broken access control vulnerability. ([GHSA-wffq-3wr2-c9wf](https://github.com/verbb/comments/security/advisories/GHSA-wffq-3wr2-c9wf))
+- Fixed two high-severity missing authorization vulnerabilities. ([GHSA-4552-4fh6-2fxx](https://github.com/verbb/comments/security/advisories/GHSA-4552-4fh6-2fxx))
 
 ## 1.9.8 - 2026-11-29 [CRITICAL]
 
 ### Fixed
-- Fixed a critical-severity object injection vulnerability.
+- Fixed a critical-severity object injection vulnerability. ([GHSA-5r6c-j8x9-p3f5](https://github.com/verbb/comments/security/advisories/GHSA-5r6c-j8x9-p3f5))
 
 ## 1.9.7 - 2023-12-03
 
