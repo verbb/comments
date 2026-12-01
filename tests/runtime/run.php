@@ -133,7 +133,9 @@ return $config;
 PHP
     );
     file_put_contents($app . '/config/db.php', "<?php\nreturn ['driver'=>'mysql','server'=>'db','port'=>'3306','database'=>'db','user'=>'db','password'=>'db'];\n");
-    file_put_contents($app . '/config/general.php', "<?php\nreturn \\craft\\config\\GeneralConfig::create()->devMode(true)->allowAdminChanges(true)->timezone('UTC');\n");
+    // Configured as a live site would be. A fixed `@web` lets public API reads be cached, which Comments
+    // refuses while Craft takes it from the request's host, and URLs leave out `index.php`.
+    file_put_contents($app . '/config/general.php', "<?php\nreturn \\craft\\config\\GeneralConfig::create()->devMode(true)->allowAdminChanges(true)->timezone('UTC')->omitScriptNameInUrls(true)->aliases(['@web' => " . var_export('https://' . $project . '.ddev.site', true) . "]);\n");
     // DDEV's DB container is unique to the validated project; credentials never come from .env.
     $db = new PDO('mysql:host=db;port=3306;dbname=db', 'db', 'db', [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
     $db->exec('SET FOREIGN_KEY_CHECKS=0');

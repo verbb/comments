@@ -379,7 +379,7 @@ it('shows waiting comments without decisions to someone who can view but not mod
     $viewerHtml = s3RenderFieldAs($viewer, $field, $entry);
 
     expect($viewerHtml)->toContain('Private held words')
-        ->toContain('href="' . $held->getCpEditUrl() . '"')
+        ->toContain('href="' . craft\helpers\Html::encode($held->getCpEditUrl()) . '"')
         ->not->toContain('data-comments-field-decide')
         ->and(s3RenderFieldAs($moderator, $field, $entry))->toMatch('/data-comments-field-decide="approve"\s+data-comment-id="' . $held->id . '"/');
 });
