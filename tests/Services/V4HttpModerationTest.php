@@ -119,7 +119,8 @@ it('refuses moderation to people who can only view comments, and requests withou
 
 it('keeps Comments’ settings to admins, whatever someone can do with comments', function() {
     $moderator = httpBrowser(httpUser('httpSettings', ['accessPlugin-comments', 'comments-view', 'comments-moderate', 'comments-edit', 'comments-trash', 'comments-delete']));
-    $before = Comments::$plugin->getSettings()->allowGuest;
+    // The stored value, which earlier tests' in-memory settings changes don't move.
+    $before = (bool)Craft::$app->getProjectConfig()->get('plugins.comments.settings.allowGuest');
 
     expect($moderator->get('/admin/comments/settings')['status'])->toBe(403)
         ->and($moderator->post('/admin/actions/comments/settings/save-settings', ['pluginHandle' => 'comments', 'settings' => ['allowGuest' => $before ? '' : '1']])['status'])->toBe(403);
@@ -127,7 +128,7 @@ it('keeps Comments’ settings to admins, whatever someone can do with comments'
     Craft::$app->getPlugins()->getPlugin('comments');
     $saved = Craft::$app->getProjectConfig()->get('plugins.comments.settings.allowGuest');
 
-    expect((bool)$saved)->toBe((bool)$before);
+    expect((bool)$saved)->toBe($before);
 });
 
 it('only removes for people who can trash comments, and keeps a reported comment', function() {
