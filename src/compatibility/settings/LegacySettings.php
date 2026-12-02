@@ -36,12 +36,17 @@ trait LegacySettings
         'indexSidebarGroup',
         'indexSidebarIndividualElements',
 
-        // Comments 3 renamed or removed these, but long-lived installs can still have them saved.
+        // Older versions renamed or removed these, but long-lived installs can still have them saved.
+        'structureId',
         'allowAnonymous',
         'allowAnonymousFlagging',
         'allowAnonymousVoting',
         'securityBlacklist',
         'showCustomFields',
+
+        // Settings from Comments 4's development builds.
+        'editorTheme',
+        'persistSpam',
     ];
 
     // Comments 3's settings that are read as today's settings, and what each became.

@@ -176,6 +176,9 @@ it('seeds the store when project config still holds settings older versions rena
     try {
         $db->createCommand()->delete(SpamSettings::TABLE)->execute();
         $projectConfig->set('plugins.comments.settings', array_merge($saved, [
+            'structureId' => 1,
+            'editorTheme' => 'light',
+            'persistSpam' => true,
             'allowAnonymous' => true,
             'allowAnonymousFlagging' => false,
             'allowAnonymousVoting' => false,
