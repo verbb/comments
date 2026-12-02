@@ -168,6 +168,33 @@ it('seeds the store from project config when upgrading, and leaves an existing s
     }
 });
 
+it('seeds the store when project config still holds settings older versions renamed or removed', function() {
+    $projectConfig = Craft::$app->getProjectConfig();
+    $saved = $projectConfig->get('plugins.comments.settings') ?? [];
+    $db = Craft::$app->getDb();
+
+    try {
+        $db->createCommand()->delete(SpamSettings::TABLE)->execute();
+        $projectConfig->set('plugins.comments.settings', array_merge($saved, [
+            'allowAnonymous' => true,
+            'allowAnonymousFlagging' => false,
+            'allowAnonymousVoting' => false,
+            'securityBlacklist' => '',
+            'showCustomFields' => '',
+            'securityModeration' => 'review me',
+        ]));
+
+        (new m400000_000013_spam_settings())->safeUp();
+
+        $row = Json::decode((string)(new Query())->select(['settings'])->from(SpamSettings::TABLE)->scalar());
+
+        expect($row['securityModeration'])->toBe('review me')
+            ->and($row)->not->toHaveKey('securityBlacklist');
+    } finally {
+        $projectConfig->set('plugins.comments.settings', $saved);
+    }
+});
+
 it('gives someone who can manage spam settings the Spam Protection page, but not Settings', function() {
     $user = CommentsFixtureFactory::user('spamManager');
     $signedIn = Craft::$app->getUser()->getIdentity();

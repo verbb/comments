@@ -35,6 +35,13 @@ trait LegacySettings
         'indexSidebarLimit',
         'indexSidebarGroup',
         'indexSidebarIndividualElements',
+
+        // Comments 3 renamed or removed these, but long-lived installs can still have them saved.
+        'allowAnonymous',
+        'allowAnonymousFlagging',
+        'allowAnonymousVoting',
+        'securityBlacklist',
+        'showCustomFields',
     ];
 
     // Comments 3's settings that are read as today's settings, and what each became.
