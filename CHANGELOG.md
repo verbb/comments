@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 4.2.1 - 2026-12-05
 
 ### Fixed
 - Fix upgrading from Comments 3 failing at `m400000_000013_spam_settings` when project config still holds settings from older versions, such as `allowAnonymous` or `securityBlacklist`. ([#336](https://github.com/verbb/comments/issues/336))
