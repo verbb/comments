@@ -6,6 +6,7 @@
 - Fix comments that Comments 3 took through GraphQL or Feed Me being left out of their element's thread and counts after upgrading. Sites that have already upgraded get them back when they next run `craft up`.
 - Fix comments imported with Feed Me, or saved without an owner site, not appearing in their element's thread, **Needs review** or the comment counts, and imported replies losing their parent.
 - Fix saving a comment with a new status from code or a Feed Me update leaving its moderation state unchanged, so a comment marked as spam stayed on the site and an approved one stayed in **Needs review** without its notifications.
+- Fix `recaptchaEnabled`, `akismetEnabled` and `akismetFeedbackEnabled` in `config/comments.php` being ignored, so a Comments 3 site's reCAPTCHA or Akismet setting stopped applying after the upgrade.
 
 ## 4.2.1 - 2026-12-05
 

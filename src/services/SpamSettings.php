@@ -95,6 +95,15 @@ class SpamSettings extends Component
         'oopspamApiKey',
     ];
 
+    // Comments 3's `recaptchaEnabled`, and the development builds' switches, which `config/comments.php` can
+    // still set in place of the Spam setting each became.
+    private const LEGACY_KEYS = [
+        'recaptchaEnabled' => 'challengeProvider',
+        'turnstileEnabled' => 'challengeProvider',
+        'akismetEnabled' => 'spamClassifier',
+        'akismetFeedbackEnabled' => 'spamFeedbackEnabled',
+    ];
+
 
     // Properties
     // =========================================================================
@@ -123,6 +132,14 @@ class SpamSettings extends Component
         foreach (self::KEYS as $key) {
             if (!array_key_exists($key, $file)) {
                 $values[$key] = array_key_exists($key, $stored) ? $stored[$key] : $defaults->$key;
+            }
+        }
+
+        // The model only translates a file's legacy key when project config doesn't still hold the new
+        // name, so the file's translated value is put on here too.
+        foreach (array_unique(self::LEGACY_KEYS) as $key) {
+            if (array_key_exists($key, $file)) {
+                $values[$key] = $file[$key];
             }
         }
 
@@ -235,11 +252,24 @@ class SpamSettings extends Component
     /**
      * The Spam settings `config/comments.php` sets. A key set to null, such as `App::env()` of a variable
      * this environment doesn't have, isn't set, as the settings page's override warning also treats it.
+     * A legacy key, such as Comments 3's `recaptchaEnabled`, sets the key it became, unless the file sets
+     * that one too.
      */
     private static function _configFile(): array
     {
         $config = Craft::$app->getConfig()->getConfigFromFile('comments');
+        $config = is_array($config) ? array_filter($config, static fn(mixed $value): bool => $value !== null) : [];
+        $legacy = array_filter(array_intersect_key($config, self::LEGACY_KEYS), static fn(string $key): bool => !array_key_exists(self::LEGACY_KEYS[$key], $config), ARRAY_FILTER_USE_KEY);
 
-        return is_array($config) ? array_filter($config, static fn(mixed $value): bool => $value !== null) : [];
+        if ($legacy) {
+            // Read through the model, so they translate as they would from project config.
+            $translated = new Settings($legacy);
+
+            foreach ($legacy as $key => $value) {
+                $config[self::LEGACY_KEYS[$key]] = $translated->{self::LEGACY_KEYS[$key]};
+            }
+        }
+
+        return $config;
     }
 }
