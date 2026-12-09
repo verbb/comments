@@ -253,6 +253,77 @@ it('only notifies once when a comment is approved, held and approved again', fun
     expect($sent->messages)->toHaveCount(1);
 });
 
+it('notifies when a comment is first published straight from spam or removed', function() {
+    quietCorrectness();
+    $settings = Comments::$plugin->getSettings();
+    $settings->requireModeration = true;
+    $sent = captureMail();
+    $entry = CommentsFixtureFactory::entry('B7 first publish owner');
+    $moderation = Comments::$plugin->getModeration();
+    $admin = Craft::$app->getUser()->getIdentity();
+    $spam = submitAsConfirmedGuest($entry, 'False positive', 'b7spam@example.test');
+    $removed = submitAsConfirmedGuest($entry, 'Removed by mistake', 'b7removed@example.test');
+
+    $settings->participantNotifications = [\verbb\comments\models\Settings::NOTIFICATION_APPROVED];
+
+    // The Status menu's Approved, from Spam.
+    $moderation->markSpam($spam, $admin);
+    $moderation->setState($spam, ModerationState::Approved, $admin);
+    expect($sent->messages)->toHaveCount(1)
+        ->and(array_keys($sent->messages[0]->getTo()))->toBe(['b7spam@example.test']);
+
+    $moderation->remove($removed, $admin);
+    $moderation->restore($removed, $admin);
+    expect($sent->messages)->toHaveCount(2)
+        ->and(array_keys($sent->messages[1]->getTo()))->toBe(['b7removed@example.test']);
+
+    // Public before, so taking it down and restoring it tells nobody again.
+    $moderation->remove($removed, $admin);
+    $moderation->restore($removed, $admin);
+    $moderation->markSpam($spam, $admin);
+    $moderation->setState($spam, ModerationState::Approved, $admin);
+    expect($sent->messages)->toHaveCount(2);
+});
+
+it('does not announce a comment imported from Comments 3 as removed when it is restored', function() {
+    quietCorrectness();
+    $settings = Comments::$plugin->getSettings();
+    $settings->requireModeration = true;
+    $sent = captureMail();
+    $entry = CommentsFixtureFactory::entry('B7 imported owner');
+    $moderation = Comments::$plugin->getModeration();
+    $admin = Craft::$app->getUser()->getIdentity();
+    $comment = submitAsConfirmedGuest($entry, 'Trashed in Comments 3', 'b7imported@example.test');
+    $waiting = submitAsConfirmedGuest($entry, 'Waiting in Comments 3', 'b7waiting@example.test');
+
+    // As the upgrade records comments that were trashed or waiting in Comments 3. Only the trashed one may have
+    // been public there.
+    $imported = static function(Comment $comment, ModerationState $state): void {
+        Craft::$app->getDb()->createCommand()->delete('{{%comments_moderationactions}}', ['commentId' => $comment->id])->execute();
+        Craft::$app->getDb()->createCommand()->insert('{{%comments_moderationactions}}', [
+            'commentId' => $comment->id,
+            'action' => \verbb\comments\services\Moderation::ACTION_IMPORT,
+            'toState' => $state->value,
+            'actorType' => \verbb\comments\services\Moderation::ACTOR_SYSTEM,
+        ])->execute();
+    };
+
+    $moderation->remove($comment, $admin);
+    $imported($comment, ModerationState::Removed);
+    $imported($waiting, ModerationState::Pending);
+
+    $settings->participantNotifications = [\verbb\comments\models\Settings::NOTIFICATION_APPROVED];
+    $moderation->restore($comment, $admin);
+
+    expect($sent->messages)->toBe([]);
+
+    $moderation->markSpam($waiting, $admin);
+    $moderation->setState($waiting, ModerationState::Approved, $admin);
+
+    expect($sent->messages)->toHaveCount(1)
+        ->and(array_keys($sent->messages[0]->getTo()))->toBe(['b7waiting@example.test']);
+});
+
 it('does not mail about a comment that was removed before its job ran', function() {
     quietCorrectness();
     $settings = Comments::$plugin->getSettings();

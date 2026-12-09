@@ -8,6 +8,7 @@ use verbb\comments\errors\NotificationDeliveryException;
 use verbb\comments\events\NotifyEvent;
 use verbb\comments\models\Settings;
 use verbb\comments\queue\jobs\SendNotification;
+use verbb\comments\records\ModerationAction as ModerationActionRecord;
 use verbb\comments\records\Report as ReportRecord;
 
 use Craft;
@@ -90,13 +91,11 @@ class Notifications extends Component
     ): void {
         $settings = CommentsPlugin::$plugin->getSettings();
 
-        // Pending → Approved: delayed public notifications + optional author “approved” mail. Only the
-        // first time it's published, so holding and re-approving a comment doesn't mail everyone again.
-        if (
-            $fromState === ModerationState::Pending
-            && $toState === ModerationState::Approved
-            && !CommentsPlugin::$plugin->getModeration()->wasPreviouslyPublic($comment)
-        ) {
+        // Approved for the first time: delayed public notifications + optional author “approved” mail. That's
+        // from Needs review, or straight from Spam or Removed, such as a false positive approved from the
+        // Status menu or a waiting comment restored after it was removed by mistake. Holding and
+        // re-approving a comment that's been public doesn't mail everyone again.
+        if ($toState === ModerationState::Approved && $this->_isFirstPublication($comment, $fromState)) {
             if ($settings->isParticipantNotificationEnabled(Settings::NOTIFICATION_APPROVED)) {
                 $this->queue(self::TYPE_MODERATOR_APPROVED, $comment);
             }
@@ -224,5 +223,30 @@ class Notifications extends Component
         if ($settings->subscriptionTypes !== []) {
             $this->queue(self::TYPE_SUBSCRIBE, $comment);
         }
+    }
+
+    /**
+     * Whether approving a comment publishes it for the first time. Comments 3 kept no moderation history,
+     * so a comment imported as removed or spam may have been public there. Restoring or approving one
+     * straight away doesn't announce it as new, while approving it from Needs review still does, as before.
+     * A comment imported as waiting was never public, so approving it later from Spam or Removed does.
+     */
+    private function _isFirstPublication(Comment $comment, ModerationState $fromState): bool
+    {
+        if (CommentsPlugin::$plugin->getModeration()->wasPreviouslyPublic($comment)) {
+            return false;
+        }
+
+        if ($fromState === ModerationState::Pending) {
+            return true;
+        }
+
+        return !ModerationActionRecord::find()
+            ->where([
+                'commentId' => $comment->id,
+                'action' => Moderation::ACTION_IMPORT,
+                'toState' => [ModerationState::Removed->value, ModerationState::Spam->value],
+            ])
+            ->exists();
     }
 }
