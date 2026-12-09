@@ -44,6 +44,10 @@ class Install extends Migration
             return false;
         }
 
+        if (!(new m400000_000016_mention_notifications(['db' => $this->db]))->safeUp()) {
+            return false;
+        }
+
         (new m400000_000009_form_fields(['db' => $this->db]))->createSchema();
         (new m400000_000013_spam_settings(['db' => $this->db]))->createSchema();
 

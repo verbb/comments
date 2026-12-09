@@ -295,6 +295,66 @@ it('queues mention notifications when a pending rich comment is approved', funct
     expect($mentionJobs[0]->mentionedIdentityId)->toBe((int)$mentionedIdentity->id);
 });
 
+it('tells people mentioned while a published comment waits for review once it is approved again', function() {
+    $admin = Craft::$app->getUser()->getIdentity();
+    $entry = CommentsFixtureFactory::entry('C2 re-review mention owner');
+    $earlier = Comments::$plugin->getIdentities()->getOrCreateForUser(CommentsFixtureFactory::user('rereviewearlier'));
+    $added = Comments::$plugin->getIdentities()->getOrCreateForUser(CommentsFixtureFactory::user('rereviewadded'));
+
+    $settings = Comments::$plugin->getSettings();
+    $settings->authoringMode = AuthoringMode::Rich->value;
+    $settings->allowMentions = true;
+    $settings->requireModeration = false;
+    $settings->useQueueForNotifications = true;
+    $settings->participantNotifications = [Settings::NOTIFICATION_MENTION];
+    $settings->subscriptionTypes = [];
+    $settings->staffNotifications = [];
+
+    $comment = Comments::$plugin->getComments()->create(new CommentSubmission([
+        'ownerId' => $entry->id,
+        'siteId' => $entry->siteId,
+        'content' => 'Published first',
+        'userId' => (int)$admin->id,
+    ]))->comment;
+
+    $mentionJobs = static function() use ($comment): array {
+        $identityIds = [];
+
+        foreach ((new Query())->from('{{%queue}}')->all() as $job) {
+            $payload = unserialize(is_resource($job['job']) ? stream_get_contents($job['job']) : $job['job']);
+
+            if ($payload instanceof \verbb\comments\queue\jobs\SendNotification
+                && $payload->type === Notifications::TYPE_MENTION
+                && (int)$payload->commentId === (int)$comment->id
+            ) {
+                $identityIds[] = $payload->mentionedIdentityId;
+            }
+        }
+
+        return $identityIds;
+    };
+
+    // An edit while it's public tells the person straight away.
+    Comments::$plugin->getComments()->finalizeCommentMentions($comment, [], [(int)$earlier->id]);
+    expect($mentionJobs())->toBe([(int)$earlier->id]);
+
+    Craft::$app->getDb()->createCommand()->delete('{{%queue}}')->execute();
+    Comments::$plugin->getModeration()->setState($comment, \verbb\comments\enums\ModerationState::Pending, $admin);
+    $held = Comments::$plugin->getComments()->getCommentById((int)$comment->id);
+
+    // An edit that waits for review tells nobody until it's approved, and then only the person it added.
+    Comments::$plugin->getComments()->finalizeCommentMentions($held, [(int)$earlier->id], [(int)$earlier->id, (int)$added->id]);
+    expect($mentionJobs())->toBe([]);
+
+    Comments::$plugin->getModeration()->approve($held, $admin);
+    expect($mentionJobs())->toBe([(int)$added->id]);
+
+    Craft::$app->getDb()->createCommand()->delete('{{%queue}}')->execute();
+    Comments::$plugin->getModeration()->setState($held, \verbb\comments\enums\ModerationState::Pending, $admin);
+    Comments::$plugin->getModeration()->approve($held, $admin);
+    expect($mentionJobs())->toBe([]);
+});
+
 it('returns null from mention resolve for users outside conversation eligibility', function() {
     $outsider = CommentsFixtureFactory::user('c2-resolve-outsider');
     $entry = CommentsFixtureFactory::entry('C2 resolve owner');

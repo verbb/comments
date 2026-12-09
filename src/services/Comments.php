@@ -722,17 +722,21 @@ class Comments extends Component
      */
     public function finalizeCommentMentions(Comment $comment, array $previousIdentityIds, array $nextIdentityIds): void
     {
-        $synced = CommentsPlugin::$plugin->getMentions()->syncIdentityIds((int)$comment->id, $nextIdentityIds);
-
-        if ($comment->status !== Comment::STATUS_APPROVED) {
-            return;
-        }
-
-        $delta = CommentsPlugin::$plugin->getMentions()->newlyAddedIdentityIds(
+        $mentions = CommentsPlugin::$plugin->getMentions();
+        $synced = $mentions->syncIdentityIds((int)$comment->id, $nextIdentityIds);
+        $delta = $mentions->newlyAddedIdentityIds(
             $previousIdentityIds,
             $synced,
             $comment->identityId ? (int)$comment->identityId : null,
         );
+
+        // People newly mentioned while the comment isn't public are told once it's approved, even if it was
+        // public before and approving it again doesn't notify everyone else.
+        if ($comment->status !== Comment::STATUS_APPROVED) {
+            $mentions->markToNotifyOnApproval((int)$comment->id, $delta);
+
+            return;
+        }
 
         if ($delta !== []) {
             CommentsPlugin::$plugin->getNotifications()->queueMentionNotifications($comment, $delta);

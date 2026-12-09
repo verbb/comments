@@ -106,6 +106,17 @@ class Notifications extends Component
             return;
         }
 
+        // Otherwise approving it tells nobody again, apart from people mentioned while it waited, such as by an
+        // author's edit that needed approval.
+        if ($toState === ModerationState::Approved) {
+            $this->queueMentionNotifications(
+                $comment,
+                CommentsPlugin::$plugin->getMentions()->takeIdentityIdsToNotifyOnApproval((int)$comment->id),
+            );
+
+            return;
+        }
+
         // Mark spam from public: no participant fan-out.
         if ($toState === ModerationState::Spam) {
             return;
@@ -196,11 +207,15 @@ class Notifications extends Component
 
     private function _queuePublishedMentionNotifications(Comment $comment): void
     {
-        $identityIds = CommentsPlugin::$plugin->getMentions()->getIdentityIdsForComment((int)$comment->id);
+        $mentions = CommentsPlugin::$plugin->getMentions();
+        $identityIds = $mentions->getIdentityIdsForComment((int)$comment->id);
+
+        // Everyone mentioned is told now, including anyone marked to be told on approval.
+        $mentions->takeIdentityIdsToNotifyOnApproval((int)$comment->id);
 
         $this->queueMentionNotifications(
             $comment,
-            CommentsPlugin::$plugin->getMentions()->newlyAddedIdentityIds(
+            $mentions->newlyAddedIdentityIds(
                 [],
                 $identityIds,
                 $comment->identityId ? (int)$comment->identityId : null,

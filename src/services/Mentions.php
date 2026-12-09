@@ -170,6 +170,9 @@ class Mentions extends Component
 
         $db = Craft::$app->getDb();
 
+        // Someone still mentioned who hasn't been told yet is still told once the comment is approved.
+        $waiting = $this->_identityIdsToNotifyOnApproval($commentId);
+
         $db->createCommand()
             ->delete('{{%comments_mentions}}', ['commentId' => $commentId])
             ->execute();
@@ -179,7 +182,42 @@ class Mentions extends Component
                 ->insert('{{%comments_mentions}}', [
                     'commentId' => $commentId,
                     'identityId' => $identityId,
+                    'notifyOnApproval' => in_array($identityId, $waiting, true),
                 ])
+                ->execute();
+        }
+
+        return $identityIds;
+    }
+
+    /**
+     * Mark mentions added while a comment isn't public, so the people mentioned are told once it's approved,
+     * even when approving it again doesn't notify everyone else.
+     */
+    public function markToNotifyOnApproval(int $commentId, array $identityIds): void
+    {
+        if ($identityIds === []) {
+            return;
+        }
+
+        Craft::$app->getDb()->createCommand()
+            ->update('{{%comments_mentions}}', ['notifyOnApproval' => true], [
+                'commentId' => $commentId,
+                'identityId' => array_map('intval', $identityIds),
+            ], [], false)
+            ->execute();
+    }
+
+    /**
+     * The people a comment's approval should tell about their mention, which clears the marks.
+     */
+    public function takeIdentityIdsToNotifyOnApproval(int $commentId): array
+    {
+        $identityIds = $this->_identityIdsToNotifyOnApproval($commentId);
+
+        if ($identityIds !== []) {
+            Craft::$app->getDb()->createCommand()
+                ->update('{{%comments_mentions}}', ['notifyOnApproval' => false], ['commentId' => $commentId], [], false)
                 ->execute();
         }
 
@@ -204,5 +242,20 @@ class Mentions extends Component
         }
 
         return $added;
+    }
+
+
+    // Private Methods
+    // =========================================================================
+
+    private function _identityIdsToNotifyOnApproval(int $commentId): array
+    {
+        $rows = (new Query())
+            ->select(['identityId'])
+            ->from('{{%comments_mentions}}')
+            ->where(['commentId' => $commentId, 'notifyOnApproval' => true])
+            ->column();
+
+        return array_values(array_map('intval', $rows));
     }
 }
