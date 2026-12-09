@@ -429,6 +429,15 @@ class Conversations extends Component
             ['rootId' => $rootId],
         ]);
 
+        // Follows and opt-outs for replies are looked up on the comment's conversation, so they move with the thread.
+        $threadIds = (new Query())
+            ->select(['id'])
+            ->from(CommentRecord::tableName())
+            ->where(['or', ['id' => $rootId], ['rootId' => $rootId]])
+            ->column();
+
+        CommentsPlugin::$plugin->getSubscriptions()->moveReplySubscriptions($threadIds, $targetConversationId, $previousConversationId);
+
         $comment->ownerId = (int)$owner->id;
         $comment->ownerSiteId = $siteId;
         $comment->conversationId = $targetConversationId;

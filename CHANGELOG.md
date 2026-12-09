@@ -11,6 +11,7 @@
 - Fix approving or saving a comment upgraded from Comments 3 in the control panel, or its author saving it unchanged, marking it as edited when it has line breaks, though its text wasn't changed.
 - Fix comments being lost when a site is deleted and its content is transferred to another site. Comments on the entries Craft moves now move with them, with their discussion's settings and follows.
 - Fix images and files in rich comments disappearing after **Authoring Mode** is switched to plain, and being removed for good when the comment was then edited.
+- Fix moving a thread to another element in the control panel leaving its reply follows and opt-outs behind, so followers stopped hearing about replies and people who'd turned replies off were emailed again. Follows and opt-outs left behind by an earlier move are restored when you update.
 
 ## 4.2.1 - 2026-12-05
 

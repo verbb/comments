@@ -17,6 +17,7 @@ use verbb\comments\services\Protection;
 
 use Craft;
 use craft\base\Component;
+use craft\db\Query;
 use craft\elements\User;
 use craft\helpers\Db;
 use craft\helpers\Json;
@@ -481,6 +482,64 @@ class Subscriptions extends Component
                 'subscribed' => true,
             ])
             ->all();
+    }
+
+    /**
+     * Puts the reply subscriptions for these comments on the conversation they're now in, which is where they're
+     * looked up. Moving a thread used to leave them behind, so a comment can have rows on more than one
+     * conversation for the same person. The row on `$currentConversationId`, the one that person has been seeing,
+     * wins over older ones, otherwise the most recently changed row does.
+     */
+    public function moveReplySubscriptions(array $commentIds, int $conversationId, ?int $currentConversationId = null): void
+    {
+        if (!$commentIds) {
+            return;
+        }
+
+        $rows = (new Query())
+            ->select(['id', 'conversationId', 'identityId', 'commentId'])
+            ->from(SubscriptionRecord::tableName())
+            ->where(['commentId' => $commentIds, 'type' => SubscriptionType::Replies->value])
+            ->orderBy(['dateUpdated' => SORT_DESC, 'id' => SORT_DESC])
+            ->all();
+
+        // Rows on the current conversation first. The sort is stable, so the rest stay newest first.
+        usort($rows, fn(array $a, array $b): int => ((int)$b['conversationId'] === $currentConversationId) <=> ((int)$a['conversationId'] === $currentConversationId));
+
+        $seen = [];
+        $removeIds = [];
+        $moveIds = [];
+
+        foreach ($rows as $row) {
+            $key = $row['identityId'] . ':' . $row['commentId'];
+
+            if (isset($seen[$key])) {
+                $removeIds[] = (int)$row['id'];
+
+                continue;
+            }
+
+            $seen[$key] = true;
+
+            if ((int)$row['conversationId'] !== $conversationId) {
+                $moveIds[] = (int)$row['id'];
+            }
+        }
+
+        if (!$removeIds && !$moveIds) {
+            return;
+        }
+
+        Craft::$app->getDb()->transaction(function() use ($removeIds, $moveIds, $conversationId) {
+            // The older duplicates go first, so the moved rows can't collide on the unique key.
+            if ($removeIds) {
+                SubscriptionRecord::deleteAll(['id' => $removeIds]);
+            }
+
+            if ($moveIds) {
+                SubscriptionRecord::updateAll(['conversationId' => $conversationId], ['id' => $moveIds]);
+            }
+        });
     }
 
 
