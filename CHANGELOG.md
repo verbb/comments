@@ -31,6 +31,7 @@
 - Fix GraphQL `commentConversation` saying a discussion closed by **Auto-close Comments** is open, and its `viewer` offering voting in closed discussions and commenting, voting and reporting to blocked commenters.
 - Fix each GraphQL comment's `viewer` offering to report your own comment, to vote in closed discussions, and to reply, vote and report while blocked.
 - Fix `ownerEntryType()` throwing an error when given an entry type handle.
+- Fix `ownerSection` and `ownerEntryType` being ignored when passed in a criteria array, such as `craft.comments.fetch({ ownerSection: 'news' })`.
 
 ## 4.2.1 - 2026-12-05
 

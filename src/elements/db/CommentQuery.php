@@ -167,6 +167,8 @@ class CommentQuery extends ElementQuery
 
     public function ownerSectionId($value): static
     {
+        // Replaces any section handle from a criteria array, so whichever was set last wins.
+        $this->ownerSection = null;
         $this->ownerSectionId = $value;
 
         return $this;
@@ -174,6 +176,10 @@ class CommentQuery extends ElementQuery
 
     public function ownerSection(mixed $value): static
     {
+        // A criteria array sets the property directly. Resolving it here, or replacing it with a chained
+        // call, clears it, so whichever was set last wins.
+        $this->ownerSection = null;
+
         if ($value instanceof Section) {
             $this->ownerSectionId = $value->id;
         } elseif ($value !== null) {
@@ -191,6 +197,8 @@ class CommentQuery extends ElementQuery
 
     public function ownerEntryTypeId($value): static
     {
+        // Replaces any entry type handle from a criteria array, so whichever was set last wins.
+        $this->ownerEntryType = null;
         $this->ownerEntryTypeId = $value;
 
         return $this;
@@ -198,6 +206,10 @@ class CommentQuery extends ElementQuery
 
     public function ownerEntryType(mixed $value): static
     {
+        // A criteria array sets the property directly. Resolving it here, or replacing it with a chained
+        // call, clears it, so whichever was set last wins.
+        $this->ownerEntryType = null;
+
         if ($value instanceof EntryType) {
             $this->ownerEntryTypeId = $value->id;
         } elseif ($value !== null) {
@@ -470,6 +482,18 @@ class CommentQuery extends ElementQuery
 
     protected function beforePrepare(): bool
     {
+        // A criteria array, such as `craft.comments.fetch({ ownerSection: 'news' })`, sets these
+        // properties directly, so `__set()` never passes them to their setters. Resolve them to IDs here,
+        // as `ownerSection()` and `ownerEntryType()` do. Those setters clear the property, so this runs once,
+        // and a chained call made after the criteria array has already cleared it.
+        if ($this->ownerSection !== null) {
+            $this->ownerSection($this->ownerSection);
+        }
+
+        if ($this->ownerEntryType !== null) {
+            $this->ownerEntryType($this->ownerEntryType);
+        }
+
         // Comments 3's structure parameters, answered from each reply's parent and depth.
         $this->applyLegacyStructureParams();
 
