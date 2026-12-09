@@ -45,7 +45,9 @@ it('refuses a comment on an auto-closed element whichever way it’s sent', func
 
 it('only offers guests the voting and flagging they’re allowed', function() {
     $entry = CommentsFixtureFactory::entry('Readiness guest actions');
-    $comment = readinessComment($entry);
+    // Someone else's comment, since nobody is offered reporting their own.
+    $author = CommentsFixtureFactory::user('readiness-guest-actions-' . bin2hex(random_bytes(3)));
+    $comment = readinessComment($entry, 'A comment', (int)$author->id);
     $settings = Comments::$plugin->getSettings();
     $settings->interactionMode = 'updown';
     $settings->allowFlagging = true;

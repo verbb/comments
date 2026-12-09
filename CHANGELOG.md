@@ -29,6 +29,7 @@
 - Fix the Spam Protection page not saying which line of a keyword filter it couldn't read.
 - Fix GraphQL `createComment` and `saveComment` returning null for a comment on a site other than the request's, and `voteComment` and `flagComment` returning no `comment` for such a comment.
 - Fix GraphQL `commentConversation` saying a discussion closed by **Auto-close Comments** is open, and its `viewer` offering voting in closed discussions and commenting, voting and reporting to blocked commenters.
+- Fix each GraphQL comment's `viewer` offering to report your own comment, to vote in closed discussions, and to reply, vote and report while blocked.
 
 ## 4.2.1 - 2026-12-05
 

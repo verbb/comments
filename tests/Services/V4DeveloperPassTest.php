@@ -325,7 +325,8 @@ it('tells a GraphQL client what the person asking can do with each comment, and 
             'canDelete' => true,
             'canVote' => true,
             'canDownvote' => true,
-            'canReport' => true,
+            // Nobody reports their own comment, which `flagComment` refuses.
+            'canReport' => false,
             'vote' => null,
         ])
         ->and($asReader['data']['comment']['viewer'])->toMatchArray([
@@ -341,6 +342,33 @@ it('tells a GraphQL client what the person asking can do with each comment, and 
             'canReport' => false,
             'vote' => null,
         ]);
+});
+
+it('leaves out voting in a closed conversation, and replying, voting and reporting for someone blocked', function() {
+    $settings = Comments::$plugin->getSettings();
+    $settings->interactionMode = InteractionMode::UpDown->value;
+    $settings->allowFlagging = true;
+    $author = dxUser('Cy', 'Closed');
+    $reader = dxUser('Bel', 'Blocked');
+    $closedEntry = CommentsFixtureFactory::entry('DX closed viewer owner');
+    $closedComment = dxComment($closedEntry, $author, 'In a closed conversation');
+    Comments::$plugin->getConversations()->setClosed((int)$closedEntry->id, (int)$closedEntry->siteId, true);
+    $openComment = dxComment(CommentsFixtureFactory::entry('DX blocked viewer owner'), $author, 'In an open conversation');
+    Comments::$plugin->getConversations()->clearCaches();
+    $ask = static fn(Comment $comment): ?array => dxGql(['comments:read'], "{ comment(id: {$comment->id}) { viewer { canReply canVote canDownvote canReport } } }", true)['data']['comment']['viewer'] ?? null;
+
+    Craft::$app->getUser()->setIdentity($reader);
+    $closed = $ask($closedComment);
+    $beforeBlock = $ask($openComment);
+
+    Comments::$plugin->getModeration()->blockIdentity((int)Comments::$plugin->getIdentities()->getOrCreateForUser($reader)->id);
+    Comments::$plugin->getConversations()->clearCommentingCache();
+    $blocked = $ask($openComment);
+
+    // Harmful content can still be reported in a closed conversation.
+    expect($closed)->toBe(['canReply' => false, 'canVote' => false, 'canDownvote' => false, 'canReport' => true])
+        ->and($beforeBlock)->toBe(['canReply' => true, 'canVote' => true, 'canDownvote' => true, 'canReport' => true])
+        ->and($blocked)->toBe(['canReply' => false, 'canVote' => false, 'canDownvote' => false, 'canReport' => false]);
 });
 
 it('works out every comment’s author and viewer together, not one comment at a time', function() {

@@ -556,9 +556,18 @@ class Frontend extends Component
         }
 
         $states = [];
+        // Blocks and closing are the same for every comment on an owner, so each owner is asked once.
+        $discussions = [];
+        // A guest's own comments are known by their identity, as the `flagComment` mutation knows them.
+        $guestIdentityId = $viewer instanceof User ? null : $this->_currentIdentityId();
 
         foreach ($comments as $comment) {
-            $actions = $this->_viewerActions($comment, $this->_publicState($comment));
+            $key = $comment->ownerId . ':' . $comment->ownerSiteId;
+            $discussions[$key] ??= $this->_discussionState($comment);
+            $isOwn = $viewer instanceof User
+                ? (int)$comment->userId === (int)$viewer->id
+                : $guestIdentityId !== null && !$comment->userId && (int)$comment->identityId === $guestIdentityId;
+            $actions = $this->_viewerActions($comment, $this->_publicState($comment), $isOwn, $discussions[$key]['blocked'], $discussions[$key]['closed']);
 
             $states[(int)$comment->id] = [
                 'canReply' => in_array('reply', $actions, true),
@@ -906,7 +915,28 @@ class Frontend extends Component
         return $this->_avatarUrls[$key];
     }
 
-    private function _viewerActions(Comment $comment, string $state): array
+    /**
+     * Whether the viewer is blocked from a comment's discussion, and whether it's closed, by hand or by
+     * its owner's age, the same checks the vote and report mutations make.
+     */
+    private function _discussionState(Comment $comment): array
+    {
+        $plugin = CommentsPlugin::$plugin;
+        $owner = $comment->getOwner();
+        $config = $plugin->getConversations()->getConfigForOwner((int)$comment->ownerId, (int)$comment->ownerSiteId, $owner);
+
+        return [
+            'blocked' => $plugin->getComments()->isRequestBlocked((int)$comment->ownerId, (int)$comment->ownerSiteId),
+            'closed' => $config->closed || ($owner && $plugin->getComments()->checkExpired($owner)),
+        ];
+    }
+
+    /**
+     * Someone blocked from the discussion can't reply, vote or report, a closed one takes no votes, though
+     * harmful content can still be reported, and nobody reports their own comment, the same as the data
+     * API's `viewer` (SD-45).
+     */
+    private function _viewerActions(Comment $comment, string $state, bool $isOwn, bool $blocked, bool $closed): array
     {
         if ($state !== ModerationState::Approved->value) {
             return [];
@@ -918,7 +948,7 @@ class Frontend extends Component
         $viewer = CommentsPlugin::$plugin->getService()->getUser();
         $viewer = $viewer instanceof User ? $viewer : null;
 
-        if ($comment->canReply()) {
+        if (!$blocked && $comment->canReply()) {
             $actions[] = 'reply';
         }
 
@@ -933,7 +963,7 @@ class Frontend extends Component
 
         $mode = $settings->resolveInteractionMode();
 
-        if ($mode->isEnabled() && ($viewer || $settings->allowGuestVoting)) {
+        if (!$blocked && !$closed && $mode->isEnabled() && ($viewer || $settings->allowGuestVoting)) {
             $actions[] = 'interact';
 
             if ($mode->allowsDownvote()) {
@@ -941,7 +971,7 @@ class Frontend extends Component
             }
         }
 
-        if ($settings->allowFlagging && ($viewer || $settings->allowGuestFlagging)) {
+        if (!$blocked && !$isOwn && $settings->allowFlagging && ($viewer || $settings->allowGuestFlagging)) {
             $actions[] = 'report';
         }
 
