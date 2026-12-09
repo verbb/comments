@@ -65,7 +65,8 @@ trait LegacyCommentQuery
             $params[$param] = $this->$param;
         }
 
-        $used = array_filter(['level', 'hasDescendants', 'leaves', 'ancestorOf', 'descendantOf'], fn(string $param): bool => !in_array($params[$param], [null, false], true));
+        // `hasDescendants(false)` asks for comments without replies, so only null leaves it unused.
+        $used = array_filter(['level', 'hasDescendants', 'leaves', 'ancestorOf', 'descendantOf'], fn(string $param): bool => $param === 'hasDescendants' ? $params[$param] !== null : !in_array($params[$param], [null, false], true));
 
         if ($used === []) {
             return;

@@ -113,6 +113,7 @@ it('answers Comments 3’s structure parameters from each reply’s parent and d
     expect(compatibilityIds($entry, fn($query) => $query->level(1)))->toBe($ids($root))
         ->and(compatibilityIds($entry, fn($query) => $query->level('>= 2')))->toBe($ids($reply, $nested))
         ->and(compatibilityIds($entry, fn($query) => $query->hasDescendants()))->toBe($ids($root, $reply))
+        ->and(compatibilityIds($entry, fn($query) => $query->hasDescendants(false)))->toBe($ids($nested))
         ->and(compatibilityIds($entry, fn($query) => $query->leaves()))->toBe($ids($nested))
         ->and(compatibilityIds($entry, fn($query) => $query->descendantOf($root)))->toBe($ids($reply, $nested))
         ->and(compatibilityIds($entry, fn($query) => $query->descendantOf($root)->descendantDist(1)))->toBe($ids($reply))

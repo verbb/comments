@@ -34,6 +34,7 @@
 - Fix `ownerSection` and `ownerEntryType` being ignored when passed in a criteria array, such as `craft.comments.fetch({ ownerSection: 'news' })`.
 - Fix `ownerSection()` returning every comment, rather than none, for a section handle that doesn't exist.
 - Fix `getExcerpt()` throwing an error when given a start position.
+- Fix `hasDescendants(false)` on a comment query returning every comment in compatibility mode, rather than those without replies.
 
 ## 4.2.1 - 2026-12-05
 
