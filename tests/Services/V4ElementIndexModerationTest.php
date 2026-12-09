@@ -179,6 +179,14 @@ it('keeps a visible excerpt for long unbroken comment text', function() {
         ->not->toBe('…');
 });
 
+it('starts an excerpt part way through a comment', function() {
+    $owner = CommentsFixtureFactory::entry('Excerpt start position owner');
+    $comment = CommentsFixtureFactory::comment($owner, 'Café owners love quiet mornings by the river');
+
+    expect($comment->getExcerpt(5))->toBe('owners love quiet mornings by the river')
+        ->and($comment->getExcerpt(5, 12))->toBe('owners love…');
+});
+
 it('routes element status actions through the v4 moderation lifecycle', function() {
     $owner = CommentsFixtureFactory::entry('Bulk moderation owner');
     $admin = Craft::$app->getUser()->getIdentity();

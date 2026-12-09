@@ -944,7 +944,7 @@ class Comment extends Element
     {
         $comment = StringHelper::safeTruncate((string)$this->getComment(), $startPos + $maxLength, '…');
 
-        return $startPos > 0 ? StringHelper::mb_substr($comment, $startPos) : $comment;
+        return $startPos > 0 ? StringHelper::substr($comment, $startPos) : $comment;
     }
 
     public function getTimeAgo(): string
