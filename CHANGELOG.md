@@ -27,6 +27,7 @@
 - Fix **Maximum Links** not counting links in rich comments unless their text was the web address.
 - Fix comments posted through GraphQL not recording the visitor's IP address and browser, so `[ip: …]` rules and addresses in the keyword filters never matched them.
 - Fix the Spam Protection page not saying which line of a keyword filter it couldn't read.
+- Fix GraphQL `createComment` and `saveComment` returning null for a comment on a site other than the request's, and `voteComment` and `flagComment` returning no `comment` for such a comment.
 
 ## 4.2.1 - 2026-12-05
 

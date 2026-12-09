@@ -2,12 +2,14 @@
 use craft\db\Query;
 use craft\elements\User;
 use craft\elements\actions\Restore;
+use craft\models\GqlSchema;
 use craft\models\UserGroup;
 use Tests\Support\Fixtures\CommentsFixtureFactory;
 use Tests\Support\Fixtures\MultiSiteFixtureFactory;
 use verbb\comments\Comments;
 use verbb\comments\elements\Comment;
 use verbb\comments\enums\CommentSort;
+use verbb\comments\enums\InteractionMode;
 use verbb\comments\enums\ModerationState;
 use verbb\comments\errors\NotificationDeliveryException;
 use verbb\comments\models\CommentSubmission;
@@ -99,6 +101,38 @@ it('opens a comment made on another site', function() {
 
     expect(Comments::$plugin->getComments()->getCommentById((int)$comment->id)?->id)->toBe($comment->id)
         ->and($moderation->getDetailPanel((int)$comment->id, 'history'))->toBeArray();
+});
+
+it('answers GraphQL writes with a comment made on another site', function() {
+    quietCorrectness();
+    $settings = Comments::$plugin->getSettings();
+    $settings->interactionMode = InteractionMode::Like->value;
+    $settings->allowFlagging = true;
+    ['secondary' => $secondary] = MultiSiteFixtureFactory::sameOwnerDifferentSites('GraphQL other site owner');
+    // Craft remembers whether it's multi-site for the request, and element queries ignore `siteId` while it
+    // thinks it isn't.
+    Craft::$app->getIsMultiSite(true, true);
+    $schema = new GqlSchema(['name' => 'Other site writes', 'scope' => ['comments:read', 'comments:edit', 'comments:save']]);
+    $gql = Craft::$app->getGql();
+    $gql->flushCaches();
+    $gql->setActiveSchema($schema);
+    $run = static fn(string $query): array => $gql->executeQuery($schema, $query, debugMode: true);
+
+    // The request runs on the primary site, as Craft's GraphQL endpoint usually does.
+    $created = $run("mutation { createComment(ownerId: {$secondary->id}, siteId: {$secondary->siteId}, comment: \"Posted on the other site\") { id siteId } }");
+    $id = (int)($created['data']['createComment']['id'] ?? 0);
+    $edited = $run("mutation { saveComment(id: {$id}, siteId: {$secondary->siteId}, comment: \"Edited on the other site\") { id comment } }");
+
+    $target = submit($secondary, 'Someone else’s comment', null, (int)CommentsFixtureFactory::user('otherSiteAuthor')->id);
+    $voted = $run("mutation { voteComment(id: {$target->id}, upvote: true) { comment { id } } }");
+    $flagged = $run("mutation { flagComment(id: {$target->id}) { comment { id } } }");
+
+    expect($created['errors'] ?? null)->toBeNull(json_encode($created['errors'] ?? null))
+        ->and($id)->toBeGreaterThan(0)
+        ->and($created['data']['createComment']['siteId'])->toBe((int)$secondary->siteId)
+        ->and($edited['data']['saveComment'])->toBe(['id' => (string)$id, 'comment' => 'Edited on the other site'])
+        ->and($voted['data']['voteComment']['comment']['id'] ?? null)->toBe((string)$target->id)
+        ->and($flagged['data']['flagComment']['comment']['id'] ?? null)->toBe((string)$target->id);
 });
 
 it('restores a trashed comment through the control panel action', function() {

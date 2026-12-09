@@ -96,7 +96,8 @@ class Comment extends ElementMutationResolver
             $canIdentify ? 'update' : 'create',
             $arguments,
             fn(): int => (int)LegacyGql::write($arguments, fn(): ElementInterface => $this->_saveComment(LegacyGql::withoutIgnoredArguments($arguments)))->id,
-            static fn(int $id): ?ElementInterface => Craft::$app->getElements()->getElementById($id, CommentElement::class),
+            // A comment only exists on the site it was posted on, which needn't be the request's site.
+            static fn(int $id): ?ElementInterface => Craft::$app->getElements()->getElementById($id, CommentElement::class, '*'),
         );
     }
 

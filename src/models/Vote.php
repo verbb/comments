@@ -24,7 +24,8 @@ class Vote extends Model
     public function getComment(): ?Comment
     {
         if ($this->commentId) {
-            return Comment::find()->id($this->commentId)->one();
+            // On whichever site it was posted, which needn't be the request's site.
+            return Comment::find()->id($this->commentId)->siteId('*')->one();
         }
 
         return null;
