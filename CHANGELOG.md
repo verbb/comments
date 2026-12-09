@@ -17,6 +17,7 @@
 - Fix notification emails about a comment on another site naming the primary site and using its language when they're sent through the queue or from the control panel.
 - Fix people mentioned in an edit that had to be approved again never being emailed once it was approved.
 - Fix an asset's uploader who follows its discussion getting two emails about each new comment.
+- Fix **Reply** being offered in the control panel for a comment its author has deleted, which published the reply under a comment the site hides.
 
 ## 4.2.1 - 2026-12-05
 

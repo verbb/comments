@@ -125,6 +125,22 @@ it('lets moderators reply to published comments only, within the reply depth and
     expect($editor->canReply($approved, $this->moderator))->toBeFalse();
 });
 
+it('doesn’t offer or accept a reply to a comment its author has deleted', function() {
+    $editor = Comments::$plugin->getCommentEditor();
+    $parent = cpReplyParent();
+
+    // Still approved and still reported if it was, but hidden on the site, which refuses a reply to it too.
+    Craft::$app->getDb()->createCommand()
+        ->update('{{%comments_comments}}', ['authorRemovedAt' => craft\helpers\Db::prepareDateForDb(new DateTime())], ['id' => $parent->id], [], false)
+        ->execute();
+    $deleted = Comment::find()->id($parent->id)->status(null)->one();
+
+    expect($deleted->authorRemovedAt)->not->toBeNull()
+        ->and($editor->canReply($deleted, $this->moderator))->toBeFalse()
+        ->and(fn() => $editor->reply($deleted, $this->moderator, ContentFormat::Plain, 'Answering a deleted comment'))->toThrow(ForbiddenHttpException::class)
+        ->and(cpReplyRow($deleted))->toBeNull();
+});
+
 it('publishes the reply as the moderator under its comment, past pre-moderation, spam checks, keyword filters and a closed discussion', function() {
     $parent = cpReplyParent();
     $settings = Comments::$plugin->getSettings();

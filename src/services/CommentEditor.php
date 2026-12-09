@@ -248,7 +248,8 @@ class CommentEditor extends Component
     /**
      * Whether someone can answer a comment from the control panel. Moderators reply to approved comments,
      * reported ones included, in a discussion that isn't turned off and within **Maximum Reply Depth**.
-     * A waiting comment is decided first, so a published reply never sits under a comment the site hides.
+     * A waiting comment is decided first, so a published reply never sits under a comment the site hides,
+     * and one its author has deleted can't be answered, as on the site.
      */
     public function canReply(Comment $parent, ?User $user): bool
     {
@@ -260,7 +261,7 @@ class CommentEditor extends Component
             return false;
         }
 
-        if (CommentsPlugin::$plugin->getModeration()->currentState($parent) !== ModerationState::Approved) {
+        if (CommentsPlugin::$plugin->getModeration()->currentState($parent) !== ModerationState::Approved || $parent->authorRemovedAt) {
             return false;
         }
 
