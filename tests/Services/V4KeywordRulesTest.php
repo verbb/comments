@@ -154,3 +154,51 @@ it('holds, marks as spam or refuses a comment with the new rules', function() {
     expect($security->checkSecurityPolicy($spam))->toBeTrue()
         ->and($spam->moderationState)->toBe(ModerationState::Spam->value);
 });
+
+it('records the visitor’s address on a comment posted through GraphQL, so address rules apply to it', function() {
+    $entry = CommentsFixtureFactory::entry('Keyword rules over GraphQL');
+    $settings = Comments::$plugin->getSettings();
+    $settings->requireModeration = false;
+    $settings->participantNotifications = [];
+    $settings->staffNotifications = [];
+    $settings->securityModeration = null;
+    $settings->securitySpamlist = null;
+    $settings->securityBanned = null;
+    $request = Craft::$app->getRequest();
+    $previousAddress = $_SERVER['REMOTE_ADDR'] ?? null;
+    $wasConsole = $request->getIsConsoleRequest();
+    $schema = new craft\models\GqlSchema(['name' => 'Keyword rules', 'scope' => ['comments:read', 'comments:edit']]);
+    $gql = Craft::$app->getGql();
+    $gql->flushCaches();
+    $gql->setActiveSchema($schema);
+    $create = static fn(string $text): array => $gql->executeQuery($schema, "mutation { createComment(ownerId: {$entry->id}, comment: \"{$text}\") { id } }", debugMode: true);
+
+    try {
+        // A visitor's request to Craft's GraphQL endpoint, rather than the command line.
+        $request->setIsConsoleRequest(false);
+        $request->getHeaders()->set('User-Agent', 'KeywordRules/1.0');
+        $_SERVER['REMOTE_ADDR'] = '203.0.113.9';
+
+        $posted = $create('Hello from GraphQL');
+        $settings->securityBanned = '[ip: 203.0.113.0/24]';
+        $refused = $create('Hello again from GraphQL');
+    } finally {
+        $request->setIsConsoleRequest($wasConsole);
+        $request->getHeaders()->remove('User-Agent');
+
+        if ($previousAddress === null) {
+            unset($_SERVER['REMOTE_ADDR']);
+        } else {
+            $_SERVER['REMOTE_ADDR'] = $previousAddress;
+        }
+    }
+
+    $stored = Comment::find()->id((int)($posted['data']['createComment']['id'] ?? 0))->status(null)->one();
+
+    expect($posted['errors'] ?? null)->toBeNull(json_encode($posted['errors'] ?? null))
+        ->and($stored?->ipAddress)->toBe('203.0.113.9')
+        ->and($stored?->userAgent)->toBe('KeywordRules/1.0')
+        ->and($refused['data']['createComment'] ?? null)->toBeNull()
+        ->and($refused['errors'] ?? [])->not->toBe([])
+        ->and((int)Comment::find()->ownerId($entry->id)->status(null)->count())->toBe(1);
+});

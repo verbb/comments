@@ -38,6 +38,8 @@ use GraphQL\Error\Error;
 use GraphQL\Error\UserError;
 use GraphQL\Type\Definition\ResolveInfo;
 
+use verbb\protect\models\RequestSignals;
+
 /**
  * Implements custom mutation methods take GraphQL mutations and make stuff happen.
  *
@@ -498,8 +500,17 @@ class Comment extends ElementMutationResolver
             'notifyReplies' => !$currentUser && !empty($arguments['notifyReplies']),
         ]);
 
-        // The fields described to this person, worked out from the comment as it would be created.
         return Comments::$plugin->getComments()->create($submission, static function(CommentElement $comment) use ($ownerId, $siteId, $parent, $author, $fieldValues): void {
+            $request = Craft::$app->getRequest();
+
+            // Recorded before the keyword filters run, as the data API does, so their address rules apply
+            // here too and moderators see where the comment came from.
+            if (!$request->getIsConsoleRequest()) {
+                $comment->ipAddress = RequestSignals::fromRequest($request)->ipAddress;
+                $comment->userAgent = $request->getUserAgent();
+            }
+
+            // The fields described to this person, worked out from the comment as it would be created.
             $formFields = Comments::$plugin->getFormFields();
             $formFields->apply($comment, $fieldValues, $formFields->collectable($formFields->prospect((int)$ownerId, (int)$siteId, $parent, $author), $author));
         })->comment;
