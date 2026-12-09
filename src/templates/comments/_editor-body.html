@@ -5,6 +5,8 @@
 {% if comment.editsInEditor() %}
     <input type="hidden" name="contentFormat" value="rich">
     <input type="hidden" name="fields[editorContent]" value="">
+    {# The document the editor started with, so saving it unchanged leaves the stored one as it is. #}
+    <input type="hidden" name="fields[editorContentLoaded]" value="">
     <div
         data-editor-root
         {% if not comment.isEditorContent() %}data-editor-from-plain{% endif %}

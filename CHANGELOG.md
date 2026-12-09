@@ -18,6 +18,7 @@
 - Fix people mentioned in an edit that had to be approved again never being emailed once it was approved.
 - Fix an asset's uploader who follows its discussion getting two emails about each new comment.
 - Fix **Reply** being offered in the control panel for a comment its author has deleted, which published the reply under a comment the site hides.
+- Fix approving or saving a rich comment on its control panel page marking it as edited, and rewriting its mentions, when a person it mentions had been renamed or could no longer be mentioned.
 
 ## 4.2.1 - 2026-12-05
 

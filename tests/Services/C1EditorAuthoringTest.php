@@ -199,6 +199,54 @@ it('updates rich comment bodies through applyBodyFromRequest using the edit cont
     expect($comment->getRenderedBodyHtml()->__toString())->toContain('<strong>edit</strong>');
 });
 
+it('keeps a rich comment as stored, and not edited, when the control panel sends back the document its editor started with', function() {
+    $entry = CommentsFixtureFactory::entry('C1 rich unchanged owner');
+    $admin = Craft::$app->getUser()->getIdentity();
+    $settings = Comments::$plugin->getSettings();
+    $settings->authoringMode = AuthoringMode::Rich->value;
+    $settings->requireModeration = false;
+
+    $created = Comments::$plugin->getComments()->create(new CommentSubmission([
+        'ownerId' => $entry->id,
+        'siteId' => $entry->siteId,
+        'content' => json_encode([['type' => 'paragraph', 'content' => [['type' => 'text', 'text' => 'As written']]]], JSON_THROW_ON_ERROR),
+        'contentFormat' => ContentFormat::Rich,
+        'userId' => (int)$admin->id,
+    ]));
+    $id = (int)$created->comment->id;
+    $load = fn() => Comments::$plugin->getComments()->getCommentById($id, (int)$entry->siteId);
+
+    // What the editor displayed, such as a mention relabelled with a person's new name, differs from what's stored.
+    $displayed = json_encode([['type' => 'paragraph', 'content' => [['type' => 'text', 'text' => 'As displayed']]]], JSON_THROW_ON_ERROR);
+
+    Craft::$app->getRequest()->setBodyParams([
+        'contentFormat' => ContentFormat::Rich->value,
+        'ownerId' => $entry->id,
+        'siteId' => $entry->siteId,
+        'fields' => ['editorContent' => $displayed, 'editorContentLoaded' => $displayed],
+    ]);
+
+    $comment = $load();
+    Comments::$plugin->getComments()->applyBodyFromRequest($comment);
+    expect(Craft::$app->getElements()->saveElement($comment, true, false))->toBeTrue()
+        ->and($load()->comment)->toBe('As written')
+        ->and($load()->editedAt)->toBeNull();
+
+    // Changed in the editor, it's saved and marked edited.
+    Craft::$app->getRequest()->setBodyParams([
+        'contentFormat' => ContentFormat::Rich->value,
+        'ownerId' => $entry->id,
+        'siteId' => $entry->siteId,
+        'fields' => ['editorContent' => json_encode([['type' => 'paragraph', 'content' => [['type' => 'text', 'text' => 'As changed']]]], JSON_THROW_ON_ERROR), 'editorContentLoaded' => $displayed],
+    ]);
+
+    $comment = $load();
+    Comments::$plugin->getComments()->applyBodyFromRequest($comment);
+    expect(Craft::$app->getElements()->saveElement($comment, true, false))->toBeTrue()
+        ->and($load()->comment)->toBe('As changed')
+        ->and($load()->editedAt)->not->toBeNull();
+});
+
 it('updates both canonical and compatibility text when a plain comment is edited', function() {
     $entry = CommentsFixtureFactory::entry('C1 plain edit owner');
     $admin = Craft::$app->getUser()->getIdentity();

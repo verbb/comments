@@ -583,6 +583,15 @@ class Comments extends Component
                 return;
             }
 
+            // The control panel's editor also sends the document it started with, which has the stored one's
+            // mentions brought up to date, or turned into text for people who can't be mentioned now. Sent
+            // back as it was, nobody edited it, so the stored document is kept and it isn't marked edited.
+            $loadedContent = $request->getBodyParam('fields.editorContentLoaded');
+
+            if (is_string($loadedContent) && $loadedContent !== '' && $loadedContent === (string)$editorContent) {
+                return;
+            }
+
             $normalized = $this->normalizeEditorPayload(
                 (string)$editorContent,
                 'comments.edit',

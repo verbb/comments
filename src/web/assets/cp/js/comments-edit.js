@@ -250,6 +250,7 @@ Craft.Comments.initCommentEditor = function(root) {
         // Editor's bundle is a module, so it runs after this. A slideout can load it later still.
         customElements.whenDefined('verbb-editor').then(async function() {
             const contentInput = root.querySelector('input[name$="[editorContent]"]');
+            const loadedInput = root.querySelector('input[name$="[editorContentLoaded]"]');
             const plainInput = root.querySelector('textarea[name$="[comment]"]');
             const options = JSON.parse(editorRoot.dataset.editorOptions);
             // `create()` loads the features the options use first, such as links and mentions.
@@ -269,6 +270,12 @@ Craft.Comments.initCommentEditor = function(root) {
             // plain otherwise.
             if (!('editorFromPlain' in editorRoot.dataset)) {
                 contentInput.value = JSON.stringify(editor.getJSON());
+
+                // Sent back as it was, the document is left as stored, rather than saved as the editor
+                // shows it, with mentions brought up to date. That isn't an edit.
+                if (loadedInput) {
+                    loadedInput.value = contentInput.value;
+                }
             }
         });
     }
