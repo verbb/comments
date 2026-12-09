@@ -320,6 +320,41 @@ it('removes with a fixed reason and a private note, and resolves the reports', f
         ->and(Comments::$plugin->getCommentEditor()->reviewNotice(Comment::find()->id($comment->id)->status(null)->one())['text'])->toContain('Harassment or abuse');
 });
 
+it('resolves the reports when the Status menu removes a reported comment or marks it as spam', function() {
+    $entry = CommentsFixtureFactory::entry('Status menu reports owner');
+    $member = CommentsFixtureFactory::user('statusreports');
+    $reporter = Comments::$plugin->getIdentities()->createHistoricalGuest('Reporter', null);
+    $admin = Craft::$app->getUser()->getIdentity();
+    $moderation = Comments::$plugin->getModeration();
+
+    foreach ([Comment::STATUS_REMOVED => 'remove', Comment::STATUS_SPAM => 'markSpam'] as $status => $actionName) {
+        $comment = reviewPost($entry, (int)$member->id, "Reported, then {$status}");
+        Comments::$plugin->getReports()->create((int)$comment->id, (int)$reporter->id, 'off-topic');
+
+        // The sidebar's Status menu, with no decision.
+        reviewDecide($comment, '', ['status' => $status]);
+
+        $action = (new Query())->from('{{%comments_moderationactions}}')->where(['commentId' => $comment->id, 'action' => $actionName])->one();
+
+        expect(reviewState($comment)['moderationState'])->toBe($status)
+            ->and((new Query())->select(['status', 'moderationActionId'])->from('{{%comments_reports}}')->where(['commentId' => $comment->id])->one())
+            ->toBe(['status' => ReportStatus::Resolved->value, 'moderationActionId' => $action['id']]);
+
+        // Back on the site, it isn't reported again for reports a moderator has acted on.
+        $moderation->setState(Comment::find()->id($comment->id)->status(null)->one(), ModerationState::Approved, $admin);
+        $moderation->clearQueueCounts();
+
+        expect(Comment::find()->id($comment->id)->hasOpenReports(true)->status(null)->exists())->toBeFalse();
+    }
+
+    // GraphQL's `moderateComment` calls the service's own methods.
+    $comment = reviewPost($entry, (int)$member->id, 'Reported, then removed through GraphQL');
+    Comments::$plugin->getReports()->create((int)$comment->id, (int)$reporter->id, 'off-topic');
+    $moderation->remove($comment, $admin, 'Not for this site');
+
+    expect((new Query())->select(['status'])->from('{{%comments_reports}}')->where(['commentId' => $comment->id])->scalar())->toBe(ReportStatus::Resolved->value);
+});
+
 it('keeps a reported comment by dismissing its reports', function() {
     $entry = CommentsFixtureFactory::entry('Keep owner');
     $comment = reviewPost($entry, (int)CommentsFixtureFactory::user('kept')->id, 'Fine really');

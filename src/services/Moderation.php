@@ -690,6 +690,7 @@ class Moderation extends Component
     ): Comment {
         $comment = $this->_resolveComment($comment);
         $this->_assertExpectedVersion($comment, $expectedVersion);
+        $this->_lastActionId = null;
 
         $result = match ($action) {
             self::ACTION_APPROVE => $this->_transition($comment, ModerationState::Approved, $action, $actor, $reason),
@@ -705,7 +706,29 @@ class Moderation extends Component
             CommentsPlugin::$plugin->getProtection()->feedback($result, $action === self::ACTION_MARK_SPAM);
         }
 
+        // Removing a reported comment resolves its reports, and so does marking it as spam, whether that's a
+        // decision, the comment's Status menu or GraphQL.
+        if (in_array($action, [self::ACTION_REMOVE, self::ACTION_MARK_SPAM], true)) {
+            $this->_resolveOpenReports($result, $actor);
+        }
+
         return $result;
+    }
+
+    private function _resolveOpenReports(Comment $comment, ?User $actor): void
+    {
+        $reports = CommentsPlugin::$plugin->getReports();
+        $openReports = $reports->getOpenForComment((int)$comment->id);
+
+        if ($openReports === []) {
+            return;
+        }
+
+        foreach ($openReports as $report) {
+            $reports->resolve((int)$report->id, $actor, $this->_lastActionId);
+        }
+
+        Craft::$app->getElements()->invalidateCachesForElement($comment);
     }
 
     private function _transition(
