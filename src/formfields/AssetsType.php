@@ -133,8 +133,10 @@ class AssetsType extends FormFieldType
 
     private function _assets(mixed $value): array
     {
+        // A comment from a list, such as a page of the thread, loads the field for the whole list at once,
+        // as Craft's own relation fields do, rather than running a query for each comment.
         if ($value instanceof ElementQueryInterface) {
-            $value = $value->all();
+            $value = $value->eagerly()->all();
         }
 
         if (!is_iterable($value)) {

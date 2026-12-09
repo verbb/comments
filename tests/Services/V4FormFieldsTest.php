@@ -1475,3 +1475,53 @@ it('refuses the site’s actions on the control panel’s URL, and trusts only s
         ->and($apiCode)->toBe('not_found')
         ->and(array_values($refusals))->toBe([yii\web\BadRequestHttpException::class]);
 });
+
+it('loads a shown Assets field once for a list of comments, giving each comment its own files', function() {
+    $handle = 'ffListPhotos' . bin2hex(random_bytes(3));
+    $path = sys_get_temp_dir() . '/' . $handle;
+    $filesystem = new craft\fs\Local(['name' => $handle, 'handle' => $handle, 'path' => $path, 'hasUrls' => true, 'url' => 'https://uploads.example.test/' . $handle . '/']);
+    Craft::$app->getFs()->saveFilesystem($filesystem);
+    $volume = new craft\models\Volume(['name' => 'List photos', 'handle' => $handle, 'fsHandle' => $handle]);
+    Craft::$app->getVolumes()->saveVolume($volume);
+
+    try {
+        $photos = ffField(new Assets(['name' => 'Photos', 'sources' => '*', 'defaultUploadLocationSource' => 'volume:' . $volume->uid]));
+        $fieldHandle = $photos->getField()->handle;
+        ffModes([$fieldHandle => 'collect-and-show']);
+        $entry = CommentsFixtureFactory::entry('Form fields list of photos');
+        $member = CommentsFixtureFactory::user('ffListPhotos');
+        $png = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==');
+
+        foreach ([1, 2, 3, 4] as $n) {
+            ffAs($member);
+            $tempPath = tempnam(sys_get_temp_dir(), 'ff-list-photo-');
+            file_put_contents($tempPath, $png);
+            $file = new yii\web\UploadedFile(['name' => "photo-{$n}.png", 'tempName' => $tempPath, 'type' => 'image/png', 'size' => strlen($png), 'error' => UPLOAD_ERR_OK]);
+            $upload = ffFormFields()->upload($file, $fieldHandle, [$photos], $member, static fn() => Comments::$plugin->getIdentities()->getOrCreateForUser($member));
+            ffCreate($entry, "Review {$n}", $member, [$fieldHandle => [(int)$upload['file']['id']]]);
+        }
+
+        // As a page of the thread, or a template's loop over `comment.shownFields`, reads them.
+        $comments = Comment::find()->ownerId($entry->id)->status(null)->orderBy(['elements.id' => SORT_ASC])->all();
+        $shown = [];
+        $profile = \Tests\Support\Performance\QueryProfiler::profile(static function() use ($comments, &$shown) {
+            foreach ($comments as $comment) {
+                $shown[] = ffFormFields()->shownFields($comment);
+            }
+        });
+        $assetQueries = array_sum(array_filter(
+            $profile['patterns'],
+            static fn(string $query): bool => str_contains(str_replace(['`', '"'], '', $query), 'assets.volumeId'),
+            ARRAY_FILTER_USE_KEY,
+        ));
+
+        expect($comments)->toHaveCount(4)
+            ->and($assetQueries)->toBe(1)
+            ->and(array_map(static fn(array $fields): string => $fields[0]['text'] ?? '', $shown))
+            ->toBe(['photo-1.png', 'photo-2.png', 'photo-3.png', 'photo-4.png']);
+    } finally {
+        Craft::$app->getVolumes()->deleteVolume($volume);
+        Craft::$app->getFs()->removeFilesystem($filesystem);
+        craft\helpers\FileHelper::removeDirectory($path);
+    }
+});

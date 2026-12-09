@@ -5,6 +5,7 @@
 ### Changed
 - Improve performance of the control panel for moderators on sites with many comments, as counting the comments waiting for review no longer reads the whole comments table.
 - Improve performance of GraphQL’s `contentHtml` and `getRenderedBodyHtml()` when rendering a list of rich comments, which now look up the comments’ attachments together rather than once per comment.
+- Improve performance of threads with an Assets field set to Collect and show, which now load the field for a page of comments together rather than once per comment.
 
 ### Fixed
 - Fix comments that Comments 3 took through GraphQL or Feed Me being left out of their element's thread and counts after upgrading. Sites that have already upgraded get them back when they next run `craft up`.
