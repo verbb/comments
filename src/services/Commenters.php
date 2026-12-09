@@ -388,13 +388,15 @@ class Commenters extends Component
 
         if ($search !== null && $search !== '') {
             $viewer = Craft::$app->getUser()->getIdentity();
+            // PostgreSQL's LIKE is case-sensitive where MySQL's default collations aren't, so it uses ILIKE as Craft's own searches do.
+            $like = Craft::$app->getDb()->getIsPgsql() ? 'ilike' : 'like';
             // Guest names are stored with emoji as shortcodes where the table can't hold them, so they're searched that way.
-            $conditions = ['or', ['like', 'i.name', StringHelper::emojiForDb($search, IdentityRecord::tableName())], ['like', 'u.username', $search], ['like', 'u.fullName', $search]];
+            $conditions = ['or', [$like, 'i.name', StringHelper::emojiForDb($search, IdentityRecord::tableName())], [$like, 'u.username', $search], [$like, 'u.fullName', $search]];
 
             // Searching by address would reveal who's commented to anyone who can't see addresses.
             if ($viewer && $viewer->admin) {
-                $conditions[] = ['like', 'i.email', $search];
-                $conditions[] = ['like', 'u.email', $search];
+                $conditions[] = [$like, 'i.email', $search];
+                $conditions[] = [$like, 'u.email', $search];
             }
 
             $query->andWhere($conditions);

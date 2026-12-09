@@ -445,6 +445,29 @@ it('only searches email addresses for people allowed to see them', function() {
         ->and($service->getDetail((int)$identity->id)['email'])->toBe('hidden-address@example.test');
 });
 
+it('searches commenters regardless of case', function() {
+    $settings = Comments::$plugin->getSettings();
+    $settings->allowGuest = true;
+    $entry = CommentsFixtureFactory::entry('Commenter case owner');
+    $identity = Comments::$plugin->getIdentities()->createHistoricalGuest('Casefold Guest', 'Casefold-Address@Example.test');
+    $comment = editorComment(null, $entry);
+    Craft::$app->getDb()->createCommand()->update('{{%comments_comments}}', ['identityId' => $identity->id], ['id' => $comment->id])->execute();
+    $member = CommentsFixtureFactory::user('CasefoldMember');
+    $memberComment = editorComment((int)$member->id, $entry);
+
+    $service = Comments::$plugin->getCommenters();
+    $moderator = CommentsFixtureFactory::user('casefoldModerator');
+    Craft::$app->getUserPermissions()->saveUserPermissions((int)$moderator->id, ['comments-view', 'comments-moderate']);
+    $moderator = User::find()->id($moderator->id)->status(null)->one();
+    $found = static fn(string $search) => array_column($service->getTableData(Commenters::SOURCE_ALL, $search, 1)['rows'], 'id');
+
+    // PostgreSQL compares LIKE case-sensitively, where MySQL's collations don't.
+    expect(asUser($moderator, fn() => $found('casefold guest')))->toBe([(int)$identity->id])
+        ->and(asUser($moderator, fn() => $found('CASEFOLD GUEST')))->toBe([(int)$identity->id])
+        ->and(asUser($moderator, fn() => $found('casefoldmember')))->toBe([(int)$memberComment->identityId])
+        ->and($found('casefold-address@example.test'))->toBe([(int)$identity->id]);
+});
+
 it('summarises a commenter and their restriction history', function() {
     $author = CommentsFixtureFactory::user('commenterDetail');
     $comment = editorComment((int)$author->id);

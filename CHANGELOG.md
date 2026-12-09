@@ -39,6 +39,7 @@
 - Fix newer emoji being removed, and other characters such as styled letters failing to save, in comments, names, reports and notes on databases that haven't been converted to `utf8mb4`.
 - Fix a guest name with many emoji causing an error on databases that haven't been converted to `utf8mb4`. It now gets the name field’s length error instead.
 - Fix members whose name has many emoji getting an error when they comment, vote or subscribe on databases that haven't been converted to `utf8mb4`.
+- Fix searching **Commenters** only matching names and email addresses typed in the same case on PostgreSQL.
 
 ## 4.2.1 - 2026-12-05
 
