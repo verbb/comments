@@ -883,6 +883,39 @@ it('keeps emoji on a database that can’t store 4-byte characters', function() 
     }
 });
 
+it('keeps newer emoji and other 4-byte characters on a database that can’t store them', function() {
+    quietCorrectness();
+    // Before the first post, which caches the entry's settings, so the guest can post later.
+    Comments::$plugin->getSettings()->allowGuest = true;
+    $entry = CommentsFixtureFactory::entry('Newer emoji without utf8mb4');
+    // Emoji 15 (pink heart, shaking face, goose), which LitEmoji doesn't know, styled letters and a CJK
+    // Extension B character, which it leaves alone, and an emoji it has a shortcode for.
+    $text = 'Love this 🩷 🫨 🪿 from 𝓙𝓸𝓼𝓱 𠮷田 🎉';
+    $stored = 'Love this :U+1FA77: :U+1FAE8: :U+1FABF: from :U+1D4D9::U+1D4F8::U+1D4FC::U+1D4F1: :U+20BB7:田 :tada:';
+
+    withEmojiTables(false, function() use ($entry, $text, $stored) {
+        expect(verbb\comments\helpers\StringHelper::emojiForDb($text))->toBe($stored)
+            ->and(verbb\comments\helpers\StringHelper::shortcodesToEmoji($stored))->toBe($text);
+
+        $comment = submit($entry, $text);
+        // A comment that's only an emoji LitEmoji doesn't know used to be saved blank.
+        $onlyEmoji = submit($entry, '🫨');
+        $named = submitAsNamedGuest($entry, 'Hello', '𠮷田 🩷');
+
+        // Nothing written has a 4-byte character in it, which a utf8mb3 table would refuse, and nothing is lost.
+        expect(emojiRow($comment)['comment'])->toBe($stored)
+            ->and(emojiRow($onlyEmoji)['comment'])->toBe(':U+1FAE8:')
+            ->and(emojiColumn('{{%comments_identities}}', 'name', (int)$named->identityId))->toBe(':U+20BB7:田 :U+1FA77:');
+
+        Comments::$plugin->getIdentities()->clearCaches();
+
+        expect(Comment::find()->id($comment->id)->one()->comment)->toBe($text)
+            ->and(Comment::find()->id($onlyEmoji->id)->one()->comment)->toBe('🫨')
+            ->and(Comment::find()->id($named->id)->one()->name)->toBe('𠮷田 🩷')
+            ->and(verbb\comments\records\Identity::findOne((int)$named->identityId)->name)->toBe('𠮷田 🩷');
+    });
+});
+
 /**
  * Runs `$callback` with every table Comments writes free text to answering whether it can hold 4-byte
  * characters, then checks them again for real.

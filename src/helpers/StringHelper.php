@@ -24,7 +24,7 @@ class StringHelper extends CraftStringHelper
         $str = str_replace(sprintf('%s%s', $dr, $dl), '', $str);
 
         // Replace all 4-byte sequences individually
-        return preg_replace_callback("/$dl(.+?)$dr/", fn($m) => LitEmoji::unicodeToShortcode($m[1]), $str);
+        return preg_replace_callback("/$dl(.+?)$dr/", fn($m) => self::_shortcodesFor($m[1]), $str);
     }
 
     public static function shortcodesToEmoji(string $str): string
@@ -32,6 +32,15 @@ class StringHelper extends CraftStringHelper
         // Most comments have no colon at all, so they skip the lookup through every shortcode.
         if (!str_contains($str, ':')) {
             return $str;
+        }
+
+        // Characters without a shortcode first, so a shortcode lookup can't take a colon of theirs.
+        if (str_contains($str, ':U+')) {
+            $str = preg_replace_callback('/:U\+([0-9A-F]{5,6}):/', static function(array $m): string {
+                $codepoint = hexdec($m[1]);
+
+                return $codepoint >= 0x10000 && $codepoint <= 0x10FFFF ? mb_chr($codepoint, 'UTF-8') : $m[0];
+            }, $str);
         }
 
         return LitEmoji::shortcodeToUnicode($str);
@@ -104,6 +113,43 @@ class StringHelper extends CraftStringHelper
 
         // A 4-byte character can only be inside a JSON string, where an escape means the same thing.
         return static::replaceMb4($json, static fn(string $char): string => substr(json_encode($char), 1, -1));
+    }
+
+
+    /**
+     * Shortcodes for a run of 4-byte characters. LitEmoji drops emoji newer than its list and leaves
+     * other 4-byte characters, such as styled letters and rarer CJK characters, as they are, which the
+     * table would refuse. Anything it can't give back exactly is kept by its code point instead, such as
+     * `:U+1FA77:`, which `shortcodesToEmoji()` turns back.
+     */
+    private static function _shortcodesFor(string $chars): string
+    {
+        $shortcodes = LitEmoji::unicodeToShortcode($chars);
+
+        if (self::_givesBack($shortcodes, $chars)) {
+            return $shortcodes;
+        }
+
+        // One at a time, so the characters LitEmoji does know keep their shortcodes.
+        $stored = '';
+
+        foreach (mb_str_split($chars) as $char) {
+            $shortcode = LitEmoji::unicodeToShortcode($char);
+            $stored .= self::_givesBack($shortcode, $char) ? $shortcode : sprintf(':U+%X:', mb_ord($char, 'UTF-8'));
+        }
+
+        return $stored;
+    }
+
+    /**
+     * Whether `$shortcodes` can be stored and turns back into `$chars`. LitEmoji's list adds a variation
+     * selector to some emoji, which is only a presentation hint, so it isn't counted as a difference.
+     */
+    private static function _givesBack(string $shortcodes, string $chars): bool
+    {
+        return $shortcodes !== ''
+            && !self::containsMb4($shortcodes)
+            && str_replace("\u{FE0F}", '', LitEmoji::shortcodeToUnicode($shortcodes)) === $chars;
     }
 
 

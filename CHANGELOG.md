@@ -36,6 +36,7 @@
 - Fix `getExcerpt()` throwing an error when given a start position.
 - Fix `hasDescendants(false)` on a comment query returning every comment in compatibility mode, rather than those without replies.
 - Fix comment queries outside GraphQL logging a “No schema is active” error.
+- Fix newer emoji being removed, and other characters such as styled letters failing to save, in comments, names, reports and notes on databases that haven't been converted to `utf8mb4`.
 
 ## 4.2.1 - 2026-12-05
 

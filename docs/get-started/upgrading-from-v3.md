@@ -447,7 +447,7 @@ The upgrade commits its progress as it goes, so large sites don't need to finish
 
 We recommend running it from the command line rather than the control panel, because a web request can time out on a site with a lot of comments.
 
-If your database was never converted to `utf8mb4`, we recommend converting it with `php craft db/convert-charset`. Until then, Comments stores emoji as shortcodes such as `:tada:` and shows them as emoji, because older MySQL character sets can't store them.
+If your database was never converted to `utf8mb4`, we recommend converting it with `php craft db/convert-charset`. Until then, Comments stores emoji as shortcodes such as `:tada:`, because older MySQL character sets can't store them. Newer emoji and other characters those character sets can't store, such as styled letters, are stored by their code point, such as `:U+1FA77:`. Comments shows them all as they were typed.
 
 If you use project config with `allowAdminChanges` disabled in production, run the upgrade in your development environment first and deploy the resulting config along with the code. User group permissions arrive through that config. Permissions granted directly to users are updated when the upgrade runs in each environment.
 
