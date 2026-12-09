@@ -8,6 +8,7 @@
 - Fix saving a comment with a new status from code or a Feed Me update leaving its moderation state unchanged, so a comment marked as spam stayed on the site and an approved one stayed in **Needs review** without its notifications.
 - Fix `recaptchaEnabled`, `akismetEnabled` and `akismetFeedbackEnabled` in `config/comments.php` being ignored, so a Comments 3 site's reCAPTCHA or Akismet setting stopped applying after the upgrade.
 - Fix Comments 3's notification settings in `config/comments.php`, such as `notificationAdminEnabled`, being ignored once the Notifications settings had been saved.
+- Fix approving or saving a comment upgraded from Comments 3 in the control panel, or its author saving it unchanged, marking it as edited when it has line breaks, though its text wasn't changed.
 
 ## 4.2.1 - 2026-12-05
 

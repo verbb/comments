@@ -830,6 +830,33 @@ it('maps protection refusals to codes a client can act on', function() {
     expect(dataApiError(fn() => dataApi()->create([...$body, 'protection' => ['version' => 1, 'preparation' => $protection['manifest']['preparation'], 'honeypot' => [$protection['manifest']['honeypot'] => '']]]))->errorCode)->toBe('protection_expired');
 });
 
+it('doesn’t mark a comment edited through the data API when its text only differs by line breaks or spacing', function() {
+    $entry = CommentsFixtureFactory::entry('API unchanged text owner');
+    $author = CommentsFixtureFactory::user('apiLineBreaks');
+    $comment = dataApiPost($entry, 'Before', $author);
+    Comments::$plugin->getSettings()->requireModeration = false;
+
+    // As Comments 3 stored a two-line post, and the upgrade kept it.
+    Craft::$app->getDb()->createCommand()->update('{{%comments_comments}}', [
+        'comment' => "line one\r\nline two ",
+        'content' => "line one\r\nline two ",
+        'editedAt' => null,
+    ], ['id' => $comment->id])->execute();
+
+    // The thread's edit box posts the text back with its line breaks normalized and the trailing space gone.
+    dataApiAs($author);
+    dataApi()->update(['uid' => $comment->uid, 'content' => ['format' => 'plain', 'text' => "line one\nline two"]]);
+
+    $row = (new Query())->select(['comment', 'editedAt'])->from('{{%comments_comments}}')->where(['id' => $comment->id])->one();
+
+    expect($row['editedAt'])->toBeNull()
+        ->and($row['comment'])->toBe("line one\r\nline two ");
+
+    dataApi()->update(['uid' => $comment->uid, 'content' => ['format' => 'plain', 'text' => "line one\nline three"]]);
+
+    expect((new Query())->select(['editedAt'])->from('{{%comments_comments}}')->where(['id' => $comment->id])->scalar())->not->toBeNull();
+});
+
 it('edits and removes only the author’s own comment, within the edit window', function() {
     $entry = CommentsFixtureFactory::entry('API update owner');
     $author = CommentsFixtureFactory::user('apiEditor');

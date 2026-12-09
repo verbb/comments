@@ -200,6 +200,29 @@ it('applies only the fields the editor offers', function() {
         ->and(date('Y', $saved->commentDate->getTimestamp()))->not->toBe('2001');
 });
 
+it('doesn’t mark a comment edited when its text only differs from what’s stored by line breaks or spacing', function() {
+    $comment = editorComment((int)CommentsFixtureFactory::user('editorLineBreaks')->id);
+
+    // As Comments 3 stored a two-line post, and the upgrade kept it.
+    Craft::$app->getDb()->createCommand()->update('{{%comments_comments}}', [
+        'comment' => "line one\r\nline two ",
+        'content' => "line one\r\nline two ",
+        'editedAt' => null,
+    ], ['id' => $comment->id])->execute();
+
+    // The browser posts the textarea back with CRLF line breaks.
+    postEditorForm($comment, ['fields' => ['comment' => "line one\r\nline two"]]);
+
+    $row = (new Query())->select(['comment', 'editedAt'])->from('{{%comments_comments}}')->where(['id' => $comment->id])->one();
+
+    expect($row['editedAt'])->toBeNull()
+        ->and($row['comment'])->toBe("line one\r\nline two ");
+
+    postEditorForm($comment, ['fields' => ['comment' => "line one\r\nline three"]]);
+
+    expect((new Query())->select(['editedAt'])->from('{{%comments_comments}}')->where(['id' => $comment->id])->scalar())->not->toBeNull();
+});
+
 it('holds moderation changes back until the comment passes validation', function() {
     // Someone else's comment, since nobody changes the status of their own.
     $comment = editorComment((int)CommentsFixtureFactory::user('editorHold')->id);

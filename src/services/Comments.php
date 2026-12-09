@@ -627,6 +627,11 @@ class Comments extends Component
         }
 
         $plain = $this->_normalizePlainContent((string)$request->getParam('fields.comment', $comment->comment ?? ''));
+
+        if ($this->_isUnchangedPlainText($comment, $plain)) {
+            return;
+        }
+
         $comment->comment = $plain;
         $comment->contentFormat = ContentFormat::Plain->value;
         $comment->bodyContent = $plain;
@@ -674,6 +679,10 @@ class Comments extends Component
 
         if ($plain === '') {
             throw CommentValidationException::fromErrors(['comment' => [Craft::t('comments', 'Comment content cannot be empty.')]]);
+        }
+
+        if ($this->_isUnchangedPlainText($comment, $plain)) {
+            return;
         }
 
         $comment->comment = $plain;
@@ -1669,6 +1678,27 @@ class Comments extends Component
             'width' => $request->getBodyParam('gifWidth'),
             'height' => $request->getBodyParam('gifHeight'),
         ]);
+    }
+
+    /**
+     * Whether posted plain text is a saved plain comment's stored text, once normalized. Edit forms and the data
+     * API's edit show the stored text, which may not be normalized yet, such as Comments 3's CRLF line breaks.
+     * Text that only differs from it by normalizing hasn't been edited, so it's kept as stored rather than
+     * counted as an edit.
+     */
+    private function _isUnchangedPlainText(Comment $comment, string $plain): bool
+    {
+        if (!$comment->id || $comment->isEditorContent()) {
+            return false;
+        }
+
+        foreach ([$comment->bodyContent, $comment->comment] as $stored) {
+            if ($stored !== null && $plain === $this->_normalizePlainContent((string)$stored)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private function _normalizePlainContent(string $content): string
