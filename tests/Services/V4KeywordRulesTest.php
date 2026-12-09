@@ -1,4 +1,5 @@
 <?php
+use craft\helpers\Html;
 use Tests\Support\Fixtures\CommentsFixtureFactory;
 use verbb\comments\Comments;
 use verbb\comments\elements\Comment;
@@ -125,6 +126,33 @@ it('refuses to save a filter with a rule it can’t read', function() {
         ->and($settings->getErrors('securitySpamlist'))->toHaveCount(1)
         ->and($settings->getFirstError('securitySpamlist'))->toStartWith('Line 2:')
         ->and($settings->getErrors('securityBanned'))->toBe([]);
+});
+
+it('shows which line it can’t read under each keyword filter on the Spam Protection page', function() {
+    $settings = Comments::$plugin->getSettings();
+    $settings->securityModeration = "casino\n[match: crypto AND";
+    $settings->securitySpamlist = '[ip: not-an-address]';
+    $settings->securityBanned = '[match: (viagra OR casino]';
+    $settings->validate(['securityModeration', 'securitySpamlist', 'securityBanned']);
+    $errors = array_map(fn($attribute) => $settings->getFirstError($attribute), ['securityModeration', 'securitySpamlist', 'securityBanned']);
+    $view = Craft::$app->getView();
+    $mode = $view->getTemplateMode();
+    $view->setTemplateMode($view::TEMPLATE_MODE_CP);
+
+    try {
+        $html = $view->renderTemplate('comments/spam-protection/_fields', ['settings' => $settings, 'secrets' => []]);
+    } finally {
+        $view->setTemplateMode($mode);
+        $settings->clearErrors();
+    }
+
+    expect($errors[0])->toStartWith('Line 2:')
+        ->and($errors[1])->toStartWith('Line 1:')
+        ->and($errors[2])->toStartWith('Line 1:');
+
+    foreach ($errors as $error) {
+        expect($html)->toContain(Html::encode($error));
+    }
 });
 
 it('holds, marks as spam or refuses a comment with the new rules', function() {

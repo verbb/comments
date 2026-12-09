@@ -26,6 +26,7 @@
 - Fix editing a comment that's only a GIF, or removing all the text from a comment with a GIF, being refused with "Comment content cannot be empty."
 - Fix **Maximum Links** not counting links in rich comments unless their text was the web address.
 - Fix comments posted through GraphQL not recording the visitor's IP address and browser, so `[ip: …]` rules and addresses in the keyword filters never matched them.
+- Fix the Spam Protection page not saying which line of a keyword filter it couldn't read.
 
 ## 4.2.1 - 2026-12-05
 

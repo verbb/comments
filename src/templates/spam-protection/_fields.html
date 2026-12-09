@@ -212,6 +212,7 @@
         instructions: 'A comment that matches one of these rules is held for review. One rule per line: a word, phrase or IP address, `[match: casino AND cheap]` or `[ip: 203.0.113.0/24]`. Case insensitive.' | t('comments'),
         rows: 6,
         value: settings.securityModeration,
+        errors: settings.getErrors('securityModeration'),
         warning: macros.configWarning('securityModeration', 'comments'),
     }) }}
 
@@ -221,6 +222,7 @@
         instructions: 'A comment that matches one of these rules is marked as spam. One rule per line: a word, phrase or IP address, `[match: casino AND cheap]` or `[ip: 203.0.113.0/24]`. Case insensitive.' | t('comments'),
         rows: 6,
         value: settings.securitySpamlist,
+        errors: settings.getErrors('securitySpamlist'),
         warning: macros.configWarning('securitySpamlist', 'comments'),
     }) }}
 
@@ -230,6 +232,7 @@
         instructions: 'A comment that matches one of these rules isn’t submitted. One rule per line: a word, phrase or IP address, `[match: casino AND cheap]` or `[ip: 203.0.113.0/24]`. Case insensitive.' | t('comments'),
         rows: 6,
         value: settings.securityBanned,
+        errors: settings.getErrors('securityBanned'),
         warning: macros.configWarning('securityBanned', 'comments'),
     }) }}
 
