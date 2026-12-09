@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Added
+- Add `replySort` to the thread's conversation data, the order replies are listed in.
+
+### Fixed
+- Fix the thread store putting a new reply, or a waiting one from `viewer`, at the wrong end of its parent's replies when they run newest first.
+
 ## 4.2.1 - 2026-12-04
 
 ### Changed

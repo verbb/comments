@@ -65,6 +65,7 @@ Returns a page of an element's approved top-level comments, each with a preview 
         "rootCount": 18,
         "sort": "newest",
         "sorts": ["newest", "oldest", "top"],
+        "replySort": "newest",
         "interactionMode": "like",
         "maxLength": 5000,
         "guestPolicy": { "allowed": true, "nameAndEmail": "required", "canVote": false, "canReport": true },
@@ -80,7 +81,7 @@ Returns a page of an element's approved top-level comments, each with a preview 
 }
 ```
 
-`conversation.uid` is `null` until the element's first comment. `commentCount` counts every public comment, and `rootCount` only the top-level ones. `labels` holds the thread's wording in the site's language, as listed in [Text & Translations](docs:template-guides/text-translations#the-threads-labels). `richEditor` is `null` with plain authoring.
+`conversation.uid` is `null` until the element's first comment. `commentCount` counts every public comment, and `rootCount` only the top-level ones. `replySort` is the order replies are listed in, `newest` or `oldest`, from the **Frontend Comment Order** setting, so a front end can put a reply it adds where a reload would show it. `labels` holds the thread's wording in the site's language, as listed in [Text & Translations](docs:template-guides/text-translations#the-threads-labels). `richEditor` is `null` with plain authoring.
 
 ### `replies`
 

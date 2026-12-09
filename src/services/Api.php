@@ -2452,6 +2452,8 @@ class Api extends BaseApi
                 CommentSort::Oldest->value,
                 $mode->isEnabled() ? CommentSort::Top->value : null,
             ])),
+            // Replies keep this order whatever the thread's sort, so a client can put one it adds in place.
+            'replySort' => $this->_replySort()->value,
             'interactionMode' => $mode->value,
             'maxLength' => $settings->securityMaxLength ? (int)$settings->securityMaxLength : null,
             'guestPolicy' => [

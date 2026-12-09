@@ -443,6 +443,13 @@
                         "$ref": "#/$defs/SortOrder"
                     }
                 },
+                "replySort": {
+                    "description": "The order replies are listed in, from the **Frontend Comment Order** setting, whatever the thread's sort. Older servers leave it out, and the store then places a reply it adds as if replies run oldest first.",
+                    "enum": [
+                        "newest",
+                        "oldest"
+                    ]
+                },
                 "interactionMode": {
                     "$ref": "#/$defs/InteractionMode"
                 },

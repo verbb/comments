@@ -22,6 +22,7 @@
 - Fix a reply saved in the control panel then asking its author, when they edited it, for fields that are off for replies or that the field layout's conditions don't offer them.
 - Fix a comment holding only an uploaded image, with no text or alt text, being refused with "Write something first." when rich authoring is on.
 - Fix authors not getting **Edit** and **Delete** on their own comment while it's waiting for approval.
+- Fix a reply drawn below older replies after it's posted, and a held reply drawn above newer ones, while **Frontend Comment Order** is newest first.
 
 ## 4.2.1 - 2026-12-05
 

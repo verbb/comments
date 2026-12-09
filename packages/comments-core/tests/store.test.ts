@@ -424,3 +424,80 @@ describe('writing', () => {
         expect(listener).not.toHaveBeenCalled();
     });
 });
+
+describe('reply order', () => {
+    /**
+     * c1 with one reply in its preview and one more on the next page, a moderator's waiting reply h2
+     * from `viewer` dated between them, and a new reply n1 newer than all of them.
+     */
+    async function threadWithReplies(replySort: 'newest' | 'oldest') {
+        const thread = fixture('thread.json');
+        const page = fixture('replies.json');
+        const [r1, r2] = page.replies.items;
+        const [preview, rest] = replySort === 'newest' ? [r2, r1] : [r1, r2];
+        thread.conversation.replySort = replySort;
+        thread.comments[0].replies.items = [preview];
+        page.replies.items = [rest];
+        const reply = fixture('create.json');
+        reply.comment.parentUid = 'c1';
+
+        const context = setup((server) => server
+            .on('thread', thread)
+            .on('viewer', fixture('viewer-moderator.json'))
+            .on('session', fixture('session.json'))
+            .on('protection', { apiVersion: 1, status: 'ok', protection: null })
+            .on('replies', page)
+            .on('create', reply));
+        await context.store.load();
+
+        return context;
+    }
+
+    it('puts a new reply, a waiting one and the next page in place when replies run newest first', async () => {
+        const { store } = await threadWithReplies('newest');
+
+        expect(uids(selectReplies(store.getState(), 'c1'))).toEqual(['r2', 'h2']);
+
+        await store.create({ parentUid: 'c1', content: { format: 'plain', text: 'A reply.' } });
+        expect(uids(selectReplies(store.getState(), 'c1'))).toEqual(['n1', 'r2', 'h2']);
+
+        await store.loadReplies('c1');
+        expect(uids(selectReplies(store.getState(), 'c1'))).toEqual(['n1', 'r2', 'h2', 'r1']);
+    });
+
+    it('keeps the next page of oldest-first replies ahead of a reply posted since', async () => {
+        const { store } = await threadWithReplies('oldest');
+
+        expect(uids(selectReplies(store.getState(), 'c1'))).toEqual(['r1', 'h2']);
+
+        await store.create({ parentUid: 'c1', content: { format: 'plain', text: 'A reply.' } });
+        expect(uids(selectReplies(store.getState(), 'c1'))).toEqual(['r1', 'h2', 'n1']);
+
+        await store.loadReplies('c1');
+        expect(uids(selectReplies(store.getState(), 'c1'))).toEqual(['r1', 'h2', 'r2', 'n1']);
+    });
+
+    for (const replySort of ['newest', 'oldest'] as const) {
+        it(`keeps a reply pinned by a link first, then the server's order, on Load more (${replySort} first)`, async () => {
+            const thread = fixture('thread.json');
+            const page = fixture('replies.json');
+            const base = page.replies.items[0];
+            const reply = (uid: string, createdAt: string) => ({ ...JSON.parse(JSON.stringify(base)), uid, parentUid: 'c1', createdAt });
+            const newest = reply('new', '2026-03-01T00:00:00+00:00');
+            const middle = reply('mid', '2026-02-01T00:00:00+00:00');
+            const oldest = reply('old', '2026-01-01T00:00:00+00:00');
+            const serverOrder = replySort === 'newest' ? [newest, middle, oldest] : [oldest, middle, newest];
+            // Opened from a link to the last reply, which the server pins first, so the next page starts over.
+            const pinned = serverOrder[2]!;
+            thread.conversation.replySort = replySort;
+            thread.comments[0].replies = { count: 3, items: [pinned, serverOrder[0]], next: 'from-start' };
+            page.replies = { count: 3, items: serverOrder, next: null };
+            const { store } = setup((server) => server.on('thread', thread).on('replies', page));
+
+            await store.load();
+            await store.loadReplies('c1');
+
+            expect(uids(selectReplies(store.getState(), 'c1'))).toEqual([pinned.uid, serverOrder[0]!.uid, serverOrder[1]!.uid]);
+        });
+    }
+});

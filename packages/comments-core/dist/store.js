@@ -263,10 +263,7 @@ export function createThreadStore(client, options = {}) {
                 insertSorted(draft.roots, extra, draft);
             }
             else if (draft.comments[extra.parentUid]) {
-                const replies = repliesOf(draft, extra.parentUid);
-                // Replies run oldest first. A placeholder has no date to compare.
-                const index = replies.uids.findIndex((uid) => draft.comments[uid]?.createdAt && compareDates(draft.comments[uid], extra) > 0);
-                replies.uids.splice(index === -1 ? replies.uids.length : index, 0, extra.uid);
+                insertReply(draft, extra.parentUid, extra);
             }
             else {
                 // A held reply whose parent isn't loaded has nowhere to show yet.
@@ -429,8 +426,10 @@ export function createThreadStore(client, options = {}) {
                     const replies = repliesOf(draft, uid);
                     const added = [];
                     for (const reply of response.replies.items) {
+                        // In order among the replies already here, which can include one posted here or a
+                        // waiting one from `viewer` that belongs further down than this page.
                         if (!replies.uids.includes(reply.uid)) {
-                            replies.uids.push(reply.uid);
+                            insertReply(draft, uid, reply);
                             added.push(reply.uid);
                         }
                         ingest(draft, reply);
@@ -520,10 +519,9 @@ export function createThreadStore(client, options = {}) {
                             draft.conversation = { ...draft.conversation, rootCount: draft.conversation.rootCount + 1 };
                     }
                     else {
-                        const replies = repliesOf(draft, parentUid);
-                        replies.uids.push(response.comment.uid);
+                        insertReply(draft, parentUid, response.comment);
                         if (approved)
-                            replies.count += 1;
+                            repliesOf(draft, parentUid).count += 1;
                     }
                     if (draft.conversation) {
                         const commentCount = response.conversation?.commentCount ?? draft.conversation.commentCount + (approved ? 1 : 0);
@@ -751,6 +749,34 @@ function treeUids(comment) {
 function compareDates(a, b) {
     // A placeholder has no date, and sorts as the oldest.
     return (Date.parse(a.createdAt ?? '') || 0) - (Date.parse(b.createdAt ?? '') || 0);
+}
+/**
+ * Puts a reply among its parent's loaded replies where the server lists it, which follows the
+ * conversation's `replySort` whatever the thread's sort. Replies run oldest first unless it says newest.
+ *
+ * It goes after the last loaded reply that comes before it, scanning from the end. The loaded replies
+ * aren't always in date order: a thread opened from a link to a reply has that reply's branch pinned
+ * first, so placing by the first reply it comes ahead of would put a later page above the pinned reply.
+ * Equal dates count as coming before, so a page keeps its own order. A placeholder has no date to
+ * compare, so it goes at the end, and is passed over when placing other replies.
+ */
+function insertReply(draft, parentUid, comment) {
+    const replies = repliesOf(draft, parentUid);
+    if (!comment.createdAt) {
+        replies.uids.push(comment.uid);
+        return;
+    }
+    const newestFirst = draft.conversation?.replySort === 'newest';
+    const precedes = (other) => (newestFirst ? compareDates(other, comment) >= 0 : compareDates(other, comment) <= 0);
+    let index = replies.uids.length - 1;
+    while (index >= 0) {
+        const other = draft.comments[replies.uids[index]];
+        if (other?.createdAt && precedes(other)) {
+            break;
+        }
+        index--;
+    }
+    replies.uids.splice(index + 1, 0, comment.uid);
 }
 /** Puts a comment from `extraComments` among the roots where the sort would have. */
 function insertSorted(roots, comment, draft) {

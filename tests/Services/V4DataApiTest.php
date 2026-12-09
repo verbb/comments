@@ -227,6 +227,36 @@ it('returns a thread with the conversation, the editor, approved comments, a pag
         ->and(dataApiJson($thread))->not->toContain('Waiting comment');
 });
 
+it('says which order replies are listed in, from the Frontend Comment Order setting', function() {
+    $entry = CommentsFixtureFactory::entry('API reply order owner');
+    $root = dataApiPost($entry, 'Replies in order');
+    $older = dataApiPost($entry, 'Older reply', null, $root);
+    $newer = dataApiPost($entry, 'Newer reply', null, $root);
+    Craft::$app->getDb()->createCommand()->update('{{%comments_comments}}', ['commentDate' => '2020-01-01 00:00:00'], ['id' => $older->id])->execute();
+    $settings = Comments::$plugin->getSettings();
+    $original = $settings->orderBy;
+
+    try {
+        $settings->orderBy = 'desc';
+        dataApi()->invalidateCaches();
+        $newest = dataApi()->thread($entry, 'newest');
+        $settings->orderBy = 'asc';
+        dataApi()->invalidateCaches();
+        $oldest = dataApi()->thread($entry, 'newest');
+    } finally {
+        $settings->orderBy = $original;
+        dataApi()->invalidateCaches();
+    }
+
+    // Whatever the thread's own sort, so a client can put a reply it adds where the server would.
+    expect($newest['conversation']['sort'])->toBe('newest')
+        ->and($newest['conversation']['replySort'])->toBe('newest')
+        ->and(array_column($newest['comments'][0]['replies']['items'], 'uid'))->toBe([$newer->uid, $older->uid])
+        ->and($oldest['conversation']['sort'])->toBe('newest')
+        ->and($oldest['conversation']['replySort'])->toBe('oldest')
+        ->and(array_column($oldest['comments'][0]['replies']['items'], 'uid'))->toBe([$older->uid, $newer->uid]);
+});
+
 it('never reads who is asking, so every viewer gets the same thread', function() {
     $entry = CommentsFixtureFactory::entry('API same thread owner');
     $member = CommentsFixtureFactory::user('apiSameMember');

@@ -86,6 +86,12 @@ export type ConversationData = {
     rootCount: number;
     sort: SortOrder;
     sorts: SortOrder[];
+    /**
+     * The order replies are listed in, from the **Frontend Comment Order** setting, whatever the thread's
+     * sort. Older servers leave it out, and the store then places a reply it adds as if replies run
+     * oldest first.
+     */
+    replySort?: 'newest' | 'oldest';
     interactionMode: InteractionMode;
     /** Null when there's no limit. */
     maxLength: number | null;
