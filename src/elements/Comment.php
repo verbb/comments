@@ -1570,14 +1570,17 @@ class Comment extends Element
         // Before the fields' own `beforeElementSave()`, where Craft's Assets fields store uploaded files.
         $this->_refuseUncheckedUploads();
 
-        // A save in the control panel records each field that's on the site's form as it is now, so a
-        // moderator's save can show a value the way an author's edit can.
+        // A save in the control panel records the fields the site's form gives this comment, in their modes
+        // as they are now, so a moderator's save can show a value the way an author's edit can. That's the
+        // fields it was posted with and those its author would be offered on it now, so a reply doesn't
+        // gain fields that are off for replies, nor its author fields their conditions leave out.
         if (!$this->propagating && $this->getScenario() !== self::SCENARIO_FRONT_END && self::isControlPanelUser()) {
             $formFields = Comments::$plugin->getFormFields();
-            $formFields->recordPostedModes($this, array_keys(array_filter(
-                $formFields->settings(),
-                static fn(array $setting): bool => $setting['mode'] !== FormFields::MODE_OFF,
-            )));
+            $author = $this->getUser();
+            $formFields->recordPostedModes($this, array_unique([
+                ...($this->getPostedFieldUids() ?? []),
+                ...array_keys($formFields->collectable($this, $author instanceof User ? $author : null)),
+            ]));
         }
 
         return parent::beforeSave($isNew);

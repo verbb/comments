@@ -697,6 +697,40 @@ it('offers a field on replies only with On replies too', function() {
         ->and($reply->getPostedFieldUids())->toBe([$location->uid]);
 });
 
+it('records only the fields a reply can take when it’s saved in the control panel', function() {
+    $rating = ffField(new Number(['name' => 'Rating']));
+    $location = ffField(new PlainText(['name' => 'Location']));
+    ffModes([$rating->getField()->handle => 'collect-and-show', $location->getField()->handle => 'collect-and-show:replies']);
+    $entry = CommentsFixtureFactory::entry('Form fields reply saved in the CP');
+    $member = CommentsFixtureFactory::user('ffCpReply');
+    $root = ffCreate($entry, 'Top level', $member, [$rating->getField()->handle => 5]);
+    $reply = ffCreate($entry, 'A reply', $member, [], $root);
+
+    expect($reply->getPostedFieldUids())->toBe([$location->uid]);
+
+    // A moderator fixes a typo in the control panel.
+    $request = Craft::$app->getRequest();
+    $request->setIsConsoleRequest(false);
+    $request->setIsCpRequest(true);
+    ffAs(ffAdmin());
+
+    try {
+        $saved = Comment::find()->id($reply->id)->status(null)->one();
+        $saved->comment = 'A reply, fixed';
+        expect(Craft::$app->getElements()->saveElement($saved, false))->toBeTrue();
+    } finally {
+        $request->setIsCpRequest(false);
+        $request->setIsConsoleRequest(true);
+    }
+
+    ffAs($member);
+
+    expect(Comment::find()->id($reply->id)->status(null)->one()->getPostedFieldUids())->toBe([$location->uid])
+        ->and(array_column(ffApi()->edit($reply->uid)['editor']['fields'], 'handle'))->toBe([$location->getField()->handle])
+        ->and(ffError(fn() => ffApi()->update(['uid' => $reply->uid, 'content' => ['format' => 'plain', 'text' => 'A reply, rated'], 'fields' => [$rating->getField()->handle => 4]]))->fieldErrors)
+        ->toHaveKey('fields.' . $rating->getField()->handle);
+});
+
 it('edits exactly the fields a comment was posted with, minus any turned Off, with its collected values', function() {
     $order = ffField(new PlainText(['name' => 'Order number']));
     $rating = ffField(new Dropdown(['name' => 'Rating', 'options' => [['label' => 'Good', 'value' => 'good'], ['label' => 'Bad', 'value' => 'bad']]]));
