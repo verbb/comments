@@ -127,11 +127,12 @@ final class EditorContexts
     }
 
     /**
-     * The context a stored comment is rendered in, so mentions resolve against its own conversation.
+     * The context a stored comment is rendered in, so mentions resolve against its own conversation. It
+     * starts from the edit context, so a comment shows what its author's edit keeps.
      */
     public static function forComment(Comment $comment): EditorConfig
     {
-        $config = clone Editor::getInstance()->getEditorConfigs()->requireConfigByHandle('comments.reply');
+        $config = clone Editor::getInstance()->getEditorConfigs()->requireConfigByHandle('comments.edit');
         $config->referenceContext = [
             'ownerId' => (int)$comment->ownerId,
             'siteId' => (int)$comment->ownerSiteId,
@@ -192,9 +193,16 @@ final class EditorContexts
 
     public static function editConfig(?Settings $settings = null): EditorConfig
     {
+        $settings ??= CommentsPlugin::$plugin->getSettings();
         $config = self::replyConfig($settings);
         $config->handle = 'comments.edit';
         $config->placeholder = 'Edit your comment…';
+
+        // New comments only take images and files while rich authoring is on, but a rich comment keeps
+        // its own after a switch to plain authoring, where it's shown and when it's edited. Editor drops
+        // any image or file its context doesn't allow, so only **Allow Attachments** decides here.
+        $config->features = self::replyFeatures($settings->allowMentions, $settings->allowAttachments);
+        $config->assets->enabled = $settings->allowAttachments;
 
         return $config;
     }

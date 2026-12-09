@@ -5,7 +5,7 @@ Choose between them with **Authoring Mode** under **Comments** → **Settings** 
 
 ![The rich comment editor for a signed-in visitor, with formatting controls, some bold text and a mention suggestion open.](../../screenshots/site/rich-editor.png)
 
-The setting decides how new comments are written. Each comment keeps the format it was written in, so changing the mode doesn't affect how existing comments display. A rich comment keeps its formatting when its author edits it, even after you switch to plain authoring.
+The setting decides how new comments are written. Each comment keeps the format it was written in, so changing the mode doesn't affect how existing comments display. A rich comment keeps its formatting, images and files when its author edits it, even after you switch to plain authoring.
 
 Replies open in place under the comment, with “Replying to” and the person's name at the top and a **Cancel** button beside **Reply**. Guests give their name and email at the top of the editor, and get the Editor with its formatting, while mentions and attachments need a visitor to be signed in. In either mode, Cmd/Ctrl+Enter posts, and an unsent comment is kept in the browser as a draft.
 

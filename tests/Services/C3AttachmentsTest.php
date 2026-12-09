@@ -563,6 +563,70 @@ it('keeps existing media through an author’s edit and a moderator’s edit', f
     }
 });
 
+it('keeps a rich comment’s images and files after a switch to plain authoring, where it’s shown and through its author’s edit', function() {
+    [$filesystem, $volume, $path] = c3AttachmentVolume();
+    $admin = Craft::$app->getUser()->getIdentity();
+
+    try {
+        $settings = Comments::$plugin->getSettings();
+        $settings->requireModeration = false;
+        $entry = \Tests\Support\Fixtures\CommentsFixtureFactory::entry('C3 plain authoring keeps media');
+        $author = c3RichMember('c3-plain-author');
+        Craft::$app->getUser()->setIdentity($author);
+        $file = c3TemporaryUpload((int)$volume->id);
+        $settings->attachmentExtensions = ['png', 'txt'];
+        EditorContexts::refresh();
+        $image = c3ImageUpload();
+        $comment = Comments::$plugin->getComments()->create(new \verbb\comments\models\CommentSubmission([
+            'ownerId' => (int)$entry->id,
+            'siteId' => (int)$entry->siteId,
+            'content' => json_encode(['type' => 'doc', 'content' => [
+                ['type' => 'paragraph', 'content' => [['type' => 'text', 'text' => 'A picture and a file']]],
+                ['type' => 'editorAsset', 'attrs' => ['id' => (int)$image['id'], 'alt' => 'A pixel']],
+                ['type' => 'paragraph', 'content' => [['type' => 'attachment', 'attrs' => ['id' => (int)$file['id']]]]],
+            ]], JSON_THROW_ON_ERROR),
+            'contentFormat' => \verbb\comments\enums\ContentFormat::Rich,
+            'userId' => (int)$author->id,
+        ]))->comment;
+        $assets = Comments::$plugin->getCommentAssets();
+        $ids = [(int)$image['id'], (int)$file['id']];
+
+        expect($assets->getAssetIdsForComment((int)$comment->id))->toEqualCanonicalizing($ids);
+
+        $settings->authoringMode = AuthoringMode::Plain->value;
+        EditorContexts::refresh();
+
+        // New comments still can't take images or files.
+        expect(EditorContexts::replyConfig()->assets->enabled)->toBeFalse();
+
+        $html = (string)Comment::find()->id($comment->id)->status(null)->one()->getRenderedBodyHtml();
+
+        expect($html)->toContain('<img')->toContain('fixture.txt');
+
+        // The author sends back what their edit form was given, with a word changed.
+        $document = Comments::$plugin->getApi()->edit($comment->uid)['comment']['content']['document'];
+        $encoded = json_encode($document, JSON_THROW_ON_ERROR);
+
+        expect($encoded)->toContain('editorAsset')->toContain('"attachment"');
+
+        Comments::$plugin->getApi()->update([
+            'uid' => $comment->uid,
+            'content' => ['format' => 'rich', 'document' => str_replace('A picture and a file', 'A picture and a file, edited', $encoded)],
+        ]);
+        $edited = Comment::find()->id($comment->id)->status(null)->one();
+
+        expect($edited->comment)->toContain('edited')
+            ->and($edited->bodyContent)->toContain('editorAsset')->toContain('"attachment"')
+            ->and($assets->getAssetIdsForComment((int)$comment->id))->toEqualCanonicalizing($ids)
+            ->and((string)$edited->getRenderedBodyHtml())->toContain('<img')->toContain('fixture.txt');
+    } finally {
+        Craft::$app->getUser()->setIdentity($admin);
+        Craft::$app->getVolumes()->deleteVolume($volume);
+        Craft::$app->getFs()->removeFilesystem($filesystem);
+        craft\helpers\FileHelper::removeDirectory($path);
+    }
+});
+
 // Asset IDs from public forms
 // =========================================================================
 
