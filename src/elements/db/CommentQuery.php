@@ -698,6 +698,12 @@ class CommentQuery extends ElementQuery
             $this->subQuery->andWhere(Db::parseParam('ownerElements.type', $this->ownerType));
         }
 
+        // `ownerSection()` and `ownerEntryType()` leave an empty list for a handle that matches nothing,
+        // which finds no comments, as Craft's own `section` and `type` params do.
+        if ($this->ownerSectionId === [] || $this->ownerEntryTypeId === []) {
+            return false;
+        }
+
         if ($this->ownerSectionId || $this->ownerEntryTypeId) {
             $this->subQuery->innerJoin('{{%entries}} ownerEntries', '[[comments_comments.ownerId]] = [[ownerEntries.id]]');
         }

@@ -167,3 +167,12 @@ it('checks asset owners against their volume in the permission settings', functi
     $settings->permissions = [get_class($asset) => ['other-volume']];
     expect(Comments::$plugin->getComments()->checkPermissions($asset))->toBeFalse();
 });
+
+it('finds no comments for an owner section handle that does not exist', function() {
+    $entry = CommentsFixtureFactory::entry('Unknown section owner');
+    CommentsFixtureFactory::comment($entry, 'Comment that should not match');
+
+    expect(Comment::find()->status(null)->ownerSection('noSuchSection')->ids())->toBe([])
+        ->and(Comment::find()->status(null)->ownerSection('noSuchSection')->count())->toBe(0)
+        ->and(Comment::find()->status(null)->ownerSectionId([])->ids())->toBe([]);
+});
