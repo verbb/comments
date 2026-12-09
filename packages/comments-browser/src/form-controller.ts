@@ -1007,6 +1007,18 @@ export class FormController {
         this.box?.focus();
     }
 
+    /**
+     * Whether Editor's document has anything to post, by Editor's own rule, which the server shares. An
+     * image is something, though its plain text is only its alt text, which an upload starts without.
+     */
+    private editorHasContent(): boolean {
+        const editor = this.editorElement?.editor;
+
+        if (!editor) return false;
+
+        return editor.isEmpty ? !editor.isEmpty() : Boolean(editor.getText().trim());
+    }
+
     private content(): ContentInput | null {
         const editor = this.editorElement?.editor;
         const gif = this.gifInput();
@@ -1014,7 +1026,7 @@ export class FormController {
         const gifOnly: ContentInput | null = this.gif ? { format: 'plain', text: '', ...gif } : null;
 
         if (editor) {
-            return editor.getText().trim() ? { format: 'rich', document: editor.getJSON(), ...gif } : gifOnly;
+            return this.editorHasContent() ? { format: 'rich', document: editor.getJSON(), ...gif } : gifOnly;
         }
 
         const text = this.box?.value ?? '';
@@ -1038,7 +1050,7 @@ export class FormController {
             return;
         }
 
-        if (this.editorElement?.editor && !this.editorElement.editor.getText().trim() && !this.gif) {
+        if (this.editorElement?.editor && !this.editorHasContent() && !this.gif) {
             this.errors = { ...this.errors, content: labels.writeSomethingFirst };
             this.render();
             this.host.announce(labels.writeSomethingFirst);

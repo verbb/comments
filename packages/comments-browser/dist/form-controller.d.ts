@@ -204,6 +204,11 @@ export declare class FormController {
     /** A hidden tab that becomes visible again may hold a stale preparation. */
     refreshProtection(): void;
     private refuse;
+    /**
+     * Whether Editor's document has anything to post, by Editor's own rule, which the server shares. An
+     * image is something, though its plain text is only its alt text, which an upload starts without.
+     */
+    private editorHasContent;
     private content;
     private onSubmit;
     /** Back to empty after a post, ready for the next. */

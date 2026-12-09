@@ -865,13 +865,23 @@ export class FormController {
             this.element.querySelector('.comments__submit')?.animate?.([{ transform: 'translateX(0)' }, { transform: 'translateX(-3px)' }, { transform: 'translateX(3px)' }, { transform: 'translateX(0)' }], { duration: 220 });
         this.box?.focus();
     }
+    /**
+     * Whether Editor's document has anything to post, by Editor's own rule, which the server shares. An
+     * image is something, though its plain text is only its alt text, which an upload starts without.
+     */
+    editorHasContent() {
+        const editor = this.editorElement?.editor;
+        if (!editor)
+            return false;
+        return editor.isEmpty ? !editor.isEmpty() : Boolean(editor.getText().trim());
+    }
     content() {
         const editor = this.editorElement?.editor;
         const gif = this.gifInput();
         // A comment can be only its GIF, which is posted as plain text with none.
         const gifOnly = this.gif ? { format: 'plain', text: '', ...gif } : null;
         if (editor) {
-            return editor.getText().trim() ? { format: 'rich', document: editor.getJSON(), ...gif } : gifOnly;
+            return this.editorHasContent() ? { format: 'rich', document: editor.getJSON(), ...gif } : gifOnly;
         }
         const text = this.box?.value ?? '';
         return text.trim() ? { format: 'plain', text, ...gif } : gifOnly;
@@ -890,7 +900,7 @@ export class FormController {
             this.refuse(blocker);
             return;
         }
-        if (this.editorElement?.editor && !this.editorElement.editor.getText().trim() && !this.gif) {
+        if (this.editorElement?.editor && !this.editorHasContent() && !this.gif) {
             this.errors = { ...this.errors, content: labels.writeSomethingFirst };
             this.render();
             this.host.announce(labels.writeSomethingFirst);

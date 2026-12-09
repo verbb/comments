@@ -198,8 +198,10 @@ customElements.define('verbb-editor', class extends HTMLElement {
         });
         this.editor = {
             getText: () => box.textContent ?? '',
-            getJSON: () => ({ type: 'doc', content: [{ type: 'paragraph', content: [{ type: 'text', text: box.textContent }] }] }),
-            setContent: (text) => { box.textContent = typeof text === 'string' ? text : ''; },
+            // As Editor's: an uploaded image, set as this.image, has no text without alt text, yet isn't empty.
+            getJSON: () => ({ type: 'doc', content: this.image ? [{ type: 'editorAsset', attrs: this.image }] : [{ type: 'paragraph', content: [{ type: 'text', text: box.textContent }] }] }),
+            setContent: (text) => { box.textContent = typeof text === 'string' ? text : ''; this.image = null; },
+            isEmpty: () => !(box.textContent ?? '').trim() && !this.image,
             isUploading: () => false,
             // As Editor's GIF control: the GIF goes with the document, and GIPHY hears it was sent.
             getGif: () => this.gif ?? null,
@@ -595,6 +597,29 @@ async function richAuthoring() {
     await page.waitForTimeout(300);
     check('Editor: ⌘↵ in Editor posts Editor’s document', api.requests.find((request) => request.action === 'create')?.body.content.format === 'rich');
     await t.close();
+
+    // An empty Editor is refused, but an image on its own, which has no text without alt text, posts.
+    const image = await open({ server: { editor: RICH } });
+    const imageForm = `${root} form[data-comments-form="create"]`;
+    await image.page.locator(`${imageForm} textarea`).click();
+    await image.page.keyboard.type('x');
+    await image.page.waitForSelector(`${imageForm} verbb-editor [contenteditable]`, { timeout: 5000 }).catch(() => undefined);
+    await image.page.evaluate((selector) => document.querySelector(`${selector} verbb-editor`).editor.setContent(''), imageForm);
+    await image.page.locator(`${imageForm} verbb-editor [contenteditable]`).click();
+    await image.page.keyboard.press('Control+Enter');
+    await image.page.waitForTimeout(300);
+    check('Editor: an empty document is refused with Write something first.', !image.api.requests.some((request) => request.action === 'create') && (await image.page.locator(imageForm).textContent()).includes('Write something first.'));
+    await image.page.evaluate((selector) => {
+        const element = document.querySelector(`${selector} verbb-editor`);
+        element.image = { id: 19, alt: '', title: 'photo.png' };
+        element.dispatchEvent(new CustomEvent('editor-update', { bubbles: true }));
+    }, imageForm);
+    await image.page.locator(`${imageForm} verbb-editor [contenteditable]`).click();
+    await image.page.keyboard.press('Control+Enter');
+    await image.page.waitForTimeout(300);
+    const imageOnly = image.api.requests.find((request) => request.action === 'create');
+    check('Editor: an image with no text or alt text posts as Editor’s document', imageOnly?.body.content.format === 'rich' && imageOnly.body.content.document.content?.[0]?.type === 'editorAsset', JSON.stringify(imageOnly?.body.content));
+    await image.close();
 
     // ⌘↵ straight after typing, while Editor is still downloading, waits for it and posts rich.
     const slow = await open({ editorDelay: 800, server: { editor: { authoring: 'rich', richEditor: { context: 'comments.reply', module: `${ORIGIN}/editor.js`, css: `${ORIGIN}/editor.css` } } } });

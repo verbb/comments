@@ -20,6 +20,7 @@
 - Fix **Reply** being offered in the control panel for a comment its author has deleted, which published the reply under a comment the site hides.
 - Fix approving or saving a rich comment on its control panel page marking it as edited, and rewriting its mentions, when a person it mentions had been renamed or could no longer be mentioned.
 - Fix a reply saved in the control panel then asking its author, when they edited it, for fields that are off for replies or that the field layout's conditions don't offer them.
+- Fix a comment holding only an uploaded image, with no text or alt text, being refused with "Write something first." when rich authoring is on.
 
 ## 4.2.1 - 2026-12-05
 

@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+### Fixed
+- Fix a rich comment holding only an uploaded image, with no text or alt text, being refused with "Write something first."
+
 ## 4.2.1 - 2026-12-04
 
 ### Changed
