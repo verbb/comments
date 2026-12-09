@@ -8,8 +8,8 @@ use verbb\comments\helpers\StringHelper;
 use verbb\comments\models\CommentSubmission;
 
 /**
- * Values longer than their columns: a long User-Agent is shortened, and a long guest name or comment is
- * refused with a field error rather than failing in the database.
+ * Values longer than their columns: a long User-Agent or member name is shortened, and a long guest
+ * name or comment is refused with a field error rather than failing in the database.
  */
 
 beforeEach(function() {
@@ -100,4 +100,37 @@ it('refuses a comment over 65,535 bytes with a field error', function() {
 
     expect($errors)->toHaveKey('fields[comment]')
         ->and(longValuesPost(['ownerId' => $this->entry->id, 'siteId' => $this->entry->siteId, 'content' => str_repeat('a', 65000), 'name' => 'Guest', 'email' => 'guest@example.test'])->id)->not->toBeNull();
+});
+
+it('shortens a member’s emoji name to what their identity can store as shortcodes', function() {
+    $table = '{{%comments_identities}}';
+    // Twelve smileys are 276 characters as `:slightly_smiling_face:`, so ten fit after the name and the flag.
+    $name = 'Zoë 🇦🇺' . str_repeat('🙂', 12);
+    $member = function() use ($name): craft\elements\User {
+        $user = CommentsFixtureFactory::user('emojiName');
+        $user->setAttributes(['fullName' => $name], false);
+        Craft::$app->getElements()->saveElement($user, false);
+
+        return $user;
+    };
+    $post = fn(craft\elements\User $user): Comment => Comments::$plugin->getComments()->create(new CommentSubmission(['ownerId' => $this->entry->id, 'siteId' => $this->entry->siteId, 'content' => 'Emoji member name', 'userId' => (int)$user->id]))->comment;
+    $stored = fn(Comment $comment): ?string => (new Query())->select(['name'])->from($table)->where(['id' => $comment->identityId])->scalar();
+
+    verbb\comments\helpers\StringHelper::setTableSupportsMb4($table, false);
+
+    try {
+        $comment = $post($member());
+
+        // Cut between whole characters, so the flag's two code points stay together, while the comment still
+        // shows the account's own name.
+        expect($stored($comment))->toBe('Zoë :flag-au:' . str_repeat(':slightly_smiling_face:', 10))
+            ->and(verbb\comments\records\Identity::findOne($comment->identityId)->name)->toBe('Zoë 🇦🇺' . str_repeat('🙂', 10))
+            ->and($comment->getAuthorName())->toBe($name);
+    } finally {
+        verbb\comments\helpers\StringHelper::setTableSupportsMb4($table, null);
+        Comments::$plugin->getIdentities()->clearCaches();
+    }
+
+    // Where the table holds emoji, the name is copied as it is.
+    expect($stored($post($member())))->toBe($name);
 });

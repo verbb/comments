@@ -3,6 +3,7 @@ namespace verbb\comments\services;
 
 use verbb\comments\Comments as CommentsPlugin;
 use verbb\comments\enums\IdentityType;
+use verbb\comments\helpers\StringHelper;
 use verbb\comments\records\Identity as IdentityRecord;
 
 use Craft;
@@ -90,7 +91,7 @@ class Identities extends Component
         $identity = new IdentityRecord([
             'type' => IdentityType::User->value,
             'userId' => (int)$user->id,
-            'name' => $user->fullName ?: $user->username,
+            'name' => $this->_userIdentityName($user->fullName ?: $user->username),
             'email' => $user->email ?: null,
         ]);
 
@@ -393,5 +394,46 @@ class Identities extends Component
         $this->byIdCache = [];
         $this->byUserCache = [];
         $this->issuedGuestToken = null;
+    }
+
+
+    // Private Methods
+    // =========================================================================
+
+    /**
+     * A member's name as it fits the identity's 255-character `name` column. Where that table can't hold
+     * emoji they're stored as shortcodes, so a Full Name within Craft's own limit can be far longer once
+     * stored. A member can't change their name from the comment form, and Comments shows the account's own
+     * name wherever the account still exists, so the copy is shortened instead of refusing the member.
+     */
+    private function _userIdentityName(?string $name): ?string
+    {
+        $table = IdentityRecord::tableName();
+        $fits = static fn(string $value): bool => mb_strlen((string)StringHelper::emojiForDb($value, $table)) <= 255;
+
+        if ($name === null || $fits($name)) {
+            return $name;
+        }
+
+        // Cut between characters as people see them, so an emoji built from several code points, such as a
+        // flag or a skin tone, is never split. Halving the range keeps the number of conversions small.
+        preg_match_all('/\X/u', $name, $matches);
+        $characters = $matches[0];
+        $low = 0;
+        $high = count($characters);
+
+        while ($low < $high) {
+            $count = intdiv($low + $high + 1, 2);
+
+            if ($fits(implode('', array_slice($characters, 0, $count)))) {
+                $low = $count;
+            } else {
+                $high = $count - 1;
+            }
+        }
+
+        $shortened = implode('', array_slice($characters, 0, $low));
+
+        return $shortened !== '' ? $shortened : null;
     }
 }
