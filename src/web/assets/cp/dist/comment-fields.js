@@ -85,7 +85,7 @@ g.set(C, { child: (e) => {
 	return Array.from(t, (e, t) => i(e, t));
 } });
 // packages/comments-browser/src/labels.ts
-var w = {
+var ee = {
 	comments: "Comments",
 	showComments: "Show comments",
 	showCommentsCount: "Show comments ({count})",
@@ -112,8 +112,8 @@ var w = {
 	showFolded: "Show comment",
 	authorScore: "Total votes across this user’s comments"
 };
-function ee(...e) {
-	let t = { ...w };
+function w(...e) {
+	let t = { ...ee };
 	for (let n of e) for (let [e, r] of Object.entries(n ?? {})) typeof r == "string" && r !== "" && (t[e] = r);
 	return t;
 }
@@ -146,7 +146,7 @@ function D(e) {
 	return /^comment-[\w-]+$/.test(t) ? t : `comment-${e.uid}`;
 }
 var O = "ugc nofollow noopener";
-function ne(e) {
+function k(e) {
 	if (typeof e != "string" || e.trim() === "") return null;
 	let t = e.trim(), n = typeof location > "u" ? null : location.href;
 	try {
@@ -161,48 +161,48 @@ function ne(e) {
 		return null;
 	}
 }
-function re(e) {
+function A(e) {
 	return Array.isArray(e.value) ? e.value.filter((e) => !!e && typeof e == "object") : [];
 }
-function ie(t) {
-	let n = ne(t.url), r = String(t.filename ?? "");
+function ne(t) {
+	let n = k(t.url), r = String(t.filename ?? "");
 	return n && t.kind === "image" ? e`<a class="comments__field-file comments__field-file--image" href=${n} rel=${O}><img class="comments__field-thumb" src=${n} alt=${r} loading="lazy" width=${t.width ?? i} height=${t.height ?? i}></a>` : n ? e`<a class="comments__field-file" href=${n} rel=${O}>${r}</a>` : e`<span class="comments__field-file">${r}</span>`;
 }
-function ae(t, n = 0) {
+function re(t, n = 0) {
 	let r = n && t.text.length > n ? `${t.text.slice(0, n)}…` : t.text;
 	if (t.type === "url") {
-		let n = ne(t.value);
+		let n = k(t.value);
 		return n ? e`<a class="comments__field-link" href=${n} rel=${O}>${r}</a>` : r;
 	}
 	if (t.type === "file" && !n) {
-		let n = re(t);
-		return n.length ? e`<span class="comments__field-files">${n.map(ie)}</span>` : r;
+		let n = A(t);
+		return n.length ? e`<span class="comments__field-files">${n.map(ne)}</span>` : r;
 	}
 	return r;
 }
-function oe(e) {
-	return !!e.text || e.type === "file" && re(e).length > 0;
+function ie(e) {
+	return !!e.text || e.type === "file" && A(e).length > 0;
 }
-function k(e, t, n, r = 0) {
+function ae(e, t, n, r = 0) {
 	return e.field("display", n.handle, {
 		field: n,
 		comment: t,
 		value: n.value,
 		text: n.text
-	}, () => ae(n, r));
+	}, () => re(n, r));
 }
-function se(t, n) {
-	return n.fields.filter((e) => e.placement === "inline" && oe(e)).map((r) => e`<span class=${`comments__meta-item comments__field-value--${r.handle}`}>${k(t, n, r, 40)}</span>`);
+function oe(t, n) {
+	return n.fields.filter((e) => e.placement === "inline" && ie(e)).map((r) => e`<span class=${`comments__meta-item comments__field-value--${r.handle}`}>${ae(t, n, r, 40)}</span>`);
 }
-function ce(t, n, r) {
-	let a = n.fields.filter((e) => e.placement === "details" && oe(e));
+function se(t, n, r) {
+	let a = n.fields.filter((e) => e.placement === "details" && ie(e));
 	return a.length ? t.part("fields", {
 		...r,
 		fields: a
-	}, () => e`<dl class="comments__fields">${a.map((r) => e`<div class=${`comments__field-value comments__field-value--${r.handle}`}><dt class="comments__field-name">${r.label}</dt><dd class="comments__field-text">${k(t, n, r)}</dd></div>`)}</dl>`) : i;
+	}, () => e`<dl class="comments__fields">${a.map((r) => e`<div class=${`comments__field-value comments__field-value--${r.handle}`}><dt class="comments__field-name">${r.label}</dt><dd class="comments__field-text">${ae(t, n, r)}</dd></div>`)}</dl>`) : i;
 }
 // packages/comments-browser/src/parts/icons.ts
-var le = {
+var ce = {
 	heart: n`<path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7z"/>`,
 	up: n`<path d="M12 19V5M5 12l7-7 7 7"/>`,
 	down: n`<path d="M12 5v14M19 12l-7 7-7-7"/>`,
@@ -222,13 +222,13 @@ var le = {
 	attach: n`<path d="m21 11-8.6 8.6a5 5 0 0 1-7-7l8.6-8.6a3.3 3.3 0 0 1 4.7 4.7l-8.6 8.6a1.7 1.7 0 0 1-2.4-2.4L15.6 7"/>`,
 	retry: n`<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>`
 };
-function A(t) {
-	return e`<svg class=${`comments__icon comments__icon--${t}`} width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${le[t]}</svg>`;
+function j(t) {
+	return e`<svg class=${`comments__icon comments__icon--${t}`} width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ce[t]}</svg>`;
 }
-function j(t, n = "") {
-	return e`<svg class=${`comments__frame-icon${n ? ` ${n}` : ""}`} width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${le[t]}</svg>`;
+function M(t, n = "") {
+	return e`<svg class=${`comments__frame-icon${n ? ` ${n}` : ""}`} width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ce[t]}</svg>`;
 }
-var ue = {
+var le = {
 	approve: "approve",
 	keep: "keep",
 	remove: "remove",
@@ -236,64 +236,64 @@ var ue = {
 	spam: "spam",
 	"not-spam": "notSpam",
 	hold: "hold"
-}, de = /* @__PURE__ */ new Set([
+}, ue = /* @__PURE__ */ new Set([
 	"held",
 	"spam",
 	"pending",
 	"removed",
 	"reported"
 ]);
-function M(e, t) {
+function N(e, t) {
 	return e.state.permissions[t] ?? null;
 }
-function fe(e, t) {
-	return t.moderation ?? M(e, t.uid)?.moderation ?? null;
+function P(e, t) {
+	return t.moderation ?? N(e, t.uid)?.moderation ?? null;
 }
-var pe = /* @__PURE__ */ new Set([
+var F = /* @__PURE__ */ new Set([
 	"held",
 	"spam",
 	"removed"
 ]);
-function me(t, n) {
-	if (t.ui.hideHeld && pe.has(n.state)) return i;
+function I(t, n) {
+	if (t.ui.hideHeld && F.has(n.state)) return i;
 	let a = t.budget;
 	if (a && !a.drawn.has(n.uid)) {
 		if (a.left <= 0) return a.more = !0, i;
 		a.left--, a.drawn.add(n.uid);
-	} else if (a?.adding && N(t, n, a.drawn)) return r;
-	return t.part("comment", F(t, n), () => he(t, n), {
-		around: (r) => R(t, n, e`${r}${z(t, n)}`),
-		inside: () => I(t, n)
+	} else if (a?.adding && L(t, n, a.drawn)) return r;
+	return t.part("comment", z(t, n), () => de(t, n), {
+		around: (r) => H(t, n, e`${r}${U(t, n)}`),
+		inside: () => B(t, n)
 	});
 }
-function N(e, t, n) {
-	return E(e.state, t.uid).every((t) => e.ui.hideHeld && pe.has(t.state) || n.has(t.uid) && N(e, t, n));
+function L(e, t, n) {
+	return E(e.state, t.uid).every((t) => e.ui.hideHeld && F.has(t.state) || n.has(t.uid) && L(e, t, n));
 }
-var P = /* @__PURE__ */ new WeakMap();
-function F(e, t) {
-	let n = P.get(e);
-	n || (n = /* @__PURE__ */ new Map(), P.set(e, n));
+var R = /* @__PURE__ */ new WeakMap();
+function z(e, t) {
+	let n = R.get(e);
+	n || (n = /* @__PURE__ */ new Map(), R.set(e, n));
 	let r = n.get(t.uid);
 	return r && r.comment === t || (r = {
 		comment: t,
-		permissions: M(e, t.uid),
+		permissions: N(e, t.uid),
 		viewer: e.state.viewer,
 		conversation: e.state.conversation,
 		actions: e.actions(t.uid),
-		form: () => B(e, t),
-		replies: () => q(e, t)
+		form: () => W(e, t),
+		replies: () => Te(e, t)
 	}, n.set(t.uid, r)), r;
 }
-function he(t, n) {
-	return R(t, n, n.state === "placeholder" ? I(t, n) : e`${I(t, n)}${z(t, n)}`);
+function de(t, n) {
+	return H(t, n, n.state === "placeholder" ? B(t, n) : e`${B(t, n)}${U(t, n)}`);
 }
-function I(t, n) {
-	return n.state === "placeholder" ? t.part("placeholder", F(t, n), () => e`<p class="comments__placeholder">${t.labels.unavailable}</p>`) : L(t, n) ? e`${H(t, n)}${ge(t, n)}${W(t, n)}${K(t, n)}` : e`${H(t, n)}${t.part("content", F(t, n), () => be(t, n))}${xe(t, n)}${W(t, n)}${K(t, n)}`;
+function B(t, n) {
+	return n.state === "placeholder" ? t.part("placeholder", z(t, n), () => e`<p class="comments__placeholder">${t.labels.unavailable}</p>`) : V(t, n) ? e`${K(t, n)}${fe(t, n)}${be(t, n)}${Ce(t, n)}` : e`${K(t, n)}${t.part("content", z(t, n), () => _e(t, n))}${ve(t, n)}${be(t, n)}${Ce(t, n)}`;
 }
-function L(e, t) {
+function V(e, t) {
 	return !!t.folded && !e.ui.unfolded.has(t.uid);
 }
-function ge(t, n) {
+function fe(t, n) {
 	let { labels: r } = t, a = n.folded === "downvotes" ? r.foldedDownvotes : r.foldedReports;
 	return e`<div class="comments__folded" data-comments-folded=${n.folded ?? i}><p class="comments__folded-label">${a}</p><button ${y(t.control("quietButton", {
 		identify: "comments__folded-show",
@@ -304,24 +304,24 @@ function ge(t, n) {
 		}
 	}))}>${r.showFolded}</button></div>`;
 }
-function R(t, n, r) {
+function H(t, n, r) {
 	let { labels: a } = t, o = n.state === "placeholder", s = n.state, c = [
 		"comments__comment",
 		s === "held" || s === "spam" || s === "removed" ? "comments__comment--held" : "",
 		s === "pending" ? "comments__comment--pending" : "",
-		s === "reported" || s === "approved" && M(t, n.uid)?.moderation?.openReportCount ? "comments__comment--reported" : "",
+		s === "reported" || s === "approved" && N(t, n.uid)?.moderation?.openReportCount ? "comments__comment--reported" : "",
 		t.ui.highlight === n.uid ? "comments__comment--highlight" : ""
 	].filter(Boolean).join(" "), l = n.author?.name ?? a.guest;
-	return e`<li class=${c} data-comments-comment data-comments-comment-uid=${n.uid} data-comments-depth=${n.depth} data-comments-visual-depth=${Math.min(n.depth, 4)} data-comments-state=${s}><article id=${D(n)} tabindex="-1" aria-label=${o ? i : T(a.commentBy, { name: l })}>${r}${q(t, n)}</article></li>`;
+	return e`<li class=${c} data-comments-comment data-comments-comment-uid=${n.uid} data-comments-depth=${n.depth} data-comments-visual-depth=${Math.min(n.depth, 4)} data-comments-state=${s}><article id=${D(n)} tabindex="-1" aria-label=${o ? i : T(a.commentBy, { name: l })}>${r}${Te(t, n)}</article></li>`;
 }
-function z(t, n) {
-	return e`<div class="comments__contextual-editor" data-comments-region="contextual-editor" data-comments-comment-uid=${n.uid}>${B(t, n)}</div>`;
+function U(t, n) {
+	return e`<div class="comments__contextual-editor" data-comments-region="contextual-editor" data-comments-comment-uid=${n.uid}>${W(t, n)}</div>`;
 }
-function B(e, t) {
+function W(e, t) {
 	let n = e.ui.openForm;
 	return n && n.uid === t.uid ? e.form(`${n.mode}:${t.uid}`) : i;
 }
-function V(t, n, r = 32) {
+function G(t, n, r = 32) {
 	return n?.avatarUrl ? e`<img ${y(t.control("avatar", { attributes: {
 		src: n.avatarUrl,
 		alt: "",
@@ -336,22 +336,22 @@ function V(t, n, r = 32) {
 		}
 	}))}>${n?.initials ?? ""}</span>`;
 }
-function H(t, n) {
-	let r = F(t, n), a = n.author?.badges ?? [];
-	return e`<div class="comments__author">${t.state.conversation?.showAvatars === !1 ? i : t.part("avatar", r, () => V(t, n.author))}<div class="comments__author-meta">${t.part("authorName", r, () => n.author?.name ? e`<span class="comments__author-name">${n.author.name}</span>` : i)}${_e(t, n)}${a.map((e) => t.part("badge", {
+function K(t, n) {
+	let r = z(t, n), a = n.author?.badges ?? [];
+	return e`<div class="comments__author">${t.state.conversation?.showAvatars === !1 ? i : t.part("avatar", r, () => G(t, n.author))}<div class="comments__author-meta">${t.part("authorName", r, () => n.author?.name ? e`<span class="comments__author-name">${n.author.name}</span>` : i)}${pe(t, n)}${a.map((e) => t.part("badge", {
 		...r,
 		badge: e
-	}, () => U(e)))}${t.part("meta", r, () => ve(t, n))}</div></div>`;
+	}, () => me(e)))}${t.part("meta", r, () => he(t, n))}</div></div>`;
 }
-function _e(t, n) {
+function pe(t, n) {
 	let r = n.author?.isGuest ? null : n.author?.score;
 	return typeof r == "number" ? e`<span class=${`comments__author-score${r > 0 ? " comments__author-score--positive" : r < 0 ? " comments__author-score--negative" : ""}`} title=${t.labels.authorScore}><span class="comments__visually-hidden">${t.labels.authorScore}: </span>${r > 0 ? `+${r}` : String(r)}</span>` : i;
 }
-function U(t) {
+function me(t) {
 	return e`<span class=${`comments__badge comments__badge--${t.type.replace(/[^\w-]/g, "")}`}>${t.label}</span>`;
 }
-function ve(t, n) {
-	let r = n.display, a = t.ui.fullDates.has(n.uid), o = L(t, n) ? i : se(t, n);
+function he(t, n) {
+	let r = n.display, a = t.ui.fullDates.has(n.uid), o = V(t, n) ? i : oe(t, n);
 	return e`${r && n.createdAt ? e`<a ${y(t.control("link", {
 		identify: "comments__permalink",
 		attributes: {
@@ -361,43 +361,50 @@ function ve(t, n) {
 		}
 	}))}><time class="comments__date" datetime=${n.createdAt} title=${r.fullDate}>${a ? r.fullDate : r.timeAgo || r.fullDate}</time></a>` : i}${o}${n.editedAt ? e`<span class="comments__edited" title=${n.editedAt}>${t.labels.edited}</span>` : i}`;
 }
-function ye(e, t) {
+function ge(e, t) {
 	return e && t && t > e ? "comments__gif comments__gif--portrait" : "comments__gif";
 }
-function be(t, n) {
+function _e(t, n) {
 	let r = n.content;
 	if (!r) return e`<div class="comments__content" dir="auto"></div>`;
 	let a = r.text.split("\n");
-	return e`<div class="comments__content" dir="auto">${r.format === "rich" && r.html ? e`<div class="comments__content-rich" ${x(r.html)}></div>` : r.text ? e`<p class="comments__content-plain">${a.map((t, n) => n ? e`<br>${t}` : t)}</p>` : i}${r.gifUrl ? e`<img class=${ye(r.gifWidth, r.gifHeight)} src=${r.gifUrl} alt=${t.labels.gif} loading="lazy" width=${r.gifWidth ?? i} height=${r.gifHeight ?? i}>` : i}</div>`;
+	return e`<div class="comments__content" dir="auto">${r.format === "rich" && r.html ? e`<div class="comments__content-rich" ${x(r.html)}></div>` : r.text ? e`<p class="comments__content-plain">${a.map((t, n) => n ? e`<br>${t}` : t)}</p>` : i}${r.gifUrl ? e`<img class=${ge(r.gifWidth, r.gifHeight)} src=${r.gifUrl} alt=${t.labels.gif} loading="lazy" width=${r.gifWidth ?? i} height=${r.gifHeight ?? i}>` : i}</div>`;
 }
-function xe(e, t) {
-	return ce(e, t, F(e, t));
+function ve(e, t) {
+	return se(e, t, z(e, t));
 }
-function W(e, t) {
-	return t.state !== "approved" && t.state !== "reported" ? i : e.part("actions", F(e, t), () => Se(e, t));
+function ye(e) {
+	return e.state !== "approved" && e.state !== "reported";
 }
-function Se(t, n) {
-	let { labels: r } = t, a = M(t, n.uid), o = t.state.conversation?.interactionMode ?? "like", s = o === "none" ? null : n.interaction, c = t.ui.pendingVotes.has(n.uid) ? t.ui.pendingVotes.get(n.uid) : void 0, l = c === void 0 ? a?.vote ?? null : c, u = a?.vote ?? null, d = (e) => c === void 0 ? 0 : (l === e) - +(u === e), f = (s?.upvotes ?? 0) + d("upvote"), p = (s?.downvotes ?? 0) + d("downvote"), m = o === "updown", h = fe(t, n), g = n.state === "approved" && !h?.openReportCount ? h?.actions ?? [] : [], _ = !!n.permalink, v = !(!a?.canReport || a.reported), b = _ || a?.canEdit || a?.canDelete || v || g.length > 0, x = D(n);
-	if (!s && !a?.canReply && !b) return i;
-	let S = s ? e`<div class="comments__interactions" data-comments-interaction-mode=${o}>${a?.canVote ? e`<button ${y(t.control("quietButton", {
+function be(e, t) {
+	if (ye(t)) {
+		let n = N(e, t.uid);
+		return n?.canEdit || n?.canDelete ? xe(e, t) : i;
+	}
+	return e.part("actions", z(e, t), () => xe(e, t));
+}
+function xe(t, n) {
+	let { labels: r } = t, a = N(t, n.uid), o = t.state.conversation?.interactionMode ?? "like", s = ye(n), c = o === "none" || s ? null : n.interaction, l = t.ui.pendingVotes.has(n.uid) ? t.ui.pendingVotes.get(n.uid) : void 0, u = l === void 0 ? a?.vote ?? null : l, d = a?.vote ?? null, f = (e) => l === void 0 ? 0 : (u === e) - +(d === e), p = (c?.upvotes ?? 0) + f("upvote"), m = (c?.downvotes ?? 0) + f("downvote"), h = o === "updown", g = P(t, n), _ = n.state === "approved" && !g?.openReportCount ? g?.actions ?? [] : [], v = !s && !!n.permalink, b = !(!a?.canReport || a.reported), x = v || a?.canEdit || a?.canDelete || b || _.length > 0, S = D(n);
+	if (!c && !a?.canReply && !x) return i;
+	let C = c ? e`<div class="comments__interactions" data-comments-interaction-mode=${o}>${a?.canVote ? e`<button ${y(t.control("quietButton", {
 		identify: "comments__vote comments__vote--up",
 		attributes: {
 			type: "button",
 			"data-comments-action": "vote",
 			"data-comments-vote": "upvote",
 			"data-comments-comment-uid": n.uid,
-			"aria-pressed": l === "upvote" ? "true" : "false"
+			"aria-pressed": u === "upvote" ? "true" : "false"
 		}
-	}))}>${A(m ? "up" : "heart")}<span class=${m || f > 0 ? "comments__visually-hidden" : "comments__vote-label"}>${m ? r.upvote : r.like}</span>${!m && f > 0 ? e`<span class="comments__vote-count">${f}</span>` : i}</button>` : !m && f > 0 ? e`<span class="comments__vote-total">${A("heart")}<span class="comments__visually-hidden">${r.likes}: </span><span class="comments__vote-count">${f}</span></span>` : i}${m ? e`<span class="comments__score"><span class="comments__visually-hidden">${r.score}: </span>${f - p}</span>` : i}${m && a?.canDownvote ? e`<button ${y(t.control("quietButton", {
+	}))}>${j(h ? "up" : "heart")}<span class=${h || p > 0 ? "comments__visually-hidden" : "comments__vote-label"}>${h ? r.upvote : r.like}</span>${!h && p > 0 ? e`<span class="comments__vote-count">${p}</span>` : i}</button>` : !h && p > 0 ? e`<span class="comments__vote-total">${j("heart")}<span class="comments__visually-hidden">${r.likes}: </span><span class="comments__vote-count">${p}</span></span>` : i}${h ? e`<span class="comments__score"><span class="comments__visually-hidden">${r.score}: </span>${p - m}</span>` : i}${h && a?.canDownvote ? e`<button ${y(t.control("quietButton", {
 		identify: "comments__vote comments__vote--down",
 		attributes: {
 			type: "button",
 			"data-comments-action": "vote",
 			"data-comments-vote": "downvote",
 			"data-comments-comment-uid": n.uid,
-			"aria-pressed": l === "downvote" ? "true" : "false"
+			"aria-pressed": u === "downvote" ? "true" : "false"
 		}
-	}))}>${A("down")}<span class="comments__visually-hidden">${r.downvote}</span></button>` : i}</div>` : i, C = a?.canReply ? e`<button ${y(t.control("quietButton", {
+	}))}>${j("down")}<span class="comments__visually-hidden">${r.downvote}</span></button>` : i}</div>` : i, ee = a?.canReply ? e`<button ${y(t.control("quietButton", {
 		identify: "comments__action",
 		attributes: {
 			type: "button",
@@ -405,37 +412,37 @@ function Se(t, n) {
 			"data-comments-comment-uid": n.uid,
 			"aria-busy": t.ui.busy.has(`reply:${n.uid}`) ? "true" : null
 		}
-	}))}>${A("reply")}${r.reply}</button>` : i, w = (t, r, a = {}, o = !1) => e`<button type="button" class=${`comments__menu-item${o ? " comments__menu-item--danger" : ""}`} data-comments-action=${t} data-comments-comment-uid=${n.uid} data-comments-moderation-action=${a.moderation ?? i}>${r}</button>`, ee = t.mode === "string" || t.ui.menus.has(n.uid), T = b ? e`<details class="comments__menu"><summary ${y(t.control("quietButton", {
+	}))}>${j("reply")}${r.reply}</button>` : i, w = (t, r, a = {}, o = !1) => e`<button type="button" class=${`comments__menu-item${o ? " comments__menu-item--danger" : ""}`} data-comments-action=${t} data-comments-comment-uid=${n.uid} data-comments-moderation-action=${a.moderation ?? i}>${r}</button>`, T = t.mode === "string" || t.ui.menus.has(n.uid), E = x ? e`<details class="comments__menu"><summary ${y(t.control("quietButton", {
 		identify: "comments__action comments__menu-toggle",
 		attributes: {
 			"data-comments-comment-uid": n.uid,
 			"aria-busy": t.ui.busy.has(`menu:${n.uid}`) ? "true" : null
 		}
-	}))}>${A("more")}<span class="comments__visually-hidden">${r.moreActions}</span></summary>${ee ? e`<div class="comments__menu-items">${_ ? w("copy-link", r.copyLink) : i}${a?.canEdit ? w("edit", r.edit) : i}${v ? w("report", r.report) : i}${a?.canDelete ? w("delete", r.delete, {}, !0) : i}${g.length ? e`<div class="comments__menu-group" role="group" aria-labelledby=${`${x}-moderator-actions`}><span class="comments__menu-heading" id=${`${x}-moderator-actions`}>${r.moderator}</span>${g.map((e) => w("moderate", G(t, e, !0), { moderation: e }, !0))}</div>` : i}</div>` : i}</details>` : i;
-	return e`<div class="comments__actions">${S}${C}${T}</div>`;
+	}))}>${j("more")}<span class="comments__visually-hidden">${r.moreActions}</span></summary>${T ? e`<div class="comments__menu-items">${v ? w("copy-link", r.copyLink) : i}${a?.canEdit ? w("edit", r.edit) : i}${b ? w("report", r.report) : i}${a?.canDelete ? w("delete", r.delete, {}, !0) : i}${_.length ? e`<div class="comments__menu-group" role="group" aria-labelledby=${`${S}-moderator-actions`}><span class="comments__menu-heading" id=${`${S}-moderator-actions`}>${r.moderator}</span>${_.map((e) => w("moderate", Se(t, e, !0), { moderation: e }, !0))}</div>` : i}</div>` : i}</details>` : i;
+	return e`<div class="comments__actions">${C}${ee}${E}</div>`;
 }
-function G(e, t, n = !1) {
+function Se(e, t, n = !1) {
 	let { labels: r } = e;
-	return n && t === "spam" ? r.markSpam : r[ue[t] ?? t] ?? t;
+	return n && t === "spam" ? r.markSpam : r[le[t] ?? t] ?? t;
 }
-function K(e, t) {
-	let n = fe(e, t), r = t.state === "reported" || !!(t.state === "approved" && n?.openReportCount);
-	return !de.has(t.state) && !r ? i : e.part("review", {
-		...F(e, t),
+function Ce(e, t) {
+	let n = P(e, t), r = t.state === "reported" || !!(t.state === "approved" && n?.openReportCount);
+	return !ue.has(t.state) && !r ? i : e.part("review", {
+		...z(e, t),
 		moderation: n
-	}, () => Ce(e, t, n, r));
+	}, () => we(e, t, n, r));
 }
-function Ce(t, n, r, a) {
+function we(t, n, r, a) {
 	let { labels: o } = t, s = a ? "flag" : n.state === "spam" ? "spam" : n.state === "removed" ? "removed" : "clock", c = r?.reviewLabel ?? (n.state === "removed" ? o.removedNote : n.state === "pending" ? o.awaitingApproval : ""), l = r?.actions ?? [];
-	return e`<div class="comments__review" data-comments-state-badge=${n.state}><p class="comments__review-label">${A(s)}${c}</p>${l.length ? e`<div class="comments__moderation-actions" role="group" aria-label=${o.moderation}>${l.map((r, i) => e`<button ${y(t.control(i === 0 ? "primaryButton" : "secondaryButton", { attributes: {
+	return e`<div class="comments__review" data-comments-state-badge=${n.state}><p class="comments__review-label">${j(s)}${c}</p>${l.length ? e`<div class="comments__moderation-actions" role="group" aria-label=${o.moderation}>${l.map((r, i) => e`<button ${y(t.control(i === 0 ? "primaryButton" : "secondaryButton", { attributes: {
 		type: "button",
 		"data-comments-action": "moderate",
 		"data-comments-moderation-action": r,
 		"data-comments-comment-uid": n.uid,
 		"aria-busy": t.ui.busy.has(`moderate:${n.uid}:${r}`) ? "true" : null
-	} }))}>${G(t, r)}</button>`)}</div>` : i}</div>`;
+	} }))}>${Se(t, r)}</button>`)}</div>` : i}</div>`;
 }
-function q(t, n) {
+function Te(t, n) {
 	let r = t.state.replies[n.uid], a = E(t.state, n.uid), o = r?.count ?? n.replies.count, s = !!(r ? r.next : n.replies.next) && o > a.filter((e) => e.state === "approved" || e.state === "reported").length;
 	if (!a.length && !s) return i;
 	let l = `${D(n)}-replies`, u = t.ui.collapsed.has(n.uid), d = Math.max(0, o - a.filter((e) => e.state === "approved" || e.state === "reported").length);
@@ -448,7 +455,7 @@ function q(t, n) {
 			"aria-expanded": u ? "false" : "true",
 			"aria-controls": l
 		}
-	}))}>${u ? t.labels.showReplies : t.labels.hideReplies}</button><ol class="comments__replies-list" id=${l} role="list" ?hidden=${u}>${c(a, (e) => e.uid, (e) => me(t, e))}</ol>` : i}${s ? e`<div class="comments__load-more" ?hidden=${u}><button ${y(t.control("secondaryButton", {
+	}))}>${u ? t.labels.showReplies : t.labels.hideReplies}</button><ol class="comments__replies-list" id=${l} role="list" ?hidden=${u}>${c(a, (e) => e.uid, (e) => I(t, e))}</ol>` : i}${s ? e`<div class="comments__load-more" ?hidden=${u}><button ${y(t.control("secondaryButton", {
 		identify: "comments__load-more-button",
 		attributes: {
 			type: "button",
@@ -460,24 +467,24 @@ function q(t, n) {
 	}))}>${t.labels.loadMoreReplies}${d ? ` (${d})` : ""}</button></div>` : i}</div>`;
 }
 // packages/comments-browser/src/parts/form.ts
-function we(e) {
+function Ee(e) {
 	return `comments__editor comments__editor--${e}`;
 }
-var J = (e, t) => `${e.idPrefix}-${t.replace(/[^\w-]/g, "-")}-error`, Te = /* @__PURE__ */ new Set();
-function Y(t, n) {
+var q = (e, t) => `${e.idPrefix}-${t.replace(/[^\w-]/g, "-")}-error`, De = /* @__PURE__ */ new Set();
+function J(t, n) {
 	let r = t.errors[n];
-	return r ? e`<p class="comments__field-error" id=${J(t, n)}>${r}</p>` : i;
+	return r ? e`<p class="comments__field-error" id=${q(t, n)}>${r}</p>` : i;
 }
-function X(e, t) {
+function Y(e, t) {
 	return e.errors[t] ? {
 		"aria-invalid": "true",
-		"aria-describedby": J(e, t)
+		"aria-describedby": q(e, t)
 	} : {
 		"aria-invalid": null,
 		"aria-describedby": null
 	};
 }
-function Ee(t) {
+function Oe(t) {
 	let { limit: n, length: r, labels: i } = t;
 	if (!(n > 0) || r < n * .8) return e`<span class="comments__frame-count"></span>`;
 	let a = n - r, o = 2 * Math.PI * 8, s = Math.min(r / n, 1), c = a < 0 ? " comments__frame-count--bad" : a <= n * .1 ? " comments__frame-count--warn" : "";
@@ -486,16 +493,16 @@ function Ee(t) {
 		limit: n.toLocaleString()
 	})}><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><circle class="comments__ring-bg" cx="10" cy="10" r=${8}></circle><circle class="comments__ring-fg" cx="10" cy="10" r=${8} stroke-dasharray=${o} stroke-dashoffset=${o * (1 - s)}></circle></svg><span>${a}</span><span class="comments__visually-hidden">${a < 0 ? T(i.tooLong, { count: -a }) : T(i.charactersLeft, { count: a })}</span></span>`;
 }
-function De(t) {
+function ke(t) {
 	let n = t.limit > 0 ? t.length - t.limit : 0;
-	return n > 0 ? e`<span class="comments__frame-status comments__frame-status--bad">${j("alert")}<span class="comments__frame-status-text">${T(t.labels.tooLong, { count: n })}</span></span>` : t.draftState ? e`<span class=${`comments__frame-status${t.draftState === "faded" ? " comments__frame-status--faded" : ""}`}>${j("check")}<span class="comments__frame-status-text">${t.labels.draftSaved}</span></span>` : e`<span class="comments__frame-status"></span>`;
+	return n > 0 ? e`<span class="comments__frame-status comments__frame-status--bad">${M("alert")}<span class="comments__frame-status-text">${T(t.labels.tooLong, { count: n })}</span></span>` : t.draftState ? e`<span class=${`comments__frame-status${t.draftState === "faded" ? " comments__frame-status--faded" : ""}`}>${M("check")}<span class="comments__frame-status-text">${t.labels.draftSaved}</span></span>` : e`<span class="comments__frame-status"></span>`;
 }
-function Oe(t) {
-	let { labels: n, viewer: r } = t, a = r && !r.isGuest ? r : null, o = `${t.idPrefix}-comment-body`, s = `${t.idPrefix}-comment-label`, c = !!(t.replyTo || a || t.guest.show), l = t.fields.some((e) => Z(e) === "above"), u = t.fields.some((e) => Z(e) === "below");
-	return e`${t.errors.form ? e`<p class="comments__form-error" tabindex="-1">${t.errors.form}</p>` : i}<div class="comments__editor-row">${t.avatars === !1 ? i : a ? ke(t, a) : e`<span ${y(t.control("avatar", {
+function Ae(t) {
+	let { labels: n, viewer: r } = t, a = r && !r.isGuest ? r : null, o = `${t.idPrefix}-comment-body`, s = `${t.idPrefix}-comment-label`, c = !!(t.replyTo || a || t.guest.show), l = t.fields.some((e) => X(e) === "above"), u = t.fields.some((e) => X(e) === "below");
+	return e`${t.errors.form ? e`<p class="comments__form-error" tabindex="-1">${t.errors.form}</p>` : i}<div class="comments__editor-row">${t.avatars === !1 ? i : a ? je(t, a) : e`<span ${y(t.control("avatar", {
 		style: "comments__avatar--guest",
 		attributes: { "aria-hidden": "true" }
-	}))}>${A("user")}</span>`}<div class=${`comments__frame${t.fields.length ? " comments__frame--fields" : ""}`} ?data-comments-collapsed=${t.collapsed}>${c ? e`<div class="comments__frame-head">${t.replyTo ? Ae(t) : i}${a ? t.slots.postingAs : i}${t.guest.show ? t.slots.guestFields : i}</div>` : i}${l ? t.slots.fieldsAbove : i}<div class="comments__frame-box"><label class="comments__visually-hidden" id=${s} for=${o}>${n.yourComment}</label><textarea ${y(t.control("textarea", {
+	}))}>${j("user")}</span>`}<div class=${`comments__frame${t.fields.length ? " comments__frame--fields" : ""}`} ?data-comments-collapsed=${t.collapsed}>${c ? e`<div class="comments__frame-head">${t.replyTo ? Me(t) : i}${a ? t.slots.postingAs : i}${t.guest.show ? t.slots.guestFields : i}</div>` : i}${l ? t.slots.fieldsAbove : i}<div class="comments__frame-box"><label class="comments__visually-hidden" id=${s} for=${o}>${n.yourComment}</label><textarea ${y(t.control("textarea", {
 		identify: "comments__textarea-fallback",
 		attributes: {
 			id: o,
@@ -504,9 +511,9 @@ function Oe(t) {
 			placeholder: t.placeholder,
 			required: !0,
 			"data-comments-body": !0,
-			...X(t, "content")
+			...Y(t, "content")
 		}
-	}))}></textarea>${t.notice ? e`<div class="comments__frame-notice" role="status">${j("info")}<span class="comments__frame-notice-text">${t.notice.message}</span>${t.notice.action ? e`<button type="button" class="comments__frame-link" data-comments-action="discard-draft">${t.notice.action}</button>` : i}</div>` : e`<div class="comments__frame-notice" role="status" hidden></div>`}</div>${t.slots.editor}${t.gifs ? t.slots.gifArea : i}${u ? t.slots.formFields : i}<div class="comments__frame-foot"><span class="comments__frame-meta">${De(t)}${Ee(t)}</span>${t.gifs ? t.slots.gifButton : i}${t.slots.cancel}<button ${y(t.control("primaryButton", {
+	}))}></textarea>${t.notice ? e`<div class="comments__frame-notice" role="status">${M("info")}<span class="comments__frame-notice-text">${t.notice.message}</span>${t.notice.action ? e`<button type="button" class="comments__frame-link" data-comments-action="discard-draft">${t.notice.action}</button>` : i}</div>` : e`<div class="comments__frame-notice" role="status" hidden></div>`}</div>${t.slots.editor}${t.gifs ? t.slots.gifArea : i}${u ? t.slots.formFields : i}<div class="comments__frame-foot"><span class="comments__frame-meta">${ke(t)}${Oe(t)}</span>${t.gifs ? t.slots.gifButton : i}${t.slots.cancel}<button ${y(t.control("primaryButton", {
 		identify: "comments__submit",
 		attributes: {
 			type: "submit",
@@ -515,23 +522,23 @@ function Oe(t) {
 			"aria-description": !t.posting && t.blocker ? t.blocker : null,
 			"data-comments-posting": t.posting ? !0 : null
 		}
-	}))}><span class="comments__submit-label">${t.posting ? n.posting : t.submitLabel}</span><kbd class="comments__submit-keys">${t.shortcut}</kbd>${j("up", "comments__submit-icon")}</button></div></div>${Y(t, "content")}</div>`;
+	}))}><span class="comments__submit-label">${t.posting ? n.posting : t.submitLabel}</span><kbd class="comments__submit-keys">${t.shortcut}</kbd>${M("up", "comments__submit-icon")}</button></div></div>${J(t, "content")}</div>`;
 }
-function ke(e, t) {
-	return V(e, t, 36);
+function je(e, t) {
+	return G(e, t, 36);
 }
-function Ae(t) {
+function Me(t) {
 	let [n, ...r] = t.labels.replyingTo.split("{name}");
-	return e`<p class="comments__frame-reply">${j("reply")}<span class="comments__frame-reply-text">${n}<b>${t.replyTo}</b>${r.join("{name}")}</span><button type="button" class="comments__frame-reply-cancel" data-comments-action="cancel-editor" aria-label=${t.labels.cancelReply}>${j("close")}</button></p>`;
+	return e`<p class="comments__frame-reply">${M("reply")}<span class="comments__frame-reply-text">${n}<b>${t.replyTo}</b>${r.join("{name}")}</span><button type="button" class="comments__frame-reply-cancel" data-comments-action="cancel-editor" aria-label=${t.labels.cancelReply}>${M("close")}</button></p>`;
 }
-function je(t) {
+function Ne(t) {
 	let n = t.viewer;
 	return !n || n.isGuest ? i : t.part("postingAs", { viewer: n }, () => {
 		let [r, ...i] = t.labels.postingAs.split("{name}");
-		return e`<span>${r}<b>${n.name}</b>${i.join("{name}")}</span>${n.badges.map(U)}`;
+		return e`<span>${r}<b>${n.name}</b>${i.join("{name}")}</span>${n.badges.map(me)}`;
 	});
 }
-function Me(t) {
+function Pe(t) {
 	let { labels: n, guest: r } = t, a = (e) => `${t.idPrefix}-guest-${e}`, o = r.required ? e` <span class="comments__field-required" aria-hidden="true">*</span>` : i;
 	return e`<legend class="comments__visually-hidden">${n.yourDetails}</legend><label class="comments__field" for=${a("name")}><span class="comments__field-label">${n.yourName}${o}</span><input ${y(t.control("input", { attributes: {
 		id: a("name"),
@@ -540,34 +547,34 @@ function Me(t) {
 		autocomplete: "name",
 		value: r.name,
 		required: r.required,
-		...X(t, "guest.name")
-	} }))}>${Y(t, "guest.name")}</label><label class="comments__field" for=${a("email")}><span class="comments__field-label">${n.yourEmail}${o}<span class="comments__field-hint">${n.notShownPublicly}</span></span><input ${y(t.control("input", { attributes: {
+		...Y(t, "guest.name")
+	} }))}>${J(t, "guest.name")}</label><label class="comments__field" for=${a("email")}><span class="comments__field-label">${n.yourEmail}${o}<span class="comments__field-hint">${n.notShownPublicly}</span></span><input ${y(t.control("input", { attributes: {
 		id: a("email"),
 		name: "guest[email]",
 		type: "email",
 		autocomplete: "email",
 		value: r.email,
 		required: r.required,
-		...X(t, "guest.email")
-	} }))}>${Y(t, "guest.email")}</label>${r.offerReplyEmails ? e`<label class="comments__field--checkbox" for=${a("notify")}><input ${y(t.control("checkbox", { attributes: {
+		...Y(t, "guest.email")
+	} }))}>${J(t, "guest.email")}</label>${r.offerReplyEmails ? e`<label class="comments__field--checkbox" for=${a("notify")}><input ${y(t.control("checkbox", { attributes: {
 		id: a("notify"),
 		name: "guest[notifyReplies]",
 		type: "checkbox",
 		value: "1"
 	} }))}><span>${n.replyEmails}</span></label>` : i}`;
 }
-function Z(e) {
+function X(e) {
 	return e.formPosition === "above" ? "above" : "below";
 }
-function Ne(t, n = "below") {
-	let r = t.fields.filter((e) => Z(e) === n);
+function Fe(t, n = "below") {
+	let r = t.fields.filter((e) => X(e) === n);
 	return t.part("formFields", {
 		fields: r,
 		position: n
-	}, () => r.map((n) => e`<div class="comments__field-cell" data-comments-width=${n.width ?? 100}>${Pe(t, n)}</div>`));
+	}, () => r.map((n) => e`<div class="comments__field-cell" data-comments-width=${n.width ?? 100}>${Ie(t, n)}</div>`));
 }
-function Pe(t, n) {
-	let r = `${t.idPrefix}-${n.handle}`, a = `fields[${n.handle}]`, o = `fields.${n.handle}`, s = n.instructions ? `${r}-instructions` : null, c = [s, t.errors[o] ? J(t, o) : null].filter(Boolean).join(" ") || null, l = n.required ? e` <span class="comments__field-required" aria-hidden="true">*</span>` : i, u = n.instructions ? e`<p class="comments__field-instructions" id=${s}>${n.instructions}</p>` : i, d = `${r}-label`, f = {
+function Ie(t, n) {
+	let r = `${t.idPrefix}-${n.handle}`, a = `fields[${n.handle}]`, o = `fields.${n.handle}`, s = n.instructions ? `${r}-instructions` : null, c = [s, t.errors[o] ? q(t, o) : null].filter(Boolean).join(" ") || null, l = n.required ? e` <span class="comments__field-required" aria-hidden="true">*</span>` : i, u = n.instructions ? e`<p class="comments__field-instructions" id=${s}>${n.instructions}</p>` : i, d = `${r}-label`, f = {
 		field: n,
 		value: t.values[n.handle] ?? null,
 		setValue: (e) => t.setValue(n.handle, e),
@@ -582,9 +589,9 @@ function Pe(t, n) {
 			upload: (e) => t.upload?.(n.handle, e) ?? Promise.reject(/* @__PURE__ */ Error("Comments: uploads aren’t available here."))
 		} : {}
 	};
-	return t.overridden(n.handle) ? e`<div class="comments__field comments__field-custom" data-comments-field=${n.handle} data-comments-field-override><span class="comments__field-label" id=${d}>${n.label}${l}</span>${u}${t.field("input", n.handle, f, () => Fe(t, n, r, c, l, u))}${Y(t, o)}</div>` : Fe(t, n, r, c, l, u);
+	return t.overridden(n.handle) ? e`<div class="comments__field comments__field-custom" data-comments-field=${n.handle} data-comments-field-override><span class="comments__field-label" id=${d}>${n.label}${l}</span>${u}${t.field("input", n.handle, f, () => Le(t, n, r, c, l, u))}${J(t, o)}</div>` : Le(t, n, r, c, l, u);
 }
-function Fe(t, n, r, a, o, s) {
+function Le(t, n, r, a, o, s) {
 	let c = `fields[${n.handle}]`, l = `fields.${n.handle}`, u = `${r}-label`;
 	if (n.type === "file") {
 		let c = {
@@ -622,9 +629,9 @@ function Fe(t, n, r, a, o, s) {
 			value: i.value,
 			required: u === "radio" && n.required,
 			"aria-invalid": a === 0 && t.errors[l] ? "true" : null,
-			"aria-describedby": a === 0 && t.errors[l] ? J(t, l) : null,
+			"aria-describedby": a === 0 && t.errors[l] ? q(t, l) : null,
 			"data-comments-field": n.handle
-		} }))}><span>${i.label}</span></label>`)}${Y(t, l)}</fieldset>`;
+		} }))}><span>${i.label}</span></label>`)}${J(t, l)}</fieldset>`;
 	}
 	if (n.type === "toggle") return e`<div class="comments__field comments__field-custom"><label class="comments__field-label" for=${r}>${n.label}</label>${s}<input ${y(t.control("checkbox", {
 		identify: "comments__switch",
@@ -636,8 +643,8 @@ function Fe(t, n, r, a, o, s) {
 			value: "1",
 			...d
 		}
-	}))}>${Y(t, l)}</div>`;
-	if (n.type === "custom") return Te.has(n.handle) || (Te.add(n.handle), console.warn(`Comments: the "${n.handle}" field needs an input override to be drawn: Comments.configure({ fields: { ${n.handle}: { input } } }).`)), i;
+	}))}>${J(t, l)}</div>`;
+	if (n.type === "custom") return De.has(n.handle) || (De.add(n.handle), console.warn(`Comments: the "${n.handle}" field needs an input override to be drawn: Comments.configure({ fields: { ${n.handle}: { input } } }).`)), i;
 	let m;
 	return m = n.type === "select" ? e`<select ${y(t.control("select", { attributes: {
 		id: r,
@@ -660,12 +667,12 @@ function Fe(t, n, r, a, o, s) {
 		...f,
 		...d,
 		...p
-	} }))}>`, e`<div class="comments__field comments__field-custom"><label class="comments__field-label" for=${r}>${n.label}${o}</label>${s}${m}${Y(t, l)}</div>`;
+	} }))}>`, e`<div class="comments__field comments__field-custom"><label class="comments__field-label" for=${r}>${n.label}${o}</label>${s}${m}${J(t, l)}</div>`;
 }
 // packages/comments-browser/src/parts/report.ts
-var Ie = 200;
-function Le(t) {
-	let { labels: n, state: r, instanceId: a } = t, o = t.ui.reportUid ? r.comments[t.ui.reportUid] : void 0, s = (o?.content?.text ?? "").replace(/\s+/g, " ").trim(), c = s.length > Ie ? `${s.slice(0, Ie)}…` : s, l = r.conversation?.reportReasons ?? [];
+var Re = 200;
+function ze(t) {
+	let { labels: n, state: r, instanceId: a } = t, o = t.ui.reportUid ? r.comments[t.ui.reportUid] : void 0, s = (o?.content?.text ?? "").replace(/\s+/g, " ").trim(), c = s.length > Re ? `${s.slice(0, Re)}…` : s, l = r.conversation?.reportReasons ?? [];
 	return e`<dialog class="comments__report-dialog" data-comments-report-dialog aria-labelledby=${`${a}-report-title`}><form class="comments__report-form" data-comments-form="report" novalidate>${t.ui.reportError ? e`<p class="comments__form-error" tabindex="-1">${t.ui.reportError}</p>` : i}<div class="comments__report-header"><h3 class="comments__report-title" id=${`${a}-report-title`}>${n.reportTitle}</h3><button type="button" class="comments__report-close" data-comments-action="cancel-report" aria-label=${n.close}>×</button></div><blockquote class="comments__report-quote" ?hidden=${!o}>${o?.author?.name ? e`<strong>${o.author.name}</strong>: ` : i}${c}</blockquote>${l.length ? e`<fieldset class="comments__report-fields"><legend class="comments__label">${n.reportReason}</legend>${l.map((n, r) => e`<label class="comments__report-reason" for=${`${a}-report-reason-${r + 1}`}><input ${y(t.control("radio", { attributes: {
 		id: `${a}-report-reason-${r + 1}`,
 		type: "radio",
@@ -689,7 +696,7 @@ function Le(t) {
 	}))}>${n.sendReport}</button></div></form></dialog>`;
 }
 // packages/comments-browser/src/parts/tray.ts
-var Re = {
+var Be = {
 	addFiles: "Add files",
 	addFile: "Add a file",
 	removeFile: "Remove {name}",
@@ -704,18 +711,18 @@ var Re = {
 	fileTooLarge: "{name} is larger than {size}.",
 	tooManyFiles: "You can add up to {count} files here."
 };
-function Q(e, t) {
-	return e.labels[t] ?? Re[t] ?? t;
+function Z(e, t) {
+	return e.labels[t] ?? Be[t] ?? t;
 }
-function ze(e) {
+function Ve(e) {
 	return e >= 1048576 ? `${Number((e / 1048576).toFixed(1))} MB` : `${Math.max(1, Math.round(e / 1024))} KB`;
 }
-function Be(t, n, r) {
-	let a = `fields.${n.handle}`, o = t.uploads[n.handle] ?? [], s = n.maxFiles ?? null, c = s !== null && o.filter((e) => e.state !== "failed").length >= s, l = n.multiple && s !== 1, u = `${r.inputId}-limits`, d = n.maxSize ? ze(n.maxSize) : null, f = d ? l && s ? T(Q(t, "uploadLimits"), {
+function He(t, n, r) {
+	let a = `fields.${n.handle}`, o = t.uploads[n.handle] ?? [], s = n.maxFiles ?? null, c = s !== null && o.filter((e) => e.state !== "failed").length >= s, l = n.multiple && s !== 1, u = `${r.inputId}-limits`, d = n.maxSize ? Ve(n.maxSize) : null, f = d ? l && s ? T(Z(t, "uploadLimits"), {
 		count: s,
 		size: d
-	}) : T(Q(t, "uploadLimit"), { size: d }) : "", p = [r.describedBy, f ? u : null].filter(Boolean).join(" ") || null;
-	return e`<div class="comments__field comments__field-custom comments__field--files" role="group" aria-labelledby=${r.labelId} aria-describedby=${p ?? i} data-comments-field=${n.handle}><span class="comments__field-label" id=${r.labelId}>${n.label}${r.star}</span>${r.instructions}${o.length ? e`<ul class="comments__uploads" role="list">${o.map((e) => Ve(t, n, e))}</ul>` : i}<input class="comments__visually-hidden" id=${r.inputId} type="file" tabindex="-1" aria-hidden="true" ?multiple=${l} accept=${n.accept?.join(",") || i} data-comments-upload-input=${n.handle}><div class="comments__upload-row"><button ${y(t.control("secondaryButton", {
+	}) : T(Z(t, "uploadLimit"), { size: d }) : "", p = [r.describedBy, f ? u : null].filter(Boolean).join(" ") || null;
+	return e`<div class="comments__field comments__field-custom comments__field--files" role="group" aria-labelledby=${r.labelId} aria-describedby=${p ?? i} data-comments-field=${n.handle}><span class="comments__field-label" id=${r.labelId}>${n.label}${r.star}</span>${r.instructions}${o.length ? e`<ul class="comments__uploads" role="list">${o.map((e) => Ue(t, n, e))}</ul>` : i}<input class="comments__visually-hidden" id=${r.inputId} type="file" tabindex="-1" aria-hidden="true" ?multiple=${l} accept=${n.accept?.join(",") || i} data-comments-upload-input=${n.handle}><div class="comments__upload-row"><button ${y(t.control("secondaryButton", {
 		identify: "comments__upload-add",
 		attributes: {
 			type: "button",
@@ -725,17 +732,17 @@ function Be(t, n, r) {
 			"aria-invalid": t.errors[a] ? "true" : null,
 			hidden: c
 		}
-	}))}>${A("attach")}${Q(t, l ? "addFiles" : "addFile")}</button>${f ? e`<span class="comments__upload-limit" id=${u}>${f}</span>` : i}</div>${Y(t, a)}</div>`;
+	}))}>${j("attach")}${Z(t, l ? "addFiles" : "addFile")}</button>${f ? e`<span class="comments__upload-limit" id=${u}>${f}</span>` : i}</div>${J(t, a)}</div>`;
 }
-function Ve(t, n, r) {
-	let a = r.kind === "image" && r.preview, o = r.state === "uploading" ? Q(t, "uploading") : r.state === "failed" ? r.error ?? Q(t, "uploadFailed") : r.size ? ze(r.size) : "", s = {
+function Ue(t, n, r) {
+	let a = r.kind === "image" && r.preview, o = r.state === "uploading" ? Z(t, "uploading") : r.state === "failed" ? r.error ?? Z(t, "uploadFailed") : r.size ? Ve(r.size) : "", s = {
 		"data-comments-upload-field": n.handle,
 		"data-comments-upload": r.key
 	};
-	return e`<li class=${`comments__upload comments__upload--${a ? "image" : "file"} comments__upload--${r.state}`} aria-busy=${r.state === "uploading" ? "true" : i}>${a ? e`<img class="comments__upload-thumb" src=${r.preview} alt="">` : e`<span class="comments__upload-icon">${A("file")}</span>`}<span class="comments__upload-text"><span class="comments__upload-name">${r.filename}</span><span class="comments__upload-meta">${o}</span></span>${r.state === "failed" ? e`<button type="button" class="comments__upload-retry" data-comments-upload-action="retry" ${y(s)} aria-label=${T(Q(t, "retryUpload"), { name: r.filename })}>${A("retry")}</button>` : i}<button type="button" class="comments__upload-remove" data-comments-upload-action="remove" ${y(s)} aria-label=${T(Q(t, "removeFile"), { name: r.filename })}>${A("close")}</button></li>`;
+	return e`<li class=${`comments__upload comments__upload--${a ? "image" : "file"} comments__upload--${r.state}`} aria-busy=${r.state === "uploading" ? "true" : i}>${a ? e`<img class="comments__upload-thumb" src=${r.preview} alt="">` : e`<span class="comments__upload-icon">${j("file")}</span>`}<span class="comments__upload-text"><span class="comments__upload-name">${r.filename}</span><span class="comments__upload-meta">${o}</span></span>${r.state === "failed" ? e`<button type="button" class="comments__upload-retry" data-comments-upload-action="retry" ${y(s)} aria-label=${T(Z(t, "retryUpload"), { name: r.filename })}>${j("retry")}</button>` : i}<button type="button" class="comments__upload-remove" data-comments-upload-action="remove" ${y(s)} aria-label=${T(Z(t, "removeFile"), { name: r.filename })}>${j("close")}</button></li>`;
 }
 // packages/comments-browser/src/parts/gif.ts
-function He(e) {
+function We(e) {
 	return e.control("secondaryButton", {
 		identify: "comments__gif-button verbb-editor__button",
 		attributes: {
@@ -748,10 +755,10 @@ function He(e) {
 		}
 	});
 }
-function Ue(t) {
+function Ge(t) {
 	return e`<span aria-hidden="true">${t.labels.gif}</span>`;
 }
-function We(t) {
+function Ke(t) {
 	let n = t.gif;
 	return e`${n ? e`<figure class="comments__gif-preview"><img class="comments__gif-preview-image" src=${n.url} alt=${t.labels.gif} width=${n.width ?? i} height=${n.height ?? i}><button ${y(t.control("quietButton", {
 		identify: "comments__gif-remove",
@@ -762,7 +769,7 @@ function We(t) {
 	}))}>${t.labels.gifRemove}</button></figure>` : i}${t.gifOpen ? t.gifPanel ?? e`<div class="comments__gif-picker" id=${`${t.idPrefix}-gif-picker`} aria-busy=${t.gifFailed ? "false" : "true"}><p class="comments__gif-status" role="status">${t.gifFailed ? t.labels.gifUnavailable : i}</p><p class="comments__gif-attribution">${t.labels.gifPoweredBy}</p></div>` : i}`;
 }
 // packages/comments-browser/src/theme-config.ts
-var Ge = [
+var qe = [
 	"primaryButton",
 	"secondaryButton",
 	"quietButton",
@@ -773,7 +780,7 @@ var Ge = [
 	"radio",
 	"link",
 	"avatar"
-], Ke = {
+], Je = {
 	primaryButton: ["comments__button", "comments__button--primary"],
 	secondaryButton: ["comments__button", "comments__button--secondary"],
 	quietButton: ["comments__button", "comments__button--quiet"],
@@ -784,15 +791,15 @@ var Ge = [
 	radio: ["comments__radio"],
 	link: ["comments__link"],
 	avatar: ["comments__avatar"]
-}, qe = /^(class|title|aria-label|data-(?!comments-)[a-z0-9]+(-[a-z0-9]+)*)$/, $ = (e) => (typeof e == "string" ? e.split(/\s+/) : [...e ?? []]).filter(Boolean);
-function Je(e) {
-	return Ge.includes(e);
+}, Ye = /^(class|title|aria-label|data-(?!comments-)[a-z0-9]+(-[a-z0-9]+)*)$/, Q = (e) => (typeof e == "string" ? e.split(/\s+/) : [...e ?? []]).filter(Boolean);
+function Xe(e) {
+	return qe.includes(e);
 }
-function Ye(e, t = Ze) {
+function Ze(e, t = Qe) {
 	let n = {};
 	for (let r of e) if (r && typeof r == "object") for (let [e, i] of Object.entries(r)) {
-		if (!Je(e)) {
-			t(`Comments: themeConfig has no control called "${e}". It covers ${Ge.join(", ")}.`);
+		if (!Xe(e)) {
+			t(`Comments: themeConfig has no control called "${e}". It covers ${qe.join(", ")}.`);
 			continue;
 		}
 		if (!i || typeof i != "object" || Array.isArray(i)) {
@@ -802,7 +809,7 @@ function Ye(e, t = Ze) {
 		let r = i, a = n[e] ?? {}, o = { ...a.attributes }, s = r.attributes ?? {};
 		if (typeof s != "object" || Array.isArray(s)) t(`Comments: themeConfig's ${e}.attributes must be an object.`);
 		else {
-			for (let [n, r] of Object.entries(s)) qe.test(n) ? !((e) => typeof e == "string" || typeof e == "number" || typeof e == "boolean" || e === null)(r) && !(Array.isArray(r) && r.every((e) => typeof e == "string")) ? t(`Comments: themeConfig's ${e} "${n}" must be text, a number, true or false, or a list of classes.`) : o[n] = r : t(`Comments: themeConfig can't set "${n}" on ${e}. It sets class, title, aria-label and data-* attributes.`);
+			for (let [n, r] of Object.entries(s)) Ye.test(n) ? !((e) => typeof e == "string" || typeof e == "number" || typeof e == "boolean" || e === null)(r) && !(Array.isArray(r) && r.every((e) => typeof e == "string")) ? t(`Comments: themeConfig's ${e} "${n}" must be text, a number, true or false, or a list of classes.`) : o[n] = r : t(`Comments: themeConfig can't set "${n}" on ${e}. It sets class, title, aria-label and data-* attributes.`);
 			n[e] = {
 				resetClass: r.resetClass ?? a.resetClass,
 				attributes: o
@@ -811,13 +818,13 @@ function Ye(e, t = Ze) {
 	}
 	return n;
 }
-var Xe = /* @__PURE__ */ new Set();
-function Ze(e) {
-	!Xe.has(e) && typeof console < "u" && (Xe.add(e), console.warn(e));
+var $ = /* @__PURE__ */ new Set();
+function Qe(e) {
+	!$.has(e) && typeof console < "u" && ($.add(e), console.warn(e));
 }
-function Qe(e, t, n = {}) {
-	let r = e[t] ?? {}, i = [...$(n.identify), ...r.resetClass ? [] : [...Ke[t], ...$(n.style)]], a = {};
-	for (let [e, t] of Object.entries(r.attributes ?? {})) e === "class" ? i.push(...$(Array.isArray(t) ? t.map(String) : typeof t == "string" ? t : void 0)) : t === !0 ? a[e] = !0 : t !== !1 && t != null && (a[e] = Array.isArray(t) ? t.join(" ") : String(t));
+function $e(e, t, n = {}) {
+	let r = e[t] ?? {}, i = [...Q(n.identify), ...r.resetClass ? [] : [...Je[t], ...Q(n.style)]], a = {};
+	for (let [e, t] of Object.entries(r.attributes ?? {})) e === "class" ? i.push(...Q(Array.isArray(t) ? t.map(String) : typeof t == "string" ? t : void 0)) : t === !0 ? a[e] = !0 : t !== !1 && t != null && (a[e] = Array.isArray(t) ? t.join(" ") : String(t));
 	for (let [e, t] of Object.entries(n.attributes ?? {})) t === !0 ? a[e] = !0 : t === !1 || t == null ? delete a[e] : a[e] = String(t);
 	let o = [...new Set(i)];
 	return {
@@ -827,11 +834,11 @@ function Qe(e, t, n = {}) {
 	};
 }
 // packages/comments-browser/src/string-view.ts
-function $e(t) {
-	let { state: n } = t, r = ee(n.labels, t.labels), a = Ye([t.themeConfig]), o = t.instanceId ?? `comments-${n.conversation?.ownerId ?? 0}-${n.conversation?.siteId ?? 1}`, s = {
+function et(t) {
+	let { state: n } = t, r = w(n.labels, t.labels), a = Ze([t.themeConfig]), o = t.instanceId ?? `comments-${n.conversation?.ownerId ?? 0}-${n.conversation?.siteId ?? 1}`, s = {
 		...te(),
 		...t.ui
-	}, c = (e, t) => Qe(a, e, t), l = (t, n, a, o, s) => {
+	}, c = (e, t) => $e(a, e, t), l = (t, n, a, o, s) => {
 		if (!t) return o();
 		let l = {
 			labels: r,
@@ -871,17 +878,17 @@ function $e(t) {
 		part: (e, n, r, i) => l(t.parts?.[e], `"${e}" part`, n, r, i),
 		field: (e, n, r, i) => l(t.fields?.[n]?.[e], `"${n}" field's ${e}`, r, i),
 		fieldInputs: new Set(Object.keys(t.fields ?? {}).filter((e) => t.fields?.[e]?.input)),
-		reportDialog: Le,
+		reportDialog: ze,
 		form: (t) => {
-			let [n, r] = t.split(":"), i = et(u, n, r ?? null);
-			return e`<form class=${we(n)} data-comments-form=${n} ?data-comments-collapsible=${i.collapsible} novalidate>${Oe(i)}</form>`;
+			let [n, r] = t.split(":"), i = tt(u, n, r ?? null);
+			return e`<form class=${Ee(n)} data-comments-form=${n} ?data-comments-collapsible=${i.collapsible} novalidate>${Ae(i)}</form>`;
 		},
 		actions: () => ({}),
 		formFields: (e) => (e === "reply" ? n.viewerEditor?.fields.reply : n.viewerEditor?.fields.comment) ?? []
 	};
 	return u;
 }
-function et(t, n, r) {
+function tt(t, n, r) {
 	let { state: i, labels: a } = t, o = i.viewer, s = i.viewerEditor?.guest, c = (r ? i.comments[r]?.author?.name : null) ?? a.guest, l = !(!o || o.isGuest), u = {
 		mode: n,
 		idPrefix: `${t.instanceId}-${n}-${r ?? "new"}`,
@@ -902,7 +909,7 @@ function et(t, n, r) {
 		values: {},
 		setValue: () => void 0,
 		uploads: {},
-		fileTray: Be,
+		fileTray: He,
 		avatars: i.conversation?.showAvatars !== !1,
 		collapsible: n === "create" && l,
 		collapsed: n === "create" && l,
@@ -933,17 +940,17 @@ function et(t, n, r) {
 		}
 	};
 	return u.slots = {
-		postingAs: e`<p class="comments__posting-as" data-comments-slot="header">${je(u)}</p>`,
-		guestFields: e`<fieldset class="comments__guest-fields" data-comments-slot="header">${Me(u)}</fieldset>`,
-		fieldsAbove: e`<div class="comments__editor-fields comments__editor-fields--above" data-comments-slot="above">${Ne(u, "above")}</div>`,
-		formFields: e`<div class="comments__editor-fields" data-comments-slot="footer">${Ne(u, "below")}</div>`,
-		cancel: e`<button ${tt(u)}>${a.cancel}</button>`,
+		postingAs: e`<p class="comments__posting-as" data-comments-slot="header">${Ne(u)}</p>`,
+		guestFields: e`<fieldset class="comments__guest-fields" data-comments-slot="header">${Pe(u)}</fieldset>`,
+		fieldsAbove: e`<div class="comments__editor-fields comments__editor-fields--above" data-comments-slot="above">${Fe(u, "above")}</div>`,
+		formFields: e`<div class="comments__editor-fields" data-comments-slot="footer">${Fe(u, "below")}</div>`,
+		cancel: e`<button ${nt(u)}>${a.cancel}</button>`,
 		editor: "",
-		gifButton: e`<button ${y(He(u))}>${Ue(u)}</button>`,
-		gifArea: e`<div class="comments__gif-area" data-comments-slot="footer">${We(u)}</div>`
+		gifButton: e`<button ${y(We(u))}>${Ge(u)}</button>`,
+		gifArea: e`<div class="comments__gif-area" data-comments-slot="footer">${Ke(u)}</div>`
 	}, u;
 }
-function tt(e) {
+function nt(e) {
 	return y(e.control("secondaryButton", {
 		identify: "comments__cancel verbb-editor__button",
 		attributes: {
@@ -954,8 +961,8 @@ function tt(e) {
 	}));
 }
 // src/web/assets/cp/src/comment-fields.ts
-var nt = "Has anyone styled the thread with Tailwind? The web starter does it with the stable class names.";
-function rt(e, t) {
+var rt = "Has anyone styled the thread with Tailwind? The web starter does it with the stable class names.";
+function it(e, t) {
 	let n = e.options.map((e) => e.label);
 	switch (e.type) {
 		case "number": return {
@@ -1013,7 +1020,7 @@ function rt(e, t) {
 		};
 	}
 }
-function it(e, t, n) {
+function at(e, t, n) {
 	let r = {
 		isGuest: !1,
 		hasSession: !0,
@@ -1083,14 +1090,14 @@ function it(e, t, n) {
 		unavailable: []
 	};
 }
-function at(e) {
+function ot(e) {
 	let t = e.attachShadow({ mode: "open" }), n = new CSSStyleSheet();
 	return n.replaceSync(`${l}\n:host { display: block; }\n.preview { pointer-events: none; }`), t.adoptedStyleSheets = [n], t;
 }
-function ot(n) {
+function st(n) {
 	let r = JSON.parse(n.querySelector("[data-comments-field-rows]")?.textContent ?? "[]"), i = JSON.parse(n.querySelector("[data-comments-field-labels]")?.textContent ?? "{}"), a = n.dataset.photoUrl ?? "", o = n.querySelector("[data-comments-form-preview]"), s = n.querySelector("[data-comments-card-preview]");
 	if (!o || !s) return;
-	let c = at(o), l = at(s), u = n.closest("form")?.querySelector("input[name=\"settings[fieldLayout]\"]"), d = () => {
+	let c = ot(o), l = ot(s), u = n.closest("form")?.querySelector("input[name=\"settings[fieldLayout]\"]"), d = () => {
 		let e = [], t = {}, n = /* @__PURE__ */ new Set(), r = !1;
 		try {
 			let i = JSON.parse(u?.value ?? "{}");
@@ -1112,11 +1119,11 @@ function ot(n) {
 				].includes(o.width[e.uid] ?? 100) ? o.width[e.uid] : 100,
 				formPosition: o.above.has(e.uid) ? "above" : "below"
 			} : {}
-		})), m = new Map(u.map((e) => [e, r.find((t) => t.description?.handle === e.handle).uid])), h = et($e({
-			state: it(u, null, i),
+		})), m = new Map(u.map((e) => [e, r.find((t) => t.description?.handle === e.handle).uid])), h = tt(et({
+			state: at(u, null, i),
 			instanceId: "preview"
 		}), "create", null);
-		h.collapsed = !1, t(e`<section class="comments preview" data-comments-root data-comments-theme="light"><form class=${we("create")} novalidate>${Oe(h)}</form></section>`, c);
+		h.collapsed = !1, t(e`<section class="comments preview" data-comments-root data-comments-theme="light"><form class=${Ee("create")} novalidate>${Ae(h)}</form></section>`, c);
 		let g = [];
 		for (let e of u) {
 			let t = p(m.get(e));
@@ -1125,7 +1132,7 @@ function ot(n) {
 				label: e.label,
 				type: e.type,
 				placement: t,
-				...rt(e, a)
+				...it(e, a)
 			});
 		}
 		let _ = {
@@ -1136,7 +1143,7 @@ function ot(n) {
 			content: {
 				format: "plain",
 				html: null,
-				text: nt,
+				text: rt,
 				gifUrl: null
 			},
 			author: {
@@ -1165,11 +1172,11 @@ function ot(n) {
 				items: [],
 				next: null
 			}
-		}, v = $e({
-			state: it(u, _, i),
+		}, v = et({
+			state: at(u, _, i),
 			instanceId: "preview"
 		});
-		t(e`<section class="comments preview" data-comments-root data-comments-theme="light"><ol class="comments__list">${me(v, _)}</ol></section>`, l);
+		t(e`<section class="comments preview" data-comments-root data-comments-theme="light"><ol class="comments__list">${I(v, _)}</ol></section>`, l);
 		let y = [];
 		for (let e of r) {
 			let t = n.querySelector(`[data-comments-shown-row="${e.uid}"]`), r = f(e.uid);
@@ -1188,6 +1195,6 @@ function ot(n) {
 		attributes: !0
 	}), m();
 }
-document.querySelectorAll("[data-comments-field-settings]").forEach(ot);
+document.querySelectorAll("[data-comments-field-settings]").forEach(st);
 
 //# sourceMappingURL=comment-fields.js.map

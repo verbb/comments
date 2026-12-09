@@ -154,7 +154,7 @@ Comments' row and your button sit in a plain `div`, so they need a little CSS to
 
 Reload a post. Each comment now has **Copy link** at the end of its row of actions, in the same style as **Reply**. Press it, and "Link copied." appears at the foot of the thread. Paste the link into a new tab, and the page opens with that comment highlighted.
 
-Comments don't show their actions while they're waiting for a moderator's decision, so a held comment has no **Copy link** either. That's Comments deciding not to draw the part at all, which an override can't change.
+While a comment is waiting for a moderator's decision, Comments doesn't draw the `actions` part for it, and an override can't change that, so a held comment has no **Copy link** either. Its author still gets **Edit** and **Delete** in Comments' own **···** menu.
 
 ## Using a Custom Element for Avatars
 

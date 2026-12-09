@@ -4,6 +4,7 @@
 
 ### Fixed
 - Fix a rich comment holding only an uploaded image, with no text or alt text, being refused with "Write something first."
+- Fix the thread drawing no **Edit** or **Delete** on an author's own comment while it's waiting for approval.
 
 ## 4.2.1 - 2026-12-04
 

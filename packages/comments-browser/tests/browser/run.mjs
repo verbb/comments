@@ -510,12 +510,16 @@ async function ownComments() {
     const t = await open({
         server: {
             permissions: (uid) => (uid === 'c1' ? { canEdit: true, canDelete: true, isAuthor: true } : {}),
-            extraComments: [comment('mine', { state: 'pending', author: { name: 'Aroha Ngata', initials: 'AN', avatarUrl: null, avatarTone: 6, isGuest: false, badges: [], score: null } })],
+            extraComments: [comment('mine', { state: 'pending', author: { name: 'Aroha Ngata', initials: 'AN', avatarUrl: null, avatarTone: 6, isGuest: false, badges: [], score: null }, viewer: permissions({ canReply: false, canVote: false, canReport: false, canEdit: true, canDelete: true, isAuthor: true }) })],
         },
     });
     const { page, api } = t;
 
     check('SD-44: the author sees their own pending comment with its waiting note', (await page.locator(`${root} [data-comments-comment-uid="mine"] .comments__review-label`).textContent()).includes('Waiting for approval'));
+    await page.locator(`${root} .comments__menu-toggle[data-comments-comment-uid="mine"]`).click();
+    await actions(page, 'edit', 'mine').waitFor({ timeout: 2000 }).catch(() => undefined);
+    check('waiting comment: its author has Edit and Delete in its menu, with no votes or Copy link', await actions(page, 'edit', 'mine').count() === 1 && await actions(page, 'delete', 'mine').count() === 1 && await actions(page, 'copy-link', 'mine').count() === 0 && await actions(page, 'vote', 'mine').count() === 0);
+    await page.locator(`${root} .comments__menu-toggle[data-comments-comment-uid="mine"]`).click();
 
     await page.locator(`${root} .comments__menu-toggle[data-comments-comment-uid="c1"]`).click();
     await page.locator(`${root} [data-comments-action="edit"][data-comments-comment-uid="c1"]`).click();

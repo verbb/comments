@@ -179,10 +179,17 @@ function content(view, comment) {
 function fieldDetails(view, comment) {
     return detailFields(view, comment, partData(view, comment));
 }
+/** Whether a comment is waiting for a decision, so nobody else can see it yet. */
+function isWaiting(comment) {
+    return comment.state !== 'approved' && comment.state !== 'reported';
+}
 function actions(view, comment) {
-    // Comments waiting for a decision only have the review strip's decisions.
-    if (comment.state !== 'approved' && comment.state !== 'reported') {
-        return nothing;
+    // Comments waiting for a decision have the review strip's decisions, and their author's own Edit
+    // and Delete. Those are drawn without the `actions` part, since a site's override of it is written
+    // for comments everyone can see, with votes and Reply.
+    if (isWaiting(comment)) {
+        const permissions = permissionsOf(view, comment.uid);
+        return permissions?.canEdit || permissions?.canDelete ? defaultActions(view, comment) : nothing;
     }
     return view.part('actions', partData(view, comment), () => defaultActions(view, comment));
 }
@@ -190,7 +197,9 @@ function defaultActions(view, comment) {
     const { labels } = view;
     const permissions = permissionsOf(view, comment.uid);
     const mode = view.state.conversation?.interactionMode ?? 'like';
-    const interaction = mode === 'none' ? null : comment.interaction;
+    const waiting = isWaiting(comment);
+    // A waiting comment can't be voted on or linked to, so it has neither.
+    const interaction = mode === 'none' || waiting ? null : comment.interaction;
     const pending = view.ui.pendingVotes.has(comment.uid) ? view.ui.pendingVotes.get(comment.uid) : undefined;
     const current = pending !== undefined ? pending : permissions?.vote ?? null;
     // Shown before the server answers, so a like responds at once.
@@ -201,7 +210,7 @@ function defaultActions(view, comment) {
     const updown = mode === 'updown';
     const moderation = moderationOf(view, comment);
     const menuModeration = comment.state === 'approved' && !moderation?.openReportCount ? moderation?.actions ?? [] : [];
-    const canCopy = Boolean(comment.permalink);
+    const canCopy = !waiting && Boolean(comment.permalink);
     const canReport = Boolean(permissions?.canReport && !permissions.reported);
     const hasMenu = canCopy || permissions?.canEdit || permissions?.canDelete || canReport || menuModeration.length > 0;
     const anchor = anchorOf(comment);

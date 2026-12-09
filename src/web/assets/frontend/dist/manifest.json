@@ -6,7 +6,7 @@
     "isDynamicEntry": true
   },
   "../../../../packages/comments-browser/dist/form-controller.js": {
-    "file": "js/chunks/form-controller-BhnHw-np.js",
+    "file": "js/chunks/form-controller-CxTup_SP.js",
     "name": "form-controller",
     "src": "../../../../packages/comments-browser/dist/form-controller.js",
     "isDynamicEntry": true,
@@ -20,7 +20,7 @@
     ]
   },
   "../../../../packages/comments-browser/dist/gif-picker.js": {
-    "file": "js/chunks/gif-picker-D5CyKLuy.js",
+    "file": "js/chunks/gif-picker-B0w7rERH.js",
     "name": "gif-picker",
     "src": "../../../../packages/comments-browser/dist/gif-picker.js",
     "isDynamicEntry": true,
@@ -29,7 +29,7 @@
     ]
   },
   "../../../../packages/comments-browser/dist/parts/report.js": {
-    "file": "js/chunks/report-CSDLOzO8.js",
+    "file": "js/chunks/report-Le5LyASt.js",
     "name": "report",
     "src": "../../../../packages/comments-browser/dist/parts/report.js",
     "isDynamicEntry": true,
@@ -38,7 +38,7 @@
     ]
   },
   "../../../../packages/comments-browser/dist/threads.js": {
-    "file": "js/chunks/threads-CrlzKQFE.js",
+    "file": "js/chunks/threads-43MT5cXu.js",
     "name": "threads",
     "src": "../../../../packages/comments-browser/dist/threads.js",
     "isDynamicEntry": true,
@@ -49,7 +49,7 @@
     ]
   },
   "../../../../packages/comments-browser/dist/uploads.js": {
-    "file": "js/chunks/uploads-Dm2ivIQC.js",
+    "file": "js/chunks/uploads-Cg7w44wX.js",
     "name": "uploads",
     "src": "../../../../packages/comments-browser/dist/uploads.js",
     "isDynamicEntry": true,

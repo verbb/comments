@@ -163,6 +163,31 @@ describe('a comment', () => {
         expect(count(html.slice(html.indexOf('data-comments-comment-uid="mine"')), /data-comments-action="vote"/)).toBe(0);
     });
 
+    it('gives its author Edit and Delete on their own waiting comment, and nothing else, without the actions part', async () => {
+        const pending = comment({ uid: 'mine', state: 'pending' });
+        const held = comment({ uid: 'h1', state: 'held', moderation: { reviewLabel: 'Held · Pre-moderation', openReportCount: 0, actions: ['approve', 'spam', 'remove'] } });
+        const override = vi.fn(() => 'overridden');
+        const html = draw({
+            state: await threadState({
+                comments: [comment({ uid: 'c1' })],
+                extraComments: [pending, held],
+                permissions: { c1: permissions(), mine: permissions({ isAuthor: true, canReply: false, canVote: false, canEdit: true, canDelete: true }), h1: permissions({ canReply: false, canVote: false }) },
+            }),
+            parts: { actions: override },
+        });
+        const mine = html.slice(html.indexOf('<li class="comments__comment comments__comment--pending"'), html.indexOf('<li class="comments__comment comments__comment--held"'));
+        const others = html.slice(html.indexOf('<li class="comments__comment comments__comment--held"'));
+
+        expect(mine).toContain('<details class="comments__menu">');
+        expect(mine).toMatch(/data-comments-action="edit" data-comments-comment-uid="mine"[^>]*>Edit</);
+        expect(mine).toMatch(/data-comments-action="delete" data-comments-comment-uid="mine"[^>]*>Delete</);
+        expect(mine).not.toContain('data-comments-action="copy-link"');
+        expect(mine).not.toContain('comments__interactions');
+        expect(mine).not.toContain('overridden');
+        expect(others).not.toContain('comments__actions');
+        expect(override.mock.calls.map((call) => ((call as unknown[])[0] as Record<string, any>).comment.uid)).toEqual(['c1']);
+    });
+
     it('gives moderators held and reported comments with decisions, the first one primary', async () => {
         const held = comment({ uid: 'h1', state: 'held', moderation: { reviewLabel: 'Held · Pre-moderation', openReportCount: 0, actions: ['approve', 'spam', 'remove'] } });
         const reported = comment({ uid: 'r1', state: 'reported', moderation: { reviewLabel: 'Reported once', openReportCount: 1, actions: ['keep', 'remove', 'spam'] } });
