@@ -48,7 +48,7 @@ The element ID this comment was made on (Entry, Asset, etc).
 
 **Type:** `int|null`
 
-The site ID of the element this comment was made on.
+The site ID of the element this comment was made on. A comment saved without one, such as from a Feed Me import, takes the comment's own site.
 :::
 
 ::: reference

@@ -2385,6 +2385,13 @@ class Comment extends Element
 
     private function _prepareCanonicalRelations(bool $isNew): void
     {
+        // Feed Me's Comment element type, and code saving a comment as Comments 3 allowed, give only the
+        // comment's own site. A comment is made on its owner's site, as the site's form makes it, so
+        // that's the conversation it joins, when the owner is on that site.
+        if ($this->ownerId && !$this->ownerSiteId && $this->siteId && Craft::$app->getElements()->getElementById((int)$this->ownerId, null, (int)$this->siteId)) {
+            $this->ownerSiteId = (int)$this->siteId;
+        }
+
         if (!$this->ownerId || !$this->ownerSiteId) {
             return;
         }
@@ -2418,6 +2425,11 @@ class Comment extends Element
             $this->rootId = (int)($parent->rootId ?: $parent->id);
             $this->depth = (int)$parent->depth + 1;
         } elseif ($isNew) {
+            $this->depth = 0;
+        } elseif ($this->id && !$this->parentId && $this->depth === null && (!$this->rootId || (int)$this->rootId === (int)$this->id)) {
+            // Saved before it had a conversation, so it was never placed in the hierarchy, though `afterSave()` gave it
+            // itself as its root. It joins it as a top-level comment, as it was shown.
+            $this->rootId = (int)$this->id;
             $this->depth = 0;
         }
 
