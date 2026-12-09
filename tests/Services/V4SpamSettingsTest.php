@@ -6,6 +6,8 @@ use craft\helpers\Json;
 use Tests\Support\Fixtures\CommentsFixtureFactory;
 use verbb\comments\Comments;
 use verbb\comments\elements\Comment;
+use verbb\comments\enums\AuthoringMode;
+use verbb\comments\enums\ContentFormat;
 use verbb\comments\enums\HeldReason;
 use verbb\comments\enums\ModerationState;
 use verbb\comments\exceptions\CommentValidationException;
@@ -243,6 +245,28 @@ it('holds a comment with more links than Maximum Links allows', function() {
     $settings->maxLinks = null;
 
     expect(spamState(spamPost($entry, ['userId' => $member->id, 'content' => 'https://a.test https://b.test https://c.test']))['moderationState'])->toBe(ModerationState::Approved->value);
+});
+
+it('counts the links in a rich comment, whatever their text', function() {
+    $settings = Comments::$plugin->getSettings();
+    $entry = CommentsFixtureFactory::entry('Rich link limit');
+    $member = CommentsFixtureFactory::user('richLinkLimit');
+    $settings->authoringMode = AuthoringMode::Rich->value;
+    $settings->maxLinks = 1;
+    $link = fn(string $text, string $href) => ['type' => 'text', 'text' => $text, 'marks' => [['type' => 'link', 'attrs' => ['href' => $href]]]];
+    $rich = fn(array ...$inline) => spamPost($entry, [
+        'userId' => $member->id,
+        'contentFormat' => ContentFormat::Rich,
+        'content' => Json::encode(['type' => 'doc', 'content' => [['type' => 'paragraph', 'content' => $inline]]]),
+    ]);
+
+    $one = $rich(['type' => 'text', 'text' => 'Read '], $link('this', 'https://one.test'));
+    $two = $rich(['type' => 'text', 'text' => 'Read '], $link('this', 'https://one.test'), ['type' => 'text', 'text' => ' and '], $link('that', 'https://two.test'));
+    $written = $rich(['type' => 'text', 'text' => 'Read '], $link('https://one.test', 'https://one.test'));
+
+    expect(spamState($one))->toBe(['moderationState' => ModerationState::Approved->value, 'heldReason' => null])
+        ->and(spamState($two))->toBe(['moderationState' => ModerationState::Pending->value, 'heldReason' => HeldReason::Links->value])
+        ->and(spamState($written))->toBe(['moderationState' => ModerationState::Approved->value, 'heldReason' => null]);
 });
 
 it('refuses guests at a blocked email domain or one of its subdomains', function() {

@@ -37,7 +37,7 @@ class Security extends Component
         }
 
         // A comment with more links than the site allows is held in the same way.
-        if (is_numeric($settings->maxLinks) && $this->countLinks((string)$comment->comment) > (int)$settings->maxLinks) {
+        if (is_numeric($settings->maxLinks) && $this->countLinks($this->_linkContent($comment)) > (int)$settings->maxLinks) {
             $wasHeldFor = $comment->moderationState === ModerationState::Pending->value ? HeldReason::tryFrom((string)$comment->heldReason) : null;
 
             $comment->status = Comment::STATUS_PENDING;
@@ -139,6 +139,24 @@ class Security extends Component
         }
 
         return mb_strlen((string)$comment->getComment());
+    }
+
+    /**
+     * What `countLinks()` reads. A rich comment's plain text keeps a link's text but not its address, so
+     * its document is rendered to HTML, where each link is an anchor. Rendered without a context, mentions,
+     * images and attachments become text or are left out, so they aren't counted as links.
+     */
+    private function _linkContent(Comment $comment): string
+    {
+        if ($comment->isEditorContent() && $comment->bodyContent) {
+            try {
+                return RichText::from($comment->bodyContent)->toHtml();
+            } catch (Throwable) {
+                // A document that can't be read is counted as its text.
+            }
+        }
+
+        return (string)$comment->comment;
     }
 
     private function _findInElementContent(Comment $comment, ?string $rules): bool
