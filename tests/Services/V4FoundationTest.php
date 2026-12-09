@@ -1,5 +1,6 @@
 <?php
 use craft\db\Query;
+use craft\helpers\Db;
 use Tests\Support\Fixtures\CommentsFixtureFactory;
 use verbb\comments\Comments;
 use verbb\comments\enums\CommentSort;
@@ -8,6 +9,8 @@ use verbb\comments\enums\ModerationState;
 use verbb\comments\enums\SubscriptionType;
 use verbb\comments\gql\arguments\CommentArguments;
 use verbb\comments\migrations\m400000_000015_moved_reply_subscriptions;
+
+use verbb\comments\migrations\m400000_000017_moderation_queue_index;
 use verbb\comments\models\CommentSubmission;
 
 it('installs the canonical v4 prepare schema', function() {
@@ -39,6 +42,33 @@ it('installs the canonical v4 prepare schema', function() {
     expect(Craft::$app->getDb()->columnExists('{{%comments_comments}}', 'moderationState'))->toBeTrue();
     expect(Craft::$app->getDb()->columnExists('{{%comments_comments}}', 'threadOrdinal'))->toBeFalse();
     expect(property_exists(\verbb\comments\models\Settings::class, 'structureUid'))->toBeFalse();
+});
+
+it('indexes the moderation queue counts, including on installs from before the index', function() {
+    $db = Craft::$app->getDb();
+    $table = '{{%comments_comments}}';
+    $columns = ['moderationState', 'authorRemovedAt'];
+    $index = Db::findIndex($table, $columns);
+
+    expect($index)->not->toBeNull();
+
+    // The migration echoes its steps.
+    ob_start();
+
+    try {
+        $db->createCommand()->dropIndex($index, $table)->execute();
+        (new m400000_000017_moderation_queue_index(['db' => $db]))->safeUp();
+        $restored = Db::findIndex($table, $columns);
+    } finally {
+        ob_end_clean();
+
+        // Never leave the suite's database without the index for later tests.
+        if (!Db::findIndex($table, $columns)) {
+            $db->createCommand()->createIndex($db->getIndexName(), $table, $columns)->execute();
+        }
+    }
+
+    expect($restored)->not->toBeNull();
 });
 
 it('does not expose retired Craft Structure filters in the GraphQL comment query', function() {

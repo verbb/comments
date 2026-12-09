@@ -191,6 +191,8 @@ class m400000_000001_prepare extends Migration
         $this->createIndexIfMissing($table, ['conversationId', 'rootId', 'moderationState', 'commentDate', 'id']);
         $this->createIndexIfMissing($table, ['conversationId', 'moderationState', 'commentDate', 'id']);
         $this->createIndexIfMissing($table, ['identityId', 'moderationState', 'commentDate', 'id']);
+        // The moderation queue's counts, shown on every control panel page for moderators.
+        $this->createIndexIfMissing($table, ['moderationState', 'authorRemovedAt']);
         $this->createIndexIfMissing($table, 'parentId');
         $this->createIndexIfMissing($table, 'rootId');
 

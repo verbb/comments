@@ -145,7 +145,7 @@ class Comments extends Plugin
 
     public bool $hasCpSection = true;
     public bool $hasCpSettings = true;
-    public string $schemaVersion = '4.0.13';
+    public string $schemaVersion = '4.0.14';
     public string $minVersionRequired = '1.9.2';
 
     // How many GraphQL requests are running, for the guard on relations to comments.
