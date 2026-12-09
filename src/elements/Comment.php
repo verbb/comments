@@ -510,6 +510,8 @@ class Comment extends Element
 
     private ?string $_editorError = null;
     private ?string $_renderedBodyHtml = null;
+    // Attachments looked up for this comment by another comment from the same query, used once.
+    private ?array $_primedAssetIds = null;
 
     private ElementInterface|false|null $_owner = null;
     private ?User $_author = null;
@@ -885,7 +887,7 @@ class Comment extends Element
         $html = \verbb\editor\Editor::getInstance()->getDocuments()->toHtml(
             RichText::from($decoded),
             EditorContexts::forComment($this),
-            associatedAssetIds: Comments::$plugin->getCommentAssets()->getAssetIdsForComment((int)$this->id),
+            associatedAssetIds: $this->_associatedAssetIds(),
         );
 
         return Template::raw($html);
@@ -2173,6 +2175,46 @@ class Comment extends Element
         }
 
         return false;
+    }
+
+    /**
+     * The attachments recorded against this comment, for rendering it. A list of comments fetched together,
+     * such as a GraphQL `comments` query or a template's loop, looks them up for all its rich comments the
+     * first time one is rendered, rather than once per comment.
+     */
+    private function _associatedAssetIds(): array
+    {
+        if ($this->_primedAssetIds !== null) {
+            $assetIds = $this->_primedAssetIds;
+            $this->_primedAssetIds = null;
+
+            return $assetIds;
+        }
+
+        $others = array_filter(
+            $this->elementQueryResult ?? [],
+            fn($comment): bool => $comment instanceof self
+                && $comment !== $this
+                && $comment->id
+                && $comment->_primedAssetIds === null
+                && $comment->isEditorContent()
+                && $comment->bodyContent,
+        );
+
+        if (!$others) {
+            return Comments::$plugin->getCommentAssets()->getAssetIdsForComment((int)$this->id);
+        }
+
+        $assetIds = Comments::$plugin->getCommentAssets()->getAssetIdsForComments(array_merge(
+            [(int)$this->id],
+            array_map(fn(self $comment): int => (int)$comment->id, $others),
+        ));
+
+        foreach ($others as $comment) {
+            $comment->_primedAssetIds = $assetIds[(int)$comment->id] ?? [];
+        }
+
+        return $assetIds[(int)$this->id] ?? [];
     }
 
     private function _rebuildConversationAggregates(): void

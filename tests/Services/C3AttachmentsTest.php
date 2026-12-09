@@ -894,3 +894,67 @@ it('checks the Attachment Subfolder’s Twig as the settings are saved', functio
         expect($settings->getErrors('attachmentSubpath'))->toBe([]);
     }
 });
+
+it('looks up attachments once for a list of rich comments, each with its own images', function() {
+    [$filesystem, $volume, $path] = c3AttachmentVolume();
+    $admin = Craft::$app->getUser()->getIdentity();
+
+    try {
+        $settings = Comments::$plugin->getSettings();
+        $settings->requireModeration = false;
+        c3TemporaryUpload((int)$volume->id);
+        $settings->attachmentExtensions = ['png', 'txt'];
+        EditorContexts::refresh();
+        $entry = \Tests\Support\Fixtures\CommentsFixtureFactory::entry('C3 list of rich comments');
+        $author = c3RichMember('c3-list-author');
+        Craft::$app->getUser()->setIdentity($author);
+        $image = c3ImageUpload();
+        $plainDocument = json_encode([['type' => 'paragraph', 'content' => [['type' => 'text', 'text' => 'No image here']]]], JSON_THROW_ON_ERROR);
+
+        foreach ([c3RichDocument((int)$image['id'], text: 'With an image'), $plainDocument, $plainDocument, $plainDocument] as $content) {
+            Comments::$plugin->getComments()->create(new \verbb\comments\models\CommentSubmission([
+                'ownerId' => (int)$entry->id,
+                'siteId' => (int)$entry->siteId,
+                'content' => $content,
+                'contentFormat' => \verbb\comments\enums\ContentFormat::Rich,
+                'userId' => (int)$author->id,
+            ]));
+        }
+
+        // The last comment's document points at the first comment's image without it being attached, so it only
+        // renders if the batch hands one comment's attachments to another.
+        $created = Comment::find()->ownerId($entry->id)->status(null)->orderBy(['elements.id' => SORT_ASC])->ids();
+        Craft::$app->getDb()->createCommand()->update('{{%comments_comments}}', [
+            'content' => c3RichDocument((int)$image['id'], text: 'Borrowed image'),
+        ], ['id' => $created[3]])->execute();
+
+        // As a template's loop or a GraphQL `comments` query renders them.
+        $comments = Comment::find()->ownerId($entry->id)->status(null)->orderBy(['elements.id' => SORT_ASC])->all();
+        $profile = \Tests\Support\Performance\QueryProfiler::profile(static fn() => array_map(
+            static fn(Comment $comment): string => (string)$comment->getRenderedBodyHtml(),
+            $comments,
+        ));
+        $assetLookups = array_sum(array_filter(
+            $profile['patterns'],
+            static fn(string $query): bool => str_contains($query, 'comments_assets'),
+            ARRAY_FILTER_USE_KEY,
+        ));
+
+        expect($comments)->toHaveCount(4)
+            ->and($assetLookups)->toBe(1);
+
+        // The batch gives each comment its own attachments, and rendering it again looks them up afresh.
+        $html = array_map(static fn(Comment $comment): string => (string)$comment->getRenderedBodyHtml(), $comments);
+
+        expect($html[0])->toContain('<img')
+            ->and($html[1])->toContain('No image here')
+            ->and($html[1])->not->toContain('<img')
+            ->and($html[3])->toContain('Borrowed image')
+            ->and($html[3])->not->toContain('<img');
+    } finally {
+        Craft::$app->getUser()->setIdentity($admin);
+        Craft::$app->getVolumes()->deleteVolume($volume);
+        Craft::$app->getFs()->removeFilesystem($filesystem);
+        craft\helpers\FileHelper::removeDirectory($path);
+    }
+});
