@@ -62,13 +62,15 @@ class ConversationType
 
         $summary = $conversations->getSummaryForOwner($ownerId, $siteId);
         $mode = $settings->resolveInteractionMode();
+        // Closed by hand or by the owner's age, as the data API's `status` says.
+        $open = $config->isCommentingEnabled() && !Comments::$plugin->getComments()->checkExpired($owner);
 
         return [
             'ownerId' => $ownerId,
             'siteId' => $siteId,
             'commentCount' => $summary?->commentCount ?? 0,
             'lastActivityAt' => $summary?->lastActivityAt ? DateTimeHelper::toDateTime($summary->lastActivityAt) : null,
-            'open' => $config->isCommentingEnabled(),
+            'open' => $open,
             'interactionMode' => $mode->value,
             'maxLength' => $settings->securityMaxLength ? (int)$settings->securityMaxLength : null,
             'guestPolicy' => [
@@ -84,23 +86,28 @@ class ConversationType
             ],
             'reportReasons' => $settings->allowFlagging ? Frontend::reportReasons() : [],
             // Only worked out when asked for, as it looks at the person making the request.
-            'viewer' => static fn(): array => self::_viewer($owner),
+            'viewer' => static fn(): array => self::_viewer($owner, $open),
         ];
     }
 
-    private static function _viewer(ElementInterface $owner): array
+    /**
+     * Someone blocked from the discussion can't post, vote or report in it, and a closed one takes no
+     * votes, though harmful content can still be reported, the same as the data API's `viewer` (SD-45).
+     */
+    private static function _viewer(ElementInterface $owner, bool $open): array
     {
         $settings = Comments::$plugin->getSettings();
         $user = Comments::$plugin->getService()->getUser();
         $isGuest = !$user instanceof User;
         $mode = $settings->resolveInteractionMode();
+        $blocked = Comments::$plugin->getComments()->isRequestBlocked((int)$owner->id, (int)$owner->siteId);
 
         return [
             'isGuest' => $isGuest,
             // The same answer the thread gives, from closing dates to guests and the per-person limit.
-            'canComment' => (bool)$settings->commentingAvailable($owner)['permission'],
-            'canVote' => $mode->isEnabled() && (!$isGuest || $settings->allowGuestVoting),
-            'canReport' => $settings->allowFlagging && (!$isGuest || $settings->allowGuestFlagging),
+            'canComment' => !$blocked && $settings->commentingAvailable($owner)['permission'],
+            'canVote' => !$blocked && $open && $mode->isEnabled() && (!$isGuest || $settings->allowGuestVoting),
+            'canReport' => !$blocked && $settings->allowFlagging && (!$isGuest || $settings->allowGuestFlagging),
         ];
     }
 

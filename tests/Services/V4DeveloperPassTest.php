@@ -418,6 +418,39 @@ it('describes a conversation’s rules and what the person asking can do there',
     expect($off['data']['commentConversation']['reportReasons'])->toBe([]);
 });
 
+it('says a conversation closed by its owner’s age is closed, and what a blocked member can’t do there', function() {
+    $settings = Comments::$plugin->getSettings();
+    $settings->interactionMode = InteractionMode::Like->value;
+    $settings->allowFlagging = true;
+    $settings->autoCloseDays = 1;
+    $aged = CommentsFixtureFactory::entry('DX auto-closed owner');
+    $aged->postDate = new DateTime('-3 days');
+    Craft::$app->getElements()->saveElement($aged, false);
+    $closed = CommentsFixtureFactory::entry('DX closed owner');
+    Comments::$plugin->getConversations()->setClosed((int)$closed->id, (int)$closed->siteId, true);
+    $open = CommentsFixtureFactory::entry('DX open owner');
+    Comments::$plugin->getConversations()->clearCaches();
+    $member = dxUser('Bo', 'Blocked');
+    $ask = static fn(Entry $entry): ?array => dxGql(['comments:read'], "{ commentConversation(ownerId: {$entry->id}, siteId: {$entry->siteId}) { open viewer { canComment canVote canReport } } }", true)['data']['commentConversation'] ?? null;
+
+    Craft::$app->getUser()->setIdentity($member);
+    $asAged = $ask($aged);
+    $asClosed = $ask($closed);
+    $beforeBlock = $ask($open);
+
+    Comments::$plugin->getModeration()->blockIdentity((int)Comments::$plugin->getIdentities()->getOrCreateForUser($member)->id);
+    Comments::$plugin->getConversations()->clearCommentingCache();
+    $asBlocked = $ask($open);
+
+    // Reporting stays open in a closed conversation, for harmful content.
+    $closedAnswer = ['open' => false, 'viewer' => ['canComment' => false, 'canVote' => false, 'canReport' => true]];
+
+    expect($asAged)->toBe($closedAnswer)
+        ->and($asClosed)->toBe($closedAnswer)
+        ->and($beforeBlock)->toBe(['open' => true, 'viewer' => ['canComment' => true, 'canVote' => true, 'canReport' => true]])
+        ->and($asBlocked)->toBe(['open' => true, 'viewer' => ['canComment' => false, 'canVote' => false, 'canReport' => false]]);
+});
+
 it('never serves one person’s viewer answers to another from the GraphQL cache', function() {
     $entry = CommentsFixtureFactory::entry('DX cache owner');
     $author = dxUser('Cal', 'Cache');
