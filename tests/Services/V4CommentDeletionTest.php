@@ -1,5 +1,10 @@
 <?php
 use craft\db\Query;
+use craft\elements\Entry;
+use craft\helpers\StringHelper;
+use craft\models\Section;
+use craft\models\Section_SiteSettings;
+use craft\models\Site;
 use Tests\Support\Fixtures\CommentsFixtureFactory;
 use Tests\Support\Fixtures\MultiSiteFixtureFactory;
 use verbb\comments\Comments;
@@ -208,6 +213,81 @@ it('can delete a site that has threaded comments', function() {
     expect(array_map('intval', $ids))->toContain((int)$keptRoot->id)
         ->not->toContain((int)$root->id)
         ->not->toContain((int)$reply->id);
+});
+
+it('moves comments with the entries when a site is deleted and its content transferred', function() {
+    quietSettings();
+    $sites = Craft::$app->getSites();
+    $primarySiteId = (int)$sites->getPrimarySite()->id;
+    $site = new Site([
+        'name' => 'Comments Transfer',
+        'handle' => 'commentsTransfer' . StringHelper::randomString(6),
+        'language' => $sites->getPrimarySite()->language,
+        'baseUrl' => 'https://comments-transfer.test/',
+        'groupId' => $sites->getPrimarySite()->groupId,
+        'enabled' => true,
+    ]);
+    expect($sites->saveSite($site))->toBeTrue();
+
+    // Craft only transfers the entries of sections that are on the deleted site alone.
+    $section = new Section([
+        'name' => 'Comments Transfer',
+        'handle' => 'commentsTransfer' . StringHelper::randomString(6),
+        'type' => Section::TYPE_CHANNEL,
+        'enableVersioning' => false,
+        'siteSettings' => [
+            new Section_SiteSettings([
+                'siteId' => $site->id,
+                'enabledByDefault' => true,
+                'hasUrls' => true,
+                'uriFormat' => 'transfer/{slug}',
+                'template' => '',
+            ]),
+        ],
+    ]);
+    $section->setEntryTypes([CommentsFixtureFactory::section()->getEntryTypes()[0]]);
+    expect(Craft::$app->getEntries()->saveSection($section))->toBeTrue();
+
+    $entry = new Entry([
+        'sectionId' => $section->id,
+        'typeId' => $section->getEntryTypes()[0]->id,
+        'siteId' => $site->id,
+        'title' => 'Transferred owner',
+        'slug' => 'transferred-owner',
+        'enabled' => true,
+    ]);
+    expect(Craft::$app->getElements()->saveElement($entry))->toBeTrue();
+
+    $root = newComment($entry, 'Comment that should follow its entry');
+    $reply = newComment($entry, 'Reply that should follow its entry', (int)$root->id);
+    $conversationId = (int)$root->conversationId;
+
+    expect($sites->deleteSiteById((int)$site->id, $primarySiteId))->toBeTrue();
+    purgeTrash();
+
+    $rows = (new Query())
+        ->select(['id', 'ownerSiteId', 'conversationId'])
+        ->from('{{%comments_comments}}')
+        ->where(['id' => [$root->id, $reply->id]])
+        ->all();
+    $conversation = (new Query())
+        ->select(['siteId', 'commentCount'])
+        ->from('{{%comments_conversations}}')
+        ->where(['id' => $conversationId])
+        ->one();
+    $elementSites = (new Query())
+        ->select(['siteId'])
+        ->from('{{%elements_sites}}')
+        ->where(['elementId' => [$root->id, $reply->id]])
+        ->column();
+
+    expect($rows)->toHaveCount(2)
+        ->and(array_map(fn($row) => (int)$row['ownerSiteId'], $rows))->toBe([$primarySiteId, $primarySiteId])
+        ->and(array_map(fn($row) => (int)$row['conversationId'], $rows))->toBe([$conversationId, $conversationId])
+        ->and((int)$conversation['siteId'])->toBe($primarySiteId)
+        ->and((int)$conversation['commentCount'])->toBe(2)
+        ->and(array_map('intval', $elementSites))->toBe([$primarySiteId, $primarySiteId])
+        ->and(Comments::$plugin->getConversations()->findForOwner((int)$entry->id, $primarySiteId)?->id)->toBe($conversationId);
 });
 
 it('uses the deletion-safe foreign keys on a fresh install', function() {

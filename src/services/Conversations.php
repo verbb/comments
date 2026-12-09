@@ -18,6 +18,7 @@ use Craft;
 use craft\base\Component;
 use craft\base\ElementInterface;
 use craft\db\Query;
+use craft\db\Table;
 use craft\helpers\DateTimeHelper;
 use craft\helpers\Db;
 
@@ -52,6 +53,9 @@ class Conversations extends Component
 
     /** Request-local answers to whether the current person can comment on an owner. */
     private array $commentingCache = [];
+
+    /** Sites being deleted with their content transferred, and the elements with comments that could move. */
+    private array $siteTransfers = [];
 
 
     // Public Methods
@@ -438,6 +442,81 @@ class Conversations extends Component
     }
 
     /**
+     * Before a site is deleted with its content transferred to another site, notes the elements with comments
+     * that are only on that site, which are the ones Craft can move.
+     */
+    public function prepareSiteTransfer(int $siteId, int $toSiteId): void
+    {
+        // The site can be deleted while the upgrade from Comments 3 is still pending.
+        if (!Craft::$app->getDb()->tableExists(ConversationRecord::tableName())) {
+            return;
+        }
+
+        $onlyOnSite = fn(string $column): array => ['not exists', (new Query())
+            ->from(['es' => Table::ELEMENTS_SITES])
+            ->where("[[es.elementId]] = $column")
+            ->andWhere(['not', ['es.siteId' => $siteId]]),
+        ];
+
+        $ownerIds = array_merge(
+            (new Query())
+                ->select(['cv.ownerId'])
+                ->from(['cv' => ConversationRecord::tableName()])
+                ->where(['cv.siteId' => $siteId])
+                ->andWhere(['not', ['cv.ownerId' => null]])
+                ->andWhere($onlyOnSite('[[cv.ownerId]]'))
+                ->column(),
+            (new Query())
+                ->select(['c.ownerId'])
+                ->distinct()
+                ->from(['c' => CommentRecord::tableName()])
+                ->where(['c.ownerSiteId' => $siteId])
+                ->andWhere(['not', ['c.ownerId' => null]])
+                ->andWhere($onlyOnSite('[[c.ownerId]]'))
+                ->column(),
+        );
+
+        $this->siteTransfers[$siteId] = [$toSiteId, array_values(array_unique(array_map('intval', $ownerIds)))];
+    }
+
+    /**
+     * Once the site is deleted, moves the comments on the elements Craft transferred, with their conversation,
+     * to the site they're on now.
+     */
+    public function completeSiteTransfer(int $siteId): void
+    {
+        if (!isset($this->siteTransfers[$siteId])) {
+            return;
+        }
+
+        [$toSiteId, $ownerIds] = $this->siteTransfers[$siteId];
+        unset($this->siteTransfers[$siteId]);
+
+        if (!$ownerIds) {
+            return;
+        }
+
+        // Only the elements Craft moved, which are on the new site now and no longer on the deleted one.
+        $movedIds = (new Query())
+            ->select(['elementId'])
+            ->from(Table::ELEMENTS_SITES)
+            ->where(['elementId' => $ownerIds, 'siteId' => $toSiteId])
+            ->andWhere(['not in', 'elementId', (new Query())
+                ->select(['elementId'])
+                ->from(Table::ELEMENTS_SITES)
+                ->where(['elementId' => $ownerIds, 'siteId' => $siteId]),
+            ])
+            ->column();
+
+        foreach ($movedIds as $ownerId) {
+            $this->_transferOwner((int)$ownerId, $siteId, $toSiteId);
+        }
+
+        $this->clearCaches();
+        CommentsPlugin::$plugin->getApi()->invalidateCaches();
+    }
+
+    /**
      * Increment aggregates after an approved Comment is created.
      */
     public function recordApprovedCommentActivity(int $conversationId, DateTime $commentDate): void
@@ -745,6 +824,43 @@ class Conversations extends Component
             if ($cached && (int)$cached->id === $conversationId) {
                 unset($this->byOwnerCache[$key]);
             }
+        }
+    }
+
+    private function _transferOwner(int $ownerId, int $fromSiteId, int $toSiteId): void
+    {
+        $commentIds = (new Query())
+            ->select(['id'])
+            ->from(CommentRecord::tableName())
+            ->where(['ownerId' => $ownerId, 'ownerSiteId' => $fromSiteId])
+            ->column();
+
+        $from = ConversationRecord::findOne(['ownerId' => $ownerId, 'siteId' => $fromSiteId]);
+        $to = ConversationRecord::findOne(['ownerId' => $ownerId, 'siteId' => $toSiteId]);
+
+        Craft::$app->getDb()->transaction(function() use ($commentIds, $from, $to, $fromSiteId, $toSiteId) {
+            if ($from && !$to) {
+                // The conversation moves as it is, keeping its settings, follows and blocks.
+                Db::update(ConversationRecord::tableName(), ['siteId' => $toSiteId], ['id' => $from->id]);
+            } elseif ($from) {
+                // The element was on the new site once and kept a conversation there, so the comments join it.
+                Db::update(CommentRecord::tableName(), ['conversationId' => $to->id], ['conversationId' => $from->id], [], false);
+            }
+
+            if (!$commentIds) {
+                return;
+            }
+
+            Db::update(CommentRecord::tableName(), ['ownerSiteId' => $toSiteId], ['id' => $commentIds], [], false);
+
+            // Each comment is only on its own site, so it moves the way Craft moves the entries.
+            Db::update(Table::ELEMENTS_SITES, ['siteId' => $toSiteId], ['elementId' => $commentIds, 'siteId' => $fromSiteId]);
+            Db::update(Table::SEARCHINDEX, ['siteId' => $toSiteId], ['elementId' => $commentIds, 'siteId' => $fromSiteId], [], false);
+        });
+
+        if ($from && $to) {
+            $this->rebuildAggregates((int)$from->id);
+            $this->rebuildAggregates((int)$to->id);
         }
     }
 

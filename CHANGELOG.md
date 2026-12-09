@@ -9,6 +9,7 @@
 - Fix `recaptchaEnabled`, `akismetEnabled` and `akismetFeedbackEnabled` in `config/comments.php` being ignored, so a Comments 3 site's reCAPTCHA or Akismet setting stopped applying after the upgrade.
 - Fix Comments 3's notification settings in `config/comments.php`, such as `notificationAdminEnabled`, being ignored once the Notifications settings had been saved.
 - Fix approving or saving a comment upgraded from Comments 3 in the control panel, or its author saving it unchanged, marking it as edited when it has line breaks, though its text wasn't changed.
+- Fix comments being lost when a site is deleted and its content is transferred to another site. Comments on the entries Craft moves now move with them, with their discussion's settings and follows.
 
 ## 4.2.1 - 2026-12-05
 

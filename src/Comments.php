@@ -47,6 +47,7 @@ use craft\events\CreateFieldLayoutFormEvent;
 use craft\events\DefineConsoleActionsEvent;
 use craft\events\DefineElementHtmlEvent;
 use craft\events\DefineFieldLayoutFieldsEvent;
+use craft\events\DeleteSiteEvent;
 use craft\events\ElementEvent;
 use craft\events\ExecuteGqlQueryEvent;
 use craft\events\PluginEvent;
@@ -77,6 +78,7 @@ use craft\services\Mcp;
 use craft\services\Plugins;
 use craft\services\ProjectConfig;
 use craft\services\Search;
+use craft\services\Sites;
 use craft\services\SystemMessages;
 use craft\services\UserPermissions;
 use craft\services\Users;
@@ -524,6 +526,19 @@ class Comments extends Plugin
             if ($event->element instanceof User) {
                 Comments::$plugin->getAvatars()->deleteForUser((int)$event->element->id);
             }
+        });
+
+        // Deleting a site and transferring its content (**Transfer it to:** in Craft's delete modal) moves the entries
+        // that were only on that site to the other one. Their comments go with them, or they'd be lost when the site
+        // is purged.
+        Event::on(Sites::class, Sites::EVENT_BEFORE_DELETE_SITE, function(DeleteSiteEvent $event) {
+            if ($event->transferContentTo !== null) {
+                Comments::$plugin->getConversations()->prepareSiteTransfer((int)$event->site->id, $event->transferContentTo);
+            }
+        });
+
+        Event::on(Sites::class, Sites::EVENT_AFTER_DELETE_SITE, function(DeleteSiteEvent $event) {
+            Comments::$plugin->getConversations()->completeSiteTransfer((int)$event->site->id);
         });
 
         // Fires once trashed elements are purged, so replies left without a parent are put back right away.
