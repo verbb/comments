@@ -36,10 +36,20 @@ class Gql extends GqlHelper
     /**
      * Whether the active schema may read commenters' email addresses: a private schema given **View
      * commenters' email addresses** (SD-57). A public schema never may, whatever it's given.
+     *
+     * This runs for every comment query, and outside GraphQL no schema is active. Craft's `canSchema()`
+     * logs an exception when it has to look for the schema itself, so the schema is found quietly here
+     * and passed in.
      */
     public static function canReadCommentEmails(): bool
     {
-        return !self::isPublicSchema() && self::canSchema('commentEmails', 'read');
+        try {
+            $schema = Craft::$app->getGql()->getActiveSchema();
+        } catch (GqlException) {
+            return false;
+        }
+
+        return !$schema->isPublic && self::canSchema('commentEmails', 'read', $schema);
     }
 
     public static function canMutateComments($schema = null): bool

@@ -1,4 +1,5 @@
 <?php
+use craft\errors\GqlException;
 use craft\models\GqlSchema;
 use Tests\Support\Fixtures\CommentsFixtureFactory;
 use verbb\comments\Comments;
@@ -171,4 +172,21 @@ it('only treats a private schema with the permission as able to see addresses', 
 
     $gql->setActiveSchema(null);
     expect(CommentsHelper::canViewAddresses())->toBeFalse();
+});
+
+it('checks for addresses outside GraphQL without logging a missing schema', function() {
+    $entry = CommentsFixtureFactory::entry('Quiet schema check');
+    Craft::$app->getUser()->setIdentity(null);
+    Craft::$app->getGql()->setActiveSchema(null);
+    $logger = Craft::getLogger();
+    $logger->flush();
+
+    // Every comment query asks whether the viewer can see addresses, and a page view has no schema.
+    Comment::find()->ownerId($entry->id)->ids();
+    $canViewAddresses = CommentsHelper::canViewAddresses();
+
+    $logged = array_filter($logger->messages, static fn(array $message): bool => in_array($message[2], [GqlException::class, 'craft\helpers\Gql::_schema'], true));
+
+    expect($canViewAddresses)->toBeFalse()
+        ->and($logged)->toBe([]);
 });
