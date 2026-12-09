@@ -23,6 +23,19 @@ it('can filter by owner type, section and entry type together', function() {
     expect($found)->toContain($comment->id);
 });
 
+it('can filter by owner section and entry type handles', function() {
+    $entry = CommentsFixtureFactory::entry('Filtered by handle');
+    $comment = CommentsFixtureFactory::comment($entry, 'Handle-filtered comment');
+
+    $byHandles = Comment::find()
+        ->status(null)
+        ->ownerSection($entry->getSection()->handle)
+        ->ownerEntryType($entry->getType()->handle)
+        ->ids();
+
+    expect($byHandles)->toContain($comment->id);
+});
+
 it('matches owner condition rules against the owner rather than the comment', function() {
     $entry = CommentsFixtureFactory::entry('Rule owner');
     $comment = CommentsFixtureFactory::comment($entry, 'Rule comment');

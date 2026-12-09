@@ -203,7 +203,7 @@ class CommentQuery extends ElementQuery
         } elseif ($value !== null) {
             $this->ownerEntryTypeId = (new Query())
                 ->select(['id'])
-                ->from([Table::ENTRY_TYPES])
+                ->from([Table::ENTRYTYPES])
                 ->where(Db::parseParam('handle', $value))
                 ->column();
         } else {
