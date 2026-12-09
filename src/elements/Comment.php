@@ -526,6 +526,8 @@ class Comment extends Element
     private array $_checkedUploadParams = [];
     private ?string $_previousStatus = null;
     private ?string $_previousCommentText = null;
+    // Whether this save moved the moderation state to follow a changed status, or the other way round.
+    private bool $_syncedModerationState = false;
 
 
     // Public Methods
@@ -1542,6 +1544,7 @@ class Comment extends Element
         }
 
         $this->_prepareCanonicalRelations($isNew);
+        $this->_syncedModerationState = $originalRecord && $this->_syncModerationState($originalRecord);
 
         // Keep direct/legacy plain-text element saves v4-safe in both directions. A caller may update
         // `comment` (the v3 property) or `bodyContent` (the canonical v4 property); if the other side
@@ -1662,6 +1665,12 @@ class Comment extends Element
 
         // Its author may now have reached Maximum Comments Per User.
         Comments::$plugin->getConversations()->clearCommentingCache();
+
+        // A status saved on the element can show or hide the comment, as a moderation decision does.
+        if ($this->_syncedModerationState) {
+            $this->_syncedModerationState = false;
+            $this->_rebuildConversationAggregates();
+        }
 
         if ($this->skipAfterSaveSideEffects) {
             parent::afterSave($isNew);
@@ -2110,6 +2119,48 @@ class Comment extends Element
 
     // Private Methods
     // =========================================================================
+
+    /**
+     * Code that changes only `status` and saves the comment, as Comments 3's did and Feed Me's updates do,
+     * moves the moderation state with it, and the other way round, as a moderation decision changes both.
+     * When both or neither changed, they're left as they are. Returns whether either was changed here.
+     */
+    private function _syncModerationState(CommentRecord $original): bool
+    {
+        $statusChanged = (string)$this->status !== (string)$original->status;
+        $stateChanged = (string)$this->moderationState !== (string)$original->moderationState;
+
+        if ($statusChanged && !$stateChanged) {
+            $state = match ($this->status) {
+                self::STATUS_APPROVED => ModerationState::Approved,
+                self::STATUS_PENDING => ModerationState::Pending,
+                self::STATUS_SPAM => ModerationState::Spam,
+                self::STATUS_REMOVED => ModerationState::Removed,
+                default => null,
+            };
+
+            if ($state && $state->value !== $this->moderationState) {
+                $this->moderationState = $state->value;
+
+                return true;
+            }
+        } elseif ($stateChanged && !$statusChanged && ($state = ModerationState::tryFrom((string)$this->moderationState))) {
+            $status = match ($state) {
+                ModerationState::Approved => self::STATUS_APPROVED,
+                ModerationState::Pending => self::STATUS_PENDING,
+                ModerationState::Spam => self::STATUS_SPAM,
+                ModerationState::Removed => self::STATUS_REMOVED,
+            };
+
+            if ($status !== $this->status) {
+                $this->status = $status;
+
+                return true;
+            }
+        }
+
+        return false;
+    }
 
     private function _rebuildConversationAggregates(): void
     {
