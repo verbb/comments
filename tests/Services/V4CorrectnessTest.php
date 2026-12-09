@@ -382,6 +382,57 @@ it('tells a person once when a reply also mentions them', function() {
         ->and((string)$sent->messages[0]->getSubject())->toBe('Someone has replied to your comment on Plugin Tests.');
 });
 
+it('tells an asset’s uploader once when they also follow its discussion', function() {
+    quietCorrectness();
+    $settings = Comments::$plugin->getSettings();
+    $sent = captureMail();
+    $handle = 'commentsGallery' . bin2hex(random_bytes(4));
+    $filesystem = new craft\fs\Local(['name' => $handle, 'handle' => $handle, 'path' => sys_get_temp_dir() . '/' . $handle, 'hasUrls' => false]);
+    expect(Craft::$app->getFs()->saveFilesystem($filesystem))->toBeTrue();
+    $volume = new craft\models\Volume(['name' => $handle, 'handle' => $handle, 'fsHandle' => $handle]);
+    expect(Craft::$app->getVolumes()->saveVolume($volume))->toBeTrue();
+
+    try {
+        $uploader = CommentsFixtureFactory::user('b7uploader');
+        $file = tempnam(sys_get_temp_dir(), 'comments-gallery-');
+        file_put_contents($file, 'Gallery photo');
+        $asset = new craft\elements\Asset([
+            'tempFilePath' => $file,
+            'filename' => 'gallery.txt',
+            'newFolderId' => Craft::$app->getAssets()->getRootFolderByVolumeId((int)$volume->id)->id,
+            'volumeId' => (int)$volume->id,
+            'avoidFilenameConflicts' => true,
+            'uploaderId' => (int)$uploader->id,
+        ]);
+        $asset->setScenario(craft\elements\Asset::SCENARIO_CREATE);
+        expect(Craft::$app->getElements()->saveElement($asset))->toBeTrue();
+
+        $comment = submit($asset, 'Lovely photo');
+        $identityId = (int)Comments::$plugin->getIdentities()->getOrCreateForUser($uploader)->id;
+        Comments::$plugin->getSubscriptions()->subscribeToConversation((int)$comment->conversationId, $identityId);
+
+        $settings->participantNotifications = [\verbb\comments\models\Settings::NOTIFICATION_OWNER];
+        $settings->subscriptionTypes = [\verbb\comments\enums\SubscriptionType::Conversation->value];
+
+        $service = Comments::$plugin->getComments();
+        $service->triggerNotificationEmail('author', $comment);
+        $service->triggerNotificationEmail('subscribe', $comment);
+
+        // The uploader is the asset's author, as they are for the author email, so the subscription skips them.
+        expect($sent->messages)->toHaveCount(1)
+            ->and(array_keys((array)$sent->messages[0]->getTo()))->toBe([$uploader->email]);
+    } finally {
+        Craft::$app->getVolumes()->deleteVolume($volume);
+        Craft::$app->getFs()->removeFilesystem($filesystem);
+        // Removing the volume and filesystem leaves their files, so tidy the folder and any unsaved upload away.
+        craft\helpers\FileHelper::removeDirectory($filesystem->getRootPath());
+
+        if (isset($file) && is_file($file)) {
+            unlink($file);
+        }
+    }
+});
+
 it('fails the queue job when an email cannot be sent, but not the comment', function() {
     quietCorrectness();
     $settings = Comments::$plugin->getSettings();

@@ -1313,15 +1313,9 @@ class Comments extends Component
             return;
         }
 
-        $recipient = null;
+        $recipient = $this->_ownerAuthor($element);
 
-        try {
-            $recipient = $element instanceof Asset ? $element->getUploader() : $element->getAuthor();
-        } catch (Throwable) {
-            // Not every commentable element has an author.
-        }
-
-        if (!$recipient instanceof User || ($comment->userId && (int)$comment->userId === (int)$recipient->id)) {
+        if (!$recipient || ($comment->userId && (int)$comment->userId === (int)$recipient->id)) {
             return;
         }
 
@@ -1493,17 +1487,13 @@ class Comments extends Component
         }
 
         if ($settings->isParticipantNotificationEnabled(Settings::NOTIFICATION_OWNER)) {
-            try {
-                $ownerAuthor = $element->getAuthor();
-                $ownerIdentity = $ownerAuthor?->id
-                    ? CommentsPlugin::$plugin->getIdentities()->findForUser((int)$ownerAuthor->id)
-                    : null;
+            $ownerAuthor = $this->_ownerAuthor($element);
+            $ownerIdentity = $ownerAuthor?->id
+                ? CommentsPlugin::$plugin->getIdentities()->findForUser((int)$ownerAuthor->id)
+                : null;
 
-                if ($ownerIdentity) {
-                    unset($recipientTypes[(int)$ownerIdentity->id]);
-                }
-            } catch (Throwable) {
-                // Not every commentable element has an author.
+            if ($ownerIdentity) {
+                unset($recipientTypes[(int)$ownerIdentity->id]);
             }
         }
 
@@ -1964,6 +1954,21 @@ class Comments extends Component
             'flag' => $state === ModerationState::Approved && !$comment->authorRemovedAt && $comment->getFlags() > 0,
             default => true,
         };
+    }
+
+    /**
+     * Who the element author email goes to: an entry's author, or the person who uploaded an asset.
+     */
+    private function _ownerAuthor(ElementInterface $element): ?User
+    {
+        try {
+            $author = $element instanceof Asset ? $element->getUploader() : $element->getAuthor();
+        } catch (Throwable) {
+            // Not every commentable element has an author.
+            return null;
+        }
+
+        return $author instanceof User ? $author : null;
     }
 
     /**
