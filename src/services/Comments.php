@@ -649,7 +649,8 @@ class Comments extends Component
 
     /**
      * Apply new body content to a comment its author is editing through the data API. A rich comment
-     * stays rich, and a plain one only becomes rich while rich authoring is on.
+     * stays rich, and a plain one only becomes rich while rich authoring is on. Set the comment's GIF
+     * first, since a plain comment with a GIF can be left with no text.
      */
     public function applyBody(Comment $comment, ContentFormat $format, string $content): void
     {
@@ -687,7 +688,8 @@ class Comments extends Component
 
         $plain = $this->_normalizePlainContent($content);
 
-        if ($plain === '') {
+        // A GIF on its own is a comment, as when it's posted, so a plain comment with one can have no text.
+        if ($plain === '' && !$comment->gifUrl) {
             throw CommentValidationException::fromErrors(['comment' => [Craft::t('comments', 'Comment content cannot be empty.')]]);
         }
 

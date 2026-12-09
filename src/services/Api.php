@@ -884,13 +884,15 @@ class Api extends BaseApi
 
             if (array_key_exists('content', $body)) {
                 [$format, $content] = $this->_content($body['content']);
-                $comments->applyBody($comment, $format, $content);
 
                 // Without `gif`, the comment keeps its GIF, so a client that doesn't know about GIFs can't
-                // drop one by editing the text. Null takes it off.
+                // drop one by editing the text. Null takes it off. It's settled before the text, since a
+                // comment with a GIF can have no text at all.
                 if (is_array($body['content']) && array_key_exists('gif', $body['content'])) {
                     $plugin->getGiphy()->apply($comment, $plugin->getGiphy()->fromInput($body['content']['gif']));
                 }
+
+                $comments->applyBody($comment, $format, $content);
             }
 
             $comments->applyEditModerationState($comment);

@@ -23,6 +23,7 @@
 - Fix a comment holding only an uploaded image, with no text or alt text, being refused with "Write something first." when rich authoring is on.
 - Fix authors not getting **Edit** and **Delete** on their own comment while it's waiting for approval.
 - Fix a reply drawn below older replies after it's posted, and a held reply drawn above newer ones, while **Frontend Comment Order** is newest first.
+- Fix editing a comment that's only a GIF, or removing all the text from a comment with a GIF, being refused with "Comment content cannot be empty."
 
 ## 4.2.1 - 2026-12-05
 

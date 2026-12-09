@@ -183,6 +183,29 @@ it('keeps a GIF through an edit that doesn’t mention it, and takes it off with
         ->and($removed['comment']['editedAt'])->not->toBeNull();
 });
 
+it('edits a GIF on its own, and a comment down to its GIF, but never to nothing', function() {
+    $entry = CommentsFixtureFactory::entry('GIF only edit owner');
+    $only = gifsCreate($entry, ['format' => 'plain', 'text' => '', 'gif' => ['url' => GIF_URL]]);
+    $both = gifsCreate($entry, ['format' => 'plain', 'text' => 'Look', 'gif' => ['url' => GIF_URL]]);
+    $api = Comments::$plugin->getApi();
+
+    // As the thread sends an edit of a GIF on its own, with the GIF left out, and with it sent again.
+    $kept = $api->update(['uid' => $only['comment']['uid'], 'content' => ['format' => 'plain', 'text' => '']]);
+    $resent = $api->update(['uid' => $only['comment']['uid'], 'content' => ['format' => 'plain', 'text' => '', 'gif' => ['url' => GIF_URL]]]);
+    $emptied = $api->update(['uid' => $both['comment']['uid'], 'content' => ['format' => 'plain', 'text' => '']]);
+
+    expect($kept['comment']['content'])->toMatchArray(['text' => '', 'gifUrl' => GIF_URL])
+        ->and($resent['comment']['content'])->toMatchArray(['text' => '', 'gifUrl' => GIF_URL])
+        ->and($emptied['comment']['content'])->toMatchArray(['text' => '', 'gifUrl' => GIF_URL]);
+
+    // Taking the GIF off as well would leave nothing.
+    $error = gifsError(fn() => $api->update(['uid' => $only['comment']['uid'], 'content' => ['format' => 'plain', 'text' => '', 'gif' => null]]));
+
+    expect($error->errorCode)->toBe('validation_failed')
+        ->and($error->fieldErrors)->toHaveKey('content')
+        ->and(Comment::find()->uid($only['comment']['uid'])->one()->gifUrl)->toBe(GIF_URL);
+});
+
 it('marks a comment edited when only its GIF changes', function() {
     $entry = CommentsFixtureFactory::entry('GIF edited owner');
     $created = gifsCreate($entry, ['format' => 'plain', 'text' => 'Same text']);
