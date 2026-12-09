@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+- Fix comments that Comments 3 took through GraphQL or Feed Me being left out of their element's thread and counts after upgrading. Sites that have already upgraded get them back when they next run `craft up`.
+
 ## 4.2.1 - 2026-12-05
 
 ### Fixed

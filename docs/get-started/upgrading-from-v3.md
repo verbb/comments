@@ -459,7 +459,7 @@ The upgrade only stops for mismatches like these. Problems with your existing da
 | Warning | What Happens |
 | --- | --- |
 | `owner.missing` | The comment's element no longer exists. The comment is kept, but won't appear on the front end. |
-| `ownerSite.missing` | The comment's element is known, but no site was recorded for it. The comment is kept. |
+| `ownerSite.missing` | No site was recorded for the comment's element, as with comments Comments 3 took through GraphQL or Feed Me. The comment joins its element's conversation on the site it was saved on. |
 | `ownerSite.unsupported` | The element doesn't exist on the comment's site. The comment is kept and its conversation is created. |
 | `hierarchy.structureUnresolved`, `hierarchy.multipleStructures` | Threads are read from whichever structures hold your comments, rather than from the configured one. |
 | `hierarchy.structureMissing`, `hierarchy.nodeMissing` | There's no record of where these comments sit in a thread, so they become top-level comments. |

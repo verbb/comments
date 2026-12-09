@@ -65,6 +65,7 @@ final class V3ToV4Migrator
         $this->log->reset();
         $this->_preflight();
 
+        $this->_fillOwnerSites();
         $this->_migrateConversations();
         $this->_migrateUserIdentities();
         $this->_migrateComments();
@@ -96,6 +97,28 @@ final class V3ToV4Migrator
         if ($report->hasErrors()) {
             throw new Exception('This database doesn’t have the expected Comments 3 schema, so nothing was changed. Update to the latest Comments 3 release first.');
         }
+    }
+
+    /**
+     * Comments 3's GraphQL mutations and its Feed Me element type saved comments without an owner site, and
+     * Comments 3 showed them on the site the comment was saved on. They take that site, so they join their
+     * element's conversation there like every other comment. Rows an earlier, interrupted run already migrated
+     * (they have an identity) are left for `m400000_000014_owner_sites`, since `_migrateComments()` won't pick them
+     * up again and the reconciler would then report them as having no conversation.
+     */
+    private function _fillOwnerSites(): void
+    {
+        $query = (new Query())
+            ->select(['c.id', 'siteId' => 'MIN([[es.siteId]])'])
+            ->from(['c' => '{{%comments_comments}}'])
+            ->innerJoin(['es' => Table::ELEMENTS_SITES], '[[es.elementId]] = [[c.id]]')
+            ->where(['c.ownerSiteId' => null, 'c.identityId' => null])
+            ->andWhere(['not', ['c.ownerId' => null]])
+            ->groupBy(['c.id']);
+
+        $this->_eachBatch($query, 'c.id', function(array $row) {
+            $this->db->createCommand()->update('{{%comments_comments}}', ['ownerSiteId' => (int)$row['siteId']], ['id' => $row['id']], [], false)->execute();
+        });
     }
 
     private function _migrateConversations(): void

@@ -9,6 +9,7 @@ use Tests\Support\V3Site;
 use verbb\comments\Comments;
 use verbb\comments\elements\Comment;
 use verbb\comments\enums\IdentityType;
+use verbb\comments\migrations\m400000_000014_owner_sites;
 use verbb\comments\migrations\support\V3Schema;
 use verbb\comments\migrations\support\V3UpgradeLog;
 use verbb\comments\services\Moderation;
@@ -342,6 +343,79 @@ it('detaches a reply whose parent belongs to a different element, and says so', 
     expect(commentRow($reply))->toMatchArray(['parentId' => null, 'rootId' => $reply, 'depth' => 0])
         ->and(commentRow($nested))->toMatchArray(['parentId' => $reply, 'rootId' => $reply, 'depth' => 1])
         ->and(upgradeLogCount('hierarchy.crossOwnerParent'))->toBe(1);
+});
+
+it('puts comments Comments 3 saved without an owner site in their element’s conversation', function() {
+    $entry = CommentsFixtureFactory::entry('Owner site from GraphQL');
+    $siteId = (int)Craft::$app->getSites()->getPrimarySite()->id;
+    $form = V3Site::comment(['ownerId' => $entry->id, 'comment' => 'Posted through the form']);
+    $graphql = V3Site::comment(['ownerId' => $entry->id, 'ownerSiteId' => null, 'comment' => 'Posted through GraphQL']);
+
+    V3Site::tree([$form => [], $graphql => []]);
+    V3Site::upgrade();
+
+    $conversationId = (int)commentRow($form)['conversationId'];
+
+    expect((int)commentRow($graphql)['ownerSiteId'])->toBe($siteId)
+        ->and((int)commentRow($graphql)['conversationId'])->toBe($conversationId)
+        ->and((int)(new Query())->select(['commentCount'])->from('{{%comments_conversations}}')->where(['id' => $conversationId])->scalar())->toBe(2);
+});
+
+it('repairs comments an earlier upgrade left without an owner site', function() {
+    $entry = CommentsFixtureFactory::entry('Owner site repaired');
+    $siteId = (int)Craft::$app->getSites()->getPrimarySite()->id;
+    $form = V3Site::comment(['ownerId' => $entry->id, 'comment' => 'Posted through the form']);
+    $graphql = V3Site::comment(['ownerId' => $entry->id, 'ownerSiteId' => null, 'comment' => 'Posted through GraphQL']);
+
+    V3Site::tree([$form => [], $graphql => []]);
+    V3Site::upgrade();
+
+    // As an upgrade before the fix left it.
+    $db = Craft::$app->getDb();
+    $conversationId = (int)commentRow($form)['conversationId'];
+    $db->createCommand()->update('{{%comments_comments}}', ['ownerSiteId' => null, 'conversationId' => null], ['id' => $graphql])->execute();
+    Comments::$plugin->getConversations()->rebuildAggregates($conversationId);
+
+    (new m400000_000014_owner_sites(['db' => $db]))->safeUp();
+
+    expect((int)commentRow($graphql)['ownerSiteId'])->toBe($siteId)
+        ->and((int)commentRow($graphql)['conversationId'])->toBe($conversationId)
+        ->and((int)(new Query())->select(['commentCount'])->from('{{%comments_conversations}}')->where(['id' => $conversationId])->scalar())->toBe(2);
+});
+
+it('leaves comments an interrupted earlier upgrade migrated without an owner site to the repair', function() {
+    $db = Craft::$app->getDb();
+    $entry = CommentsFixtureFactory::entry('Owner site after a retry');
+    $siteId = (int)Craft::$app->getSites()->getPrimarySite()->id;
+    $form = V3Site::comment(['ownerId' => $entry->id, 'comment' => 'Posted through the form']);
+    $graphql = V3Site::comment(['ownerId' => $entry->id, 'ownerSiteId' => null, 'comment' => 'Posted through GraphQL']);
+
+    V3Site::tree([$form => [], $graphql => []]);
+    V3Site::row('{{%comments_flags}}', ['commentId' => $form, 'sessionId' => 's1']);
+
+    // The data migration gets past the comments and stops at Reports.
+    V3Site::upgrade(1);
+    $db->createCommand("CREATE TRIGGER comments_test_fault BEFORE INSERT ON {$db->getSchema()->getRawTableName('{{%comments_reports}}')} FOR EACH ROW SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Simulated failure'")->execute();
+
+    try {
+        expect(fn() => V3Site::upgrade())->toThrow(Exception::class);
+    } finally {
+        $db->createCommand('DROP TRIGGER IF EXISTS comments_test_fault')->execute();
+    }
+
+    // As a 4.0.x or 4.1.0 run left it: migrated, with an identity, but no owner site or conversation.
+    expect(commentRow($graphql)['identityId'])->not->toBeNull();
+    $db->createCommand()->update('{{%comments_comments}}', ['ownerSiteId' => null, 'conversationId' => null], ['id' => $graphql])->execute();
+
+    // The retry reconciles, and the repair migration then puts the comment in its element's conversation.
+    V3Site::upgrade();
+
+    $conversationId = (int)commentRow($form)['conversationId'];
+
+    expect(Comments::$plugin->getMigrator()->getNewMigrations())->toBe([])
+        ->and((int)commentRow($graphql)['ownerSiteId'])->toBe($siteId)
+        ->and((int)commentRow($graphql)['conversationId'])->toBe($conversationId)
+        ->and((int)(new Query())->select(['commentCount'])->from('{{%comments_conversations}}')->where(['id' => $conversationId])->scalar())->toBe(2);
 });
 
 it('resumes after failing part way, without duplicating anything', function() {
