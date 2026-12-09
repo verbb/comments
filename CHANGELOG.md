@@ -14,6 +14,7 @@
 - Fix moving a thread to another element in the control panel leaving its reply follows and opt-outs behind, so followers stopped hearing about replies and people who'd turned replies off were emailed again. Follows and opt-outs left behind by an earlier move are restored when you update.
 - Fix a comment that had never been public sending no notifications when it was approved straight from spam, such as from its **Status** menu or through MCP, or restored after being removed while it waited for review.
 - Fix removing a reported comment or marking it as spam from its **Status** menu, or through GraphQL, leaving its reports open, so restoring it put it back under **Reported**.
+- Fix notification emails about a comment on another site naming the primary site and using its language when they're sent through the queue or from the control panel.
 
 ## 4.2.1 - 2026-12-05
 

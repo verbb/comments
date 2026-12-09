@@ -399,6 +399,53 @@ it('fails the queue job when an email cannot be sent, but not the comment', func
     expect(fn() => $job->execute(Craft::$app->getQueue()))->toThrow(NotificationDeliveryException::class);
 });
 
+it('writes a notification for the comment’s site, in its language, from another site’s request', function() {
+    quietCorrectness();
+    $settings = Comments::$plugin->getSettings();
+    $sent = captureMail();
+    $sites = Craft::$app->getSites();
+    $pair = MultiSiteFixtureFactory::sameOwnerDifferentSites('B7 other site owner');
+    $secondary = MultiSiteFixtureFactory::secondarySite();
+    $author = CommentsFixtureFactory::user('b7othersite');
+    $parent = submit($pair['secondary'], 'Parent', null, (int)$author->id);
+    $reply = submit($pair['secondary'], 'Reply', (int)$parent->id);
+    $settings->participantNotifications = [\verbb\comments\models\Settings::NOTIFICATION_REPLY];
+
+    // A queue job or a control panel request runs as the primary site, and a control panel request in CP mode.
+    $view = Craft::$app->getView();
+    $templateMode = $view->getTemplateMode();
+    $currentSiteId = (int)$sites->getCurrentSite()->id;
+    $language = Craft::$app->language;
+    $secondaryLanguage = $secondary->language;
+    $secondary->language = 'de';
+    $seen = null;
+    $handler = static function() use (&$seen) {
+        $seen = [
+            'site' => Craft::$app->getSites()->getCurrentSite()->handle,
+            'language' => Craft::$app->language,
+            'globals' => Craft::$app->getView()->getTwig(craft\web\View::TEMPLATE_MODE_SITE)->hasExtension(craft\web\twig\GlobalsExtension::class),
+        ];
+    };
+    yii\base\Event::on(verbb\comments\services\Comments::class, verbb\comments\services\Comments::EVENT_BEFORE_SEND_REPLY_EMAIL, $handler);
+
+    try {
+        expect($currentSiteId)->not->toBe((int)$secondary->id);
+
+        $view->setTemplateMode(craft\web\View::TEMPLATE_MODE_CP);
+        Comments::$plugin->getComments()->triggerNotificationEmail('reply', $reply);
+    } finally {
+        $view->setTemplateMode($templateMode);
+        $secondary->language = $secondaryLanguage;
+        yii\base\Event::off(verbb\comments\services\Comments::class, verbb\comments\services\Comments::EVENT_BEFORE_SEND_REPLY_EMAIL, $handler);
+    }
+
+    expect($sent->messages)->toHaveCount(1)
+        ->and((string)$sent->messages[0]->getSubject())->toContain('Comments Secondary')
+        ->and($seen)->toBe(['site' => 'commentsSecondary', 'language' => 'de', 'globals' => true])
+        ->and((int)$sites->getCurrentSite()->id)->toBe($currentSiteId)
+        ->and(Craft::$app->language)->toBe($language);
+});
+
 it('writes nothing when protection rejects a new comment', function() {
     quietCorrectness();
     Comments::$plugin->getSettings()->enableSpamChecks = true;

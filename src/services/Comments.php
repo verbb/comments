@@ -43,6 +43,7 @@ use craft\helpers\Template;
 use craft\models\FieldLayout;
 use craft\models\FieldLayoutTab;
 use craft\web\View;
+use craft\web\twig\Environment;
 
 use yii\base\UserException;
 use yii\helpers\Markdown;
@@ -1172,18 +1173,45 @@ class Comments extends Component
 
         $this->_deliveryFailures = 0;
 
-        if (in_array($type, ['admin', 'flag', 'moderator', 'moderator-edit'], true)) {
-            $this->notifyStaff($type, $comment, $actorUserId);
-        } elseif ($type === 'author') {
-            $this->notifyElementAuthor($comment);
-        } elseif ($type === 'reply') {
-            $this->sendReplyNotificationEmail($comment);
-        } elseif ($type === 'moderator-approved') {
-            $this->sendModeratorApprovedNotificationEmail($comment);
-        } elseif ($type === 'subscribe') {
-            $this->sendSubscribeNotificationEmail($comment);
-        } elseif ($type === 'mention' && $mentionedIdentityId) {
-            $this->notifyMention($comment, $mentionedIdentityId);
+        // Written for the comment's site and in its language, as when it's sent while someone's on that site,
+        // rather than for whichever site a queue job or control panel request runs as.
+        $sites = Craft::$app->getSites();
+        $currentSite = $sites->getCurrentSite();
+        $language = Craft::$app->language;
+        $site = $comment->siteId ? $sites->getSiteById((int)$comment->siteId) : null;
+        $twig = null;
+
+        if ($site && (int)$site->id !== (int)$currentSite->id) {
+            $sites->setCurrentSite($site);
+            // A new site-mode Twig, so an email template's globals are that site's, as in Craft's own mailer.
+            $twig = $this->_swapSiteTwig();
+        }
+
+        if ($site) {
+            Craft::$app->language = $site->language;
+        }
+
+        try {
+            if (in_array($type, ['admin', 'flag', 'moderator', 'moderator-edit'], true)) {
+                $this->notifyStaff($type, $comment, $actorUserId);
+            } elseif ($type === 'author') {
+                $this->notifyElementAuthor($comment);
+            } elseif ($type === 'reply') {
+                $this->sendReplyNotificationEmail($comment);
+            } elseif ($type === 'moderator-approved') {
+                $this->sendModeratorApprovedNotificationEmail($comment);
+            } elseif ($type === 'subscribe') {
+                $this->sendSubscribeNotificationEmail($comment);
+            } elseif ($type === 'mention' && $mentionedIdentityId) {
+                $this->notifyMention($comment, $mentionedIdentityId);
+            }
+        } finally {
+            if ($twig) {
+                $sites->setCurrentSite($currentSite);
+                $this->_swapSiteTwig($twig);
+            }
+
+            Craft::$app->language = $language;
         }
 
         if ($this->_deliveryFailures > 0) {
@@ -1899,6 +1927,24 @@ class Comments extends Component
     }
 
     /**
+     * Replace the view's site-mode Twig, whatever mode it's in, and return the one it had. Without an environment to
+     * restore, it creates a new one.
+     */
+    private function _swapSiteTwig(?Environment $twig = null): Environment
+    {
+        $view = Craft::$app->getView();
+        $templateMode = $view->getTemplateMode();
+        $view->setTemplateMode(View::TEMPLATE_MODE_SITE);
+        $previous = $view->getTwig();
+        // Created in site mode, as Craft's mailer does, since `createTwig()` picks its extensions from the current
+        // mode. One made during a control panel request would have no globals or site extensions.
+        $view->setTwig($twig ?? $view->createTwig());
+        $view->setTemplateMode($templateMode);
+
+        return $previous;
+    }
+
+    /**
      * Whether a queued notification still applies to the comment as it is now.
      */
     private function _isStillRelevant(string $type, Comment $comment): bool
@@ -2018,8 +2064,8 @@ class Comments extends Component
         $mailer = Craft::$app->getMailer();
         $message = Craft::createObject(['class' => $mailer->messageClass, 'mailer' => $mailer]);
 
-        // Default to the current language
-        $language = Craft::$app->getRequest()->getIsSiteRequest() ? Craft::$app->language : Craft::$app->getSites()->getPrimarySite()->language;
+        // The current site's language, which is the comment's site for notifications about one.
+        $language = Craft::$app->getRequest()->getIsSiteRequest() ? Craft::$app->language : Craft::$app->getSites()->getCurrentSite()->language;
         $systemMessage = Craft::$app->getSystemMessages()->getMessage($key, $language);
 
         $message->setSubject(CommentsPlugin::$plugin->getTemplates()->renderSandboxedString($systemMessage->subject, $variables));
