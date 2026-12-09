@@ -293,6 +293,7 @@ trait LegacySettings
             'notificationFlaggedEnabled',
         ];
 
+        $values = $this->_preferLegacyNotificationsFromFile($values);
         $hasLegacyValues = array_intersect($legacyKeys, array_keys($values)) !== [];
 
         if ($hasLegacyValues && !array_key_exists('participantNotifications', $values)) {
@@ -380,5 +381,88 @@ trait LegacySettings
         }
 
         return $values;
+    }
+
+    /**
+     * A config file overrides what's saved, so a Comments 3 notification key it sets wins over the saved
+     * setting it became, unless the file sets that too, as with `allowVoting`. The saved setting is read
+     * back as Comments 3's switches first, so the file only changes what its own keys control.
+     */
+    private function _preferLegacyNotificationsFromFile(array $values): array
+    {
+        $file = self::_configFile();
+
+        // Each switch and the event it adds to the list it became.
+        $lists = [
+            'participantNotifications' => [
+                'notificationAuthorEnabled' => self::NOTIFICATION_OWNER,
+                'notificationReplyEnabled' => self::NOTIFICATION_REPLY,
+                'notificationMentionEnabled' => self::NOTIFICATION_MENTION,
+                'notificationModeratorApprovedEnabled' => self::NOTIFICATION_APPROVED,
+            ],
+            'staffNotifications' => [
+                'notificationModeratorEnabled' => self::NOTIFICATION_MODERATOR_PENDING,
+                'notificationModeratorEditEnabled' => self::NOTIFICATION_MODERATOR_EDITED,
+                'notificationAdminEnabled' => self::NOTIFICATION_STAFF_NEW,
+                'notificationFlaggedEnabled' => self::NOTIFICATION_STAFF_REPORTED,
+            ],
+        ];
+
+        foreach ($lists as $setting => $switches) {
+            if (!$this->_fileOverridesSaved($file, $values, $setting, array_keys($switches))) {
+                continue;
+            }
+
+            $saved = is_array($values[$setting]) ? $values[$setting] : [];
+
+            foreach ($switches as $switch => $event) {
+                $values[$switch] ??= in_array($event, $saved, true);
+            }
+
+            unset($values[$setting]);
+        }
+
+        // The subscription switches became both the subscription types and the default.
+        $subscribeSwitches = ['notificationSubscribeEnabled', 'notificationSubscribeCommentEnabled', 'notificationSubscribeAuto', 'notificationSubscribeDefault'];
+        $subscriptionSettings = array_filter(['subscriptionTypes', 'subscriptionDefault'], fn(string $setting): bool => $this->_fileOverridesSaved($file, $values, $setting, $subscribeSwitches));
+
+        if ($subscriptionSettings !== []) {
+            $types = is_array($values['subscriptionTypes'] ?? null) ? $values['subscriptionTypes'] : [];
+            $default = $values['subscriptionDefault'] ?? null;
+
+            $values['notificationSubscribeEnabled'] ??= in_array(SubscriptionType::Conversation->value, $types, true);
+            $values['notificationSubscribeCommentEnabled'] ??= in_array(SubscriptionType::Replies->value, $types, true);
+            $values['notificationSubscribeAuto'] ??= $default === self::SUBSCRIPTION_DEFAULT_CONVERSATION;
+            $values['notificationSubscribeDefault'] ??= $default === self::SUBSCRIPTION_DEFAULT_REPLIES;
+
+            foreach ($subscriptionSettings as $setting) {
+                unset($values[$setting]);
+            }
+        }
+
+        if ($this->_fileOverridesSaved($file, $values, 'notificationRecipients', ['notificationAdmins'])) {
+            unset($values['notificationRecipients']);
+        }
+
+        return $values;
+    }
+
+    /**
+     * Whether `config/comments.php` sets one of `$legacyKeys`, which `$values` holds, in place of `$setting`
+     * that `$values` also holds from what's saved.
+     */
+    private function _fileOverridesSaved(array $file, array $values, string $setting, array $legacyKeys): bool
+    {
+        if (!array_key_exists($setting, $values) || array_key_exists($setting, $file)) {
+            return false;
+        }
+
+        foreach ($legacyKeys as $key) {
+            if (($file[$key] ?? null) !== null && array_key_exists($key, $values)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 }
