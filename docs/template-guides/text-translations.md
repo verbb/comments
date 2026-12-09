@@ -26,7 +26,7 @@ The folder is named after the site's language. `en` covers every English site, s
 The thread's own wording is the largest part, listed in [The Thread's Labels](#the-threads-labels) below. Alongside it, the same file changes:
 
 - What `craft.comments.render()` puts in the page before the thread is drawn. The heading is `{count, plural, =1{# comment} other{# comments}}`, an ICU plural message, and visitors without JavaScript see `Turn on JavaScript to read and post comments.`
-- The messages the thread shows after an action, such as `Comment posted.`, `Comment deleted.` and `Report withdrawn.`
+- The messages the thread shows after an action, such as `Comment posted.` and `Comment deleted.`
 - The errors the server sends back, such as `This field can’t be filled in here.` beside a custom field, which also reach a [headless front end](docs:headless/data-api#errors) as each error's `message`.
 
 A few things have their own place instead:
