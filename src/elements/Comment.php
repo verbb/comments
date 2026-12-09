@@ -25,6 +25,7 @@ use verbb\comments\helpers\EditorContexts;
 use verbb\comments\helpers\StringHelper;
 use verbb\comments\helpers\UploadPolicy;
 use verbb\comments\records\Comment as CommentRecord;
+use verbb\comments\records\Identity as IdentityRecord;
 use verbb\comments\services\CommentEditor;
 use verbb\comments\services\Commenters;
 use verbb\comments\services\FormFields;
@@ -1514,9 +1515,18 @@ class Comment extends Element
         }
 
         // What the columns hold, so a long guest name or comment is refused rather than failing to save.
-        // Checked here because the site's scenario has no attribute rules.
+        // Checked here because the site's scenario has no attribute rules. A name is measured as it's stored
+        // here and in its identity, where a table that can't hold emoji gets shortcodes, which are longer.
+        $name = (string)$this->name;
+        $lengths = [
+            'name' => StringHelper::containsMb4($name)
+                ? max(mb_strlen((string)StringHelper::emojiForDb($name)), mb_strlen((string)StringHelper::emojiForDb($name, IdentityRecord::tableName())))
+                : mb_strlen($name),
+            'email' => mb_strlen((string)$this->email),
+        ];
+
         foreach (['name' => Craft::t('comments', 'Name'), 'email' => Craft::t('comments', 'Email')] as $attribute => $label) {
-            if (mb_strlen((string)$this->$attribute) > 255) {
+            if ($lengths[$attribute] > 255) {
                 $this->addError($attribute, Craft::t('yii', '{attribute} should contain at most {max, number} {max, plural, one{character} other{characters}}.', ['attribute' => $label, 'max' => 255]));
             }
         }

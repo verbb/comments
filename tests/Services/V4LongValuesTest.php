@@ -4,6 +4,7 @@ use Tests\Support\Fixtures\CommentsFixtureFactory;
 use verbb\comments\Comments;
 use verbb\comments\elements\Comment;
 use verbb\comments\exceptions\CommentValidationException;
+use verbb\comments\helpers\StringHelper;
 use verbb\comments\models\CommentSubmission;
 
 /**
@@ -66,6 +67,32 @@ it('refuses a guest name longer than 255 characters with a field error', functio
 
     expect($errors)->toHaveKey('fields[name]')
         ->and(longValuesPost(['ownerId' => $this->entry->id, 'siteId' => $this->entry->siteId, 'content' => 'Long enough name', 'name' => str_repeat('n', 255), 'email' => 'guest@example.test'])->id)->not->toBeNull();
+});
+
+it('refuses a guest name whose emoji make it longer than 255 characters where they’re stored as shortcodes', function() {
+    $tables = ['{{%comments_comments}}', '{{%comments_identities}}'];
+    // Twelve characters typed, 276 stored as `:slightly_smiling_face:` on tables that can't hold emoji.
+    $name = str_repeat('🙂', 12);
+    $post = fn(string $name) => longValuesPost(['ownerId' => $this->entry->id, 'siteId' => $this->entry->siteId, 'content' => 'Emoji name', 'name' => $name, 'email' => 'guest@example.test']);
+
+    foreach ($tables as $table) {
+        StringHelper::setTableSupportsMb4($table, false);
+    }
+
+    try {
+        expect(mb_strlen(StringHelper::emojiForDb($name)))->toBeGreaterThan(255)
+            ->and(longValuesErrors(fn() => $post($name)))->toHaveKey('fields[name]')
+            ->and($post('🙂🙂')->id)->not->toBeNull();
+    } finally {
+        foreach ($tables as $table) {
+            StringHelper::setTableSupportsMb4($table, null);
+        }
+
+        Comments::$plugin->getIdentities()->clearCaches();
+    }
+
+    // Where the tables hold emoji, the same name is well within the limit.
+    expect($post($name)->id)->not->toBeNull();
 });
 
 it('refuses a comment over 65,535 bytes with a field error', function() {
