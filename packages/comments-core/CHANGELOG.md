@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 4.3.0 - 2026-12-11
+
 ### Added
 - Add `replySort` to the thread's conversation data, the order replies are listed in.
 
