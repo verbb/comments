@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 4.3.0 - 2026-12-11
 
 ### Changed
 - Improve performance of the control panel for moderators on sites with many comments, as counting the comments waiting for review no longer reads the whole comments table.
