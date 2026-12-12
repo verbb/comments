@@ -9,6 +9,7 @@
 - Fix a low-severity information disclosure vulnerability.
 - Fix a low-severity broken access control vulnerability.
 - Fix a date chosen in a comment's Date field showing as the day before on sites whose time zone is behind UTC. Dates already saved a day early stay as they are.
+- Fix editing a comment clearing the time saved in its Date field when the date itself wasn't changed.
 
 ## 4.3.0 - 2026-12-11
 

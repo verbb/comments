@@ -1576,3 +1576,30 @@ it('keeps the calendar day chosen on the form, whatever the site’s time zone',
         Craft::$app->setTimeZone($original);
     }
 })->with(['America/Los_Angeles', 'UTC', 'Australia/Melbourne']);
+
+it('keeps the time on a Date field its author sends back unchanged', function() {
+    $when = ffField(new Date(['name' => 'Appointment', 'showTime' => true]));
+    $handle = $when->getField()->handle;
+    ffModes([$handle => 'collect']);
+    $author = CommentsFixtureFactory::user('ffAppointment');
+    $comment = ffCreate(CommentsFixtureFactory::entry('Appointment'), 'Posted', $author, [$handle => '2026-10-14T21:35:00Z']);
+    $saved = static fn(): ?DateTimeInterface => Comment::find()->id($comment->id)->status(null)->one()->getFieldValue($handle);
+    $update = static function(mixed $value) use ($comment, $handle): void {
+        ffApi()->update(['uid' => $comment->uid, 'content' => ['format' => 'plain', 'text' => 'Edited ' . uniqid()], 'fields' => [$handle => $value]]);
+    };
+    ffAs($author);
+    $day = ((array)ffApi()->edit($comment->uid)['fields'])[$handle];
+
+    // The edit form only has the day, and sends it back when only the text was changed.
+    $update($day);
+    expect($saved()->getTimestamp())->toBe(strtotime('2026-10-14T21:35:00Z'));
+
+    $update('2026-10-20');
+    expect($saved()->format('Y-m-d H:i'))->toBe('2026-10-20 00:00');
+
+    $update('2026-10-20T16:45:00Z');
+    expect($saved()->getTimestamp())->toBe(strtotime('2026-10-20T16:45:00Z'));
+
+    $update('');
+    expect($saved())->toBeNull();
+});

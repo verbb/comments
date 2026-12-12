@@ -549,9 +549,15 @@ class FormFields extends Component
 
         foreach ($values as $handle => $value) {
             $field = $byHandle[$handle]->getField();
+            $type = $this->getTypeFor($field);
+
+            // An edit form only has the day of a date, which may have a time too. Sent back unchanged, it keeps what's saved.
+            if ($field instanceof Date && $comment->id && is_string($value) && $value !== '' && $value === $type->inputValue($field, $comment->getFieldValue($handle))) {
+                continue;
+            }
 
             try {
-                $normalized[$handle] = $this->getTypeFor($field)->normalizeInput($field, $value);
+                $normalized[$handle] = $type->normalizeInput($field, $value);
             } catch (InvalidArgumentException $e) {
                 $errors['fields.' . $handle] = [$e->getMessage()];
 
