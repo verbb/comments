@@ -1556,3 +1556,23 @@ it('loads a shown Assets field once for a list of comments, giving each comment 
         craft\helpers\FileHelper::removeDirectory($path);
     }
 });
+
+it('keeps the calendar day chosen on the form, whatever the site’s time zone', function(string $timeZone) {
+    $when = ffField(new Date(['name' => 'Visited']));
+    $handle = $when->getField()->handle;
+    ffModes([$handle => 'collect-and-show']);
+    $original = Craft::$app->getTimeZone();
+    Craft::$app->setTimeZone($timeZone);
+
+    try {
+        $comment = ffCreate(CommentsFixtureFactory::entry('Calendar day'), 'Dated', ffAdmin(), [$handle => '2027-02-18']);
+        $type = ffFormFields()->getTypeFor($when->getField());
+
+        expect($comment->getFieldValue($handle)->format('Y-m-d H:i'))->toBe('2027-02-18 00:00')
+            // A time still names an instant.
+            ->and($type->normalizeInput($when->getField(), '2027-02-18T10:30:00+02:00')->getTimestamp())->toBe(strtotime('2027-02-18T08:30:00Z'))
+            ->and($type->normalizeInput($when->getField(), '2027-02-18T10:30:00')->getTimestamp())->toBe(strtotime('2027-02-18T10:30:00Z'));
+    } finally {
+        Craft::$app->setTimeZone($original);
+    }
+})->with(['America/Los_Angeles', 'UTC', 'Australia/Melbourne']);

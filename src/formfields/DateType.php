@@ -45,8 +45,11 @@ class DateType extends FormFieldType
             return $submitted;
         }
 
-        $date = is_string($submitted) && preg_match('/^\d{4}-\d{2}-\d{2}([T ][0-9:.]+(Z|[+-]\d{2}:?\d{2})?)?$/', trim($submitted))
-            ? DateTimeHelper::toDateTime(trim($submitted))
+        $value = is_string($submitted) ? trim($submitted) : '';
+
+        // A day on its own is that day where the site is. As UTC, it would be the day before on sites west of it.
+        $date = preg_match('/^\d{4}-\d{2}-\d{2}([T ][0-9:.]+(Z|[+-]\d{2}:?\d{2})?)?$/', $value)
+            ? DateTimeHelper::toDateTime($value, assumeSystemTimeZone: strlen($value) === 10)
             : false;
 
         if (!$date instanceof DateTimeInterface) {
