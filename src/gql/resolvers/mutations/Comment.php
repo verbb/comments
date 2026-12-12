@@ -472,9 +472,15 @@ class Comment extends ElementMutationResolver
         // `parentId`, or Comments 3's `newParentId` in compatibility mode.
         $parentId = LegacyGql::parentId($arguments);
 
-        // The data API names a parent by its UID. It has to be on the same owner and showing.
-        if (!empty($arguments['parentUid'])) {
-            $parent = CommentElement::find()->uid((string)$arguments['parentUid'])->siteId('*')->one();
+        $parent = null;
+
+        // The data API names a parent by its UID. However it's named, it has to be on the same owner and showing,
+        // and anything else answers the same way, so it doesn't reveal which comments exist.
+        if ($parentId || !empty($arguments['parentUid'])) {
+            $parentQuery = CommentElement::find()->status(null)->siteId('*');
+            $parent = !empty($arguments['parentUid'])
+                ? $parentQuery->uid((string)$arguments['parentUid'])->one()
+                : $parentQuery->id($parentId)->one();
 
             if (!$parent || (int)$parent->ownerId !== (int)$ownerId || $parent->authorRemovedAt || Comments::$plugin->getModeration()->currentState($parent) !== ModerationState::Approved) {
                 throw new ApiException(Craft::t('comments', 'This can’t be shown.'), 'not_found', 404);
@@ -484,7 +490,6 @@ class Comment extends ElementMutationResolver
         }
 
         [, $fieldValues] = $this->_splitFieldArguments($arguments);
-        $parent = $parentId ? CommentElement::find()->id($parentId)->status(null)->siteId('*')->one() : null;
         $author = $currentUser instanceof User ? $currentUser : null;
 
         $submission = new CommentSubmission([

@@ -2,8 +2,12 @@
 
 ## Unreleased
 
+### Changed
+- Change GraphQL’s `createComment` to only accept replies to approved comments on the same element.
+
 ### Fixed
 - Fix a low-severity information disclosure vulnerability.
+- Fix a low-severity broken access control vulnerability.
 
 ## 4.3.0 - 2026-12-11
 

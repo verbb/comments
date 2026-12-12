@@ -475,6 +475,49 @@ it('reports on the site GraphQL names, and says who reported it', function() {
         ->and(Comments::$plugin->getReports()->getOpenForComment((int)$comment->id))->toHaveCount(1);
 });
 
+it('takes GraphQL replies only to comments the site shows, however the parent is named', function(string $argument) {
+    $entry = CommentsFixtureFactory::entry('GraphQL reply owner');
+    $other = CommentsFixtureFactory::entry('GraphQL reply other owner');
+    $author = hardeningUser('gqlparentauthor');
+    Craft::$app->getUser()->setIdentity(hardeningUser('gqlreplier'));
+    $reply = static function(Comment $parent) use ($entry, $argument): array {
+        $value = $argument === 'parentUid' ? "\"{$parent->uid}\"" : $parent->id;
+
+        return hardeningGql(['comments:read', 'comments:edit'], "mutation { createComment(ownerId: {$entry->id}, siteId: {$entry->siteId}, comment: \"Reply\", {$argument}: {$value}) { id } }");
+    };
+
+    $approved = hardeningComment($entry, $author);
+    $accepted = $reply($approved);
+
+    expect($accepted['errors'] ?? [])->toBe([])
+        ->and((int)Comment::find()->id((int)$accepted['data']['createComment']['id'])->status(null)->one()->parentId)->toBe((int)$approved->id);
+
+    $hidden = [hardeningComment($other, $author)];
+
+    foreach ([ModerationState::Pending, ModerationState::Spam, ModerationState::Removed] as $state) {
+        $parent = hardeningComment($entry, $author);
+        Comments::$plugin->getModeration()->setState($parent, $state);
+        $hidden[] = $parent;
+    }
+
+    $hidden[] = $authorRemoved = hardeningComment($entry, $author);
+    Craft::$app->getDb()->createCommand()->update('{{%comments_comments}}', ['authorRemovedAt' => craft\helpers\Db::prepareDateForDb(new DateTime())], ['id' => $authorRemoved->id])->execute();
+
+    $missing = clone $approved;
+    $missing->id = 999999999;
+    $missing->uid = craft\helpers\StringHelper::UUID();
+    $hidden[] = $missing;
+
+    foreach ($hidden as $parent) {
+        $result = $reply($parent);
+
+        // The same answer each time, so it says nothing about which comments exist.
+        expect($result['errors'][0]['message'] ?? null)->toBe('This can’t be shown.')
+            ->and($result['data']['createComment'] ?? null)->toBeNull()
+            ->and(Comment::find()->parentId($parent->id)->status(null)->count())->toBeIn([0, '0']);
+    }
+})->with(['parentUid', 'parentId', 'newParentId']);
+
 it('keeps no name or address from GraphQL on a signed-in person’s comment', function() {
     $entry = CommentsFixtureFactory::entry('GraphQL create identity owner');
     $member = hardeningUser('gqlcreator');
