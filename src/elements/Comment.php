@@ -1514,7 +1514,7 @@ class Comment extends Element
 
         // Must have an actual comment if required. A comment can be just its GIF.
         // A rich comment can be just an image, and whether it's blank was settled when it was normalized.
-        if (!trim((string)$this->comment) && !$this->gifUrl && (!$this->isEditorContent() || !$this->bodyContent) && $this->_getCommentIsRequired()) {
+        if (trim((string)$this->comment) === '' && !$this->gifUrl && (!$this->isEditorContent() || !$this->bodyContent) && $this->_getCommentIsRequired()) {
             $this->addError('comment', Craft::t('comments', 'Comment must not be blank.'));
         }
 

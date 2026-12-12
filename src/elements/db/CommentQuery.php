@@ -638,7 +638,7 @@ class CommentQuery extends ElementQuery
             }
         }
 
-        if ($this->comment) {
+        if ($this->comment || $this->comment === '0' || $this->comment === 0) {
             $this->subQuery->andWhere(Db::parseParam('comments_comments.comment', $this->comment));
         }
 

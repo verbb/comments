@@ -14,6 +14,7 @@
 - Fix new comments imported with Feed Me, or saved from code, not being added to their element's comment count. Run `php craft comments/diagnostics/rebuild-counts` to correct counts for comments already imported.
 - Fix a comment staying in its old element's thread when a Feed Me update or code changes its owner. Its whole thread now moves, as it does when moved in the control panel.
 - Fix Feed Me putting a comment on the wrong element when elements on different sites share the slug, title or other value used to match its owner.
+- Fix a comment of just `0` being refused as blank, and `comment('0')` in a comment query being ignored.
 
 ## 4.3.0 - 2026-12-11
 

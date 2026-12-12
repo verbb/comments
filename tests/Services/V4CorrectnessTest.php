@@ -1108,3 +1108,34 @@ it('keeps emoji in moderators’ reasons and notes', function(bool $supportsMb4)
         expect(emojiColumn('{{%comments_restrictions}}', 'reason', (int)$restriction->id))->toBe($encode('Spam 🥫'));
     });
 })->with(['without utf8mb4' => false, 'with utf8mb4' => true]);
+
+it('takes a comment that’s just 0, and finds it', function() {
+    $settings = Comments::$plugin->getSettings();
+    $settings->requireModeration = false;
+    $settings->participantNotifications = [];
+    $settings->staffNotifications = [];
+    $entry = CommentsFixtureFactory::entry('Zero');
+    $find = static fn(mixed $text): array => array_column(Comment::find()->ownerId($entry->id)->status(null)->comment($text)->all(), 'comment');
+    CommentsFixtureFactory::comment($entry, 'one');
+
+    expect($find('0'))->toBe([])
+        ->and($find('one'))->toBe(['one'])
+        ->and($find(null))->toBe(['one'])
+        ->and($find(''))->toBe(['one']);
+
+    $comment = Comments::$plugin->getComments()->create(new CommentSubmission([
+        'ownerId' => $entry->id,
+        'siteId' => $entry->siteId,
+        'content' => '0',
+        'userId' => (int)Craft::$app->getUser()->getIdentity()->id,
+    ]))->comment;
+
+    expect($find('0'))->toBe(['0'])
+        ->and(array_column(array_column(Comments::$plugin->getApi()->thread($entry)['comments'], 'content'), 'text'))->toContain('0');
+
+    $blank = new Comment(['ownerId' => $entry->id, 'ownerSiteId' => $entry->siteId, 'userId' => $comment->userId, 'comment' => '  ']);
+    $blank->setScenario(Comment::SCENARIO_CP);
+
+    expect($blank->validate())->toBeFalse()
+        ->and($blank->getFirstError('comment'))->toBe('Comment must not be blank.');
+});
