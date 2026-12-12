@@ -164,7 +164,8 @@ class CommentFeedMeElement extends Element
             }
         }
 
-        $result = $query->one();
+        // Elements on different sites can share a slug, title, URI or field value, so the one on the comment's site comes first.
+        $result = (clone $query)->andWhere(['elements_sites.siteId' => $this->element->siteId])->one() ?: $query->one();
 
         if ($result) {
             $elementId = $result['id'];
