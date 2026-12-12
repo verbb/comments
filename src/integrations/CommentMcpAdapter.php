@@ -39,6 +39,14 @@ class CommentMcpAdapter extends BaseElementAdapter
     }
 
     /**
+     * Whether the site's own thread shows this comment, so the public server can give its details.
+     */
+    public static function isPubliclyShown(Comment $comment): bool
+    {
+        return Comments::$plugin->getModeration()->currentState($comment)->isPubliclyVisible() && !$comment->authorRemovedAt;
+    }
+
+    /**
      * What a comment looks like to an MCP client, in place of every attribute Craft would otherwise include.
      * Addresses, IP addresses and user agents are for admins only, as in the control panel (D1), and the
      * public server gets only what the site's own thread shows.
@@ -60,7 +68,7 @@ class CommentMcpAdapter extends BaseElementAdapter
         if ($public) {
             // Craft's public server can list comments by their element status, which doesn't mean they're
             // approved, so a comment the site doesn't show is only its ID.
-            if (!$state->isPubliclyVisible() || $comment->authorRemovedAt) {
+            if (!self::isPubliclyShown($comment)) {
                 return ['type' => Comment::class, 'id' => (int)$comment->id, 'status' => $comment->getStatus()];
             }
 

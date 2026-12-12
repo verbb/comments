@@ -739,9 +739,12 @@ class Comments extends Plugin
                 return;
             }
 
-            $handles = $event->public
-                ? array_column($this->getFormFields()->shownFields($comment), 'handle')
-                : array_map(static fn($field): string => $field->handle, $comment->getFieldLayout()?->getCustomFields() ?? []);
+            $handles = match (true) {
+                !$event->public => array_map(static fn($field): string => $field->handle, $comment->getFieldLayout()?->getCustomFields() ?? []),
+                // `shownFields()` only knows a field's mode, so a comment the site doesn't show has none here.
+                CommentMcpAdapter::isPubliclyShown($comment) => array_column($this->getFormFields()->shownFields($comment), 'handle'),
+                default => [],
+            };
 
             $event->serializedData = [
                 ...CommentMcpAdapter::data($comment, $event->public),

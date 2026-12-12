@@ -17,6 +17,7 @@ use craft\fields\MultiSelect;
 use craft\fields\Number;
 use craft\fields\PlainText;
 use craft\fields\RadioButtons;
+use craft\mcp\serializers\ElementSerializer;
 use craft\models\FieldLayout;
 use craft\models\FieldLayoutTab;
 use craft\models\GqlSchema;
@@ -27,6 +28,7 @@ use verbb\comments\base\FormFieldType;
 use verbb\comments\elements\Comment;
 use verbb\comments\elements\conditions\CommentCondition;
 use verbb\comments\elements\conditions\OwnerConditionRule;
+use verbb\comments\enums\ModerationState;
 use verbb\comments\events\DefineCommentDataEvent;
 use verbb\comments\events\RegisterFormFieldTypesEvent;
 use verbb\comments\exceptions\ApiException;
@@ -1048,6 +1050,35 @@ it('takes Collect and show fields through GraphQL mutations under the same rules
     expect($saved['errors'] ?? [])->toBe([])
         ->and(Comment::find()->id($comment->id)->status(null)->one()->getFieldValue($r))->toEqual(5);
 });
+
+it('gives the public MCP server field values only for comments the site shows', function(string $case) {
+    if (!class_exists(ElementSerializer::class)) {
+        $this->markTestSkipped('Craft’s MCP server needs Craft 5.12 or later.');
+    }
+
+    $shown = ffField(new PlainText(['name' => 'Order number']))->getField()->handle;
+    ffModes([$shown => 'collect-and-show']);
+    $comment = ffCreate(CommentsFixtureFactory::entry('Form fields public MCP'), 'Public MCP', CommentsFixtureFactory::user('ffMcpAuthor'), [$shown => 'ORD-MCP']);
+    ffAs(ffAdmin());
+    $serializer = Craft::$app->get('mcp')->getCapabilityContainer()->get(ElementSerializer::class);
+
+    expect($serializer->serialize($comment, public: true))->toMatchArray(['comment' => 'Public MCP', $shown => 'ORD-MCP']);
+
+    if ($case === 'author-removed') {
+        $comment->authorRemovedAt = new DateTime();
+    } else {
+        Comments::$plugin->getModeration()->setState($comment, ModerationState::from($case));
+        $comment = Comment::find()->id($comment->id)->status(null)->one();
+    }
+
+    foreach ([null, [$shown]] as $fields) {
+        expect($serializer->serialize($comment, public: true, fields: $fields))
+            ->toBe(['type' => Comment::class, 'id' => (int)$comment->id, 'status' => $comment->getStatus()]);
+    }
+
+    // People signed in to the control panel’s server still read it.
+    expect($serializer->serialize($comment))->toMatchArray([$shown => 'ORD-MCP']);
+})->with(['pending', 'spam', 'removed', 'author-removed']);
 
 // The follow-ups from stage E
 // =========================================================================
