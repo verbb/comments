@@ -108,3 +108,32 @@ it('counts an approved comment saved through Craft’s elements service', functi
         ->and($row()['lastActivityAt'])->toBe($activity)
         ->and($conversations->getSummary((int)$row()['id'])->commentCount)->toBe(2);
 });
+
+it('moves a thread when a comment is saved with another owner', function(string $saved) {
+    $from = CommentsFixtureFactory::entry('Moved from');
+    $to = CommentsFixtureFactory::entry('Moved to');
+    $root = CommentsFixtureFactory::comment($from, 'Root');
+    $reply = CommentsFixtureFactory::comment($from, 'Reply', null, $root);
+    $other = CommentsFixtureFactory::comment($from, 'Another thread');
+    $conversations = Comments::$plugin->getConversations();
+
+    $comment = Comment::find()->id($saved === 'root' ? $root->id : $reply->id)->status(null)->one();
+    $comment->ownerId = (int)$to->id;
+    expect(Craft::$app->getElements()->saveElement($comment))->toBeTrue();
+
+    $fromId = (int)$conversations->findForOwner((int)$from->id, (int)$from->siteId)->id;
+    $toId = (int)$conversations->findForOwner((int)$to->id, (int)$to->siteId)->id;
+    $counts = (new Query())->select(['id', 'commentCount'])->from('{{%comments_conversations}}')->where(['id' => [$fromId, $toId]])->pairs();
+
+    foreach ([$root, $reply] as $moved) {
+        expect((int)ownerSiteRow($moved)['ownerId'])->toBe((int)$to->id)
+            ->and((int)ownerSiteRow($moved)['conversationId'])->toBe($toId);
+    }
+
+    expect((int)ownerSiteRow($reply)['parentId'])->toBe((int)$root->id)
+        ->and((int)ownerSiteRow($other)['conversationId'])->toBe($fromId)
+        ->and((int)$comment->conversationId)->toBe($toId)
+        ->and((int)$comment->getOwner()->id)->toBe((int)$to->id)
+        ->and((int)$counts[$fromId])->toBe(1)
+        ->and((int)$counts[$toId])->toBe(2);
+})->with(['root', 'reply']);

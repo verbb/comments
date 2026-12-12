@@ -532,6 +532,7 @@ class Comment extends Element
     // Whether this save moved the moderation state to follow a changed status, or the other way round.
     private bool $_syncedModerationState = false;
     private bool $_joinedConversation = false;
+    private ?int $_movedFromConversationId = null;
 
 
     // Public Methods
@@ -1556,6 +1557,7 @@ class Comment extends Element
             }
         }
 
+        $this->_movedFromConversationId = $originalRecord ? $this->_moveToOwner($originalRecord) : null;
         $this->_prepareCanonicalRelations($isNew);
         $this->_joinedConversation = $this->conversationId && !$originalRecord?->conversationId;
         $this->_syncedModerationState = $originalRecord && $this->_syncModerationState($originalRecord);
@@ -1689,6 +1691,12 @@ class Comment extends Element
             $this->_syncedModerationState = false;
             $this->_joinedConversation = false;
             $this->_rebuildConversationAggregates();
+        }
+
+        if ($this->_movedFromConversationId && ($owner = $this->getOwner())) {
+            $previousConversationId = $this->_movedFromConversationId;
+            $this->_movedFromConversationId = null;
+            Comments::$plugin->getConversations()->reassignThread($this, $owner, (int)$this->ownerSiteId, $previousConversationId);
         }
 
         if ($this->skipAfterSaveSideEffects) {
@@ -2491,6 +2499,39 @@ class Comment extends Element
         }
 
         return Json::decodeIfJson((string)$this->bodyContent) != Json::decodeIfJson((string)$original->content);
+    }
+
+    /**
+     * Takes a saved comment given another owner, such as by a Feed Me update, to that owner's conversation, and
+     * returns the one it left so the rest of its thread can follow. The control panel's editor moves its own.
+     */
+    private function _moveToOwner(CommentRecord $original): ?int
+    {
+        $conversationId = (int)$original->conversationId;
+
+        if (
+            $this->editorChanges !== null
+            || !$this->ownerId
+            || !$conversationId
+            || (int)$this->conversationId !== $conversationId
+            || ((int)$this->ownerId === (int)$original->ownerId && (int)$this->ownerSiteId === (int)$original->ownerSiteId)
+        ) {
+            return null;
+        }
+
+        foreach (array_unique(array_filter([(int)$this->ownerSiteId, (int)$this->siteId])) as $siteId) {
+            $owner = Craft::$app->getElements()->getElementById((int)$this->ownerId, null, $siteId);
+
+            if ($owner) {
+                $this->ownerSiteId = $siteId;
+                $this->conversationId = (int)Comments::$plugin->getConversations()->getOrCreateForOwner((int)$owner->id, $siteId)->id;
+                $this->setOwner($owner);
+
+                return $conversationId;
+            }
+        }
+
+        return null;
     }
 
     private function _prepareCanonicalRelations(bool $isNew): void
