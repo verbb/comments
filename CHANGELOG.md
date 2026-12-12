@@ -11,6 +11,7 @@
 - Fix a date chosen in a comment's Date field showing as the day before on sites whose time zone is behind UTC. Dates already saved a day early stay as they are.
 - Fix editing a comment clearing the time saved in its Date field when the date itself wasn't changed.
 - Fix Commenters showing the wrong element under **Last Comment** when a commenter's older comments were imported after newer ones.
+- Fix new comments imported with Feed Me, or saved from code, not being added to their element's comment count. Run `php craft comments/diagnostics/rebuild-counts` to correct counts for comments already imported.
 
 ## 4.3.0 - 2026-12-11
 

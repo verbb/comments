@@ -531,6 +531,7 @@ class Comment extends Element
     private ?string $_previousCommentText = null;
     // Whether this save moved the moderation state to follow a changed status, or the other way round.
     private bool $_syncedModerationState = false;
+    private bool $_joinedConversation = false;
 
 
     // Public Methods
@@ -1556,6 +1557,7 @@ class Comment extends Element
         }
 
         $this->_prepareCanonicalRelations($isNew);
+        $this->_joinedConversation = $this->conversationId && !$originalRecord?->conversationId;
         $this->_syncedModerationState = $originalRecord && $this->_syncModerationState($originalRecord);
 
         // Keep direct/legacy plain-text element saves v4-safe in both directions. A caller may update
@@ -1681,9 +1683,11 @@ class Comment extends Element
         // Its author may now have reached Maximum Comments Per User.
         Comments::$plugin->getConversations()->clearCommentingCache();
 
-        // A status saved on the element can show or hide the comment, as a moderation decision does.
-        if ($this->_syncedModerationState) {
+        // A status saved on the element can show or hide the comment, as a moderation decision does. A comment
+        // saved straight into a conversation counts too, where posting one adds it to the count itself.
+        if ($this->_syncedModerationState || ($this->_joinedConversation && !$this->skipAfterSaveSideEffects)) {
             $this->_syncedModerationState = false;
+            $this->_joinedConversation = false;
             $this->_rebuildConversationAggregates();
         }
 

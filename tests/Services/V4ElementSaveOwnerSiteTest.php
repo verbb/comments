@@ -91,3 +91,20 @@ it('repairs a stored comment with no owner site when it’s saved again', functi
         ->and($row['depth'])->not->toBeNull()
         ->and((int)$row['depth'])->toBe(0);
 });
+
+it('counts an approved comment saved through Craft’s elements service', function() {
+    $entry = CommentsFixtureFactory::entry('Counted on save');
+    $config = ['siteId' => (int)$entry->siteId, 'ownerId' => $entry->id, 'name' => 'Guest', 'email' => 'guest@example.test'];
+    $conversations = Comments::$plugin->getConversations();
+    $row = static fn(): array => (new Query())->from('{{%comments_conversations}}')->where(['ownerId' => $entry->id])->one();
+
+    ownerSiteSave([...$config, 'comment' => 'Newest', 'status' => Comment::STATUS_APPROVED, 'commentDate' => new DateTime('2026-03-12 10:00:00')]);
+    $activity = $row()['lastActivityAt'];
+    ownerSiteSave([...$config, 'comment' => 'Older, imported later', 'status' => Comment::STATUS_APPROVED, 'commentDate' => new DateTime('2026-02-12 10:00:00')]);
+    ownerSiteSave([...$config, 'comment' => 'Waiting', 'status' => Comment::STATUS_PENDING]);
+
+    expect((int)$row()['commentCount'])->toBe(2)
+        ->and($activity)->not->toBeNull()
+        ->and($row()['lastActivityAt'])->toBe($activity)
+        ->and($conversations->getSummary((int)$row()['id'])->commentCount)->toBe(2);
+});
