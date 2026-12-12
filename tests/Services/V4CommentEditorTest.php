@@ -926,3 +926,24 @@ it('keeps filtering, sorting and listing by address to admins', function() {
 
     expect($condition)->toBe([]);
 });
+
+it('shows the element of a commenter’s latest comment by date, not the last one saved', function() {
+    $author = CommentsFixtureFactory::user('commenterBackdated');
+    $march = editorComment((int)$author->id);
+    $february = editorComment((int)$author->id);
+
+    foreach ([[$march, '2026-03-12 10:00:00', 'March article'], [$february, '2026-02-12 10:00:00', 'February article']] as [$comment, $date, $title]) {
+        Craft::$app->getDb()->createCommand()->update('{{%comments_comments}}', ['commentDate' => $date], ['id' => $comment->id])->execute();
+        // The fixture's entry type has no title field, so its entries don't store one.
+        Craft::$app->getDb()->createCommand()->update(craft\db\Table::ELEMENTS_SITES, ['title' => $title], ['elementId' => $comment->ownerId])->execute();
+    }
+
+    $row = static fn(): array => array_column(Comments::$plugin->getCommenters()->getTableData(Commenters::SOURCE_ALL, null, 1)['rows'], null, 'id')[(int)$march->identityId];
+
+    expect($row()['lastOn'])->toBe('March article');
+
+    // Two at the same moment: the last one saved.
+    Craft::$app->getDb()->createCommand()->update('{{%comments_comments}}', ['commentDate' => '2026-03-12 10:00:00'], ['id' => $february->id])->execute();
+
+    expect($row()['lastOn'])->toBe('February article');
+});

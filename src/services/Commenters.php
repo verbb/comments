@@ -445,18 +445,21 @@ class Commenters extends Component
             return [];
         }
 
-        $latest = (new Query())
-            ->select(['identityId', 'id' => 'MAX([[id]])'])
-            ->from(['c' => $this->_liveComments()])
-            ->where(['identityId' => $identityIds])
-            ->groupBy(['identityId'])
-            ->pairs();
+        // By date, as the Last Comment column is, because imported comments can be older than ones saved before them.
+        $ranked = $this->_liveComments()
+            ->select([
+                'c.identityId',
+                'c.ownerId',
+                'c.ownerSiteId',
+                'position' => 'ROW_NUMBER() OVER (PARTITION BY [[c.identityId]] ORDER BY [[c.commentDate]] DESC, [[c.id]] DESC)',
+            ])
+            ->andWhere(['c.identityId' => $identityIds]);
 
         $owners = (new Query())
             ->select(['c.identityId', 'es.title'])
-            ->from(['c' => '{{%comments_comments}}'])
+            ->from(['c' => $ranked])
             ->innerJoin(['es' => Table::ELEMENTS_SITES], '[[es.elementId]] = [[c.ownerId]] AND [[es.siteId]] = [[c.ownerSiteId]]')
-            ->where(['c.id' => array_values($latest)])
+            ->where(['c.position' => 1])
             ->pairs();
 
         return array_map('strval', array_filter($owners, static fn($title): bool => $title !== null && $title !== ''));
