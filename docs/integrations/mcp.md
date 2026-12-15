@@ -47,9 +47,9 @@ Comments also work with Craft’s `elements_*` tools, using the type `comments`.
 | `elements_list` | Finds comments using criteria such as `ownerId` (the element they’re on), `moderationState`, `hasOpenReports`, `userId` and `parentId`. Comments in every status are listed unless you pass `status`. |
 | `elements_get` | Reads an individual comment. |
 | `elements_update` | Changes a comment’s status, the same way as `comments_set_status`. Pass `status`, and optionally `reason` and `note`, in `attributes`. |
-| `elements_validate` | Checks whether a status change can be made, without making it. |
+| `elements_validate` | Checks whether a status change can be made, without making it. For a comment on a site other than the one the MCP endpoint runs as, usually the primary site, pass its `siteId`. |
 | `elements_delete` | Moves a comment to Craft’s trash, or deletes it permanently with `hardDelete`. Both need **Delete comments**. |
-| `elements_restore` | Restores a comment from Craft’s trash, which needs **Trash other users’ comments**. |
+| `elements_restore` | Restores a comment from Craft’s trash, which needs **Trash other users’ comments**. For a comment on a site other than the one the MCP endpoint runs as, usually the primary site, pass its `siteId`. |
 
 Each comment includes its `status`, its `heldReason` while it waits for review (such as `keyword` or `first-comment`), its number of `openReports`, its author’s name, its text, the ID of the element it’s on and of the comment it replies to, and its dates. A status of `author-removed` means its author deleted it.
 

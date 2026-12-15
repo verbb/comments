@@ -267,6 +267,9 @@ class CommentMcpAdapter extends BaseElementAdapter
             'Use comments_moderation_queue for what is waiting, comments_set_status to change several comments at once, and comments_thread to read an element’s comments as a thread.',
             'Removing a comment (status removed) hides it and can be undone. elements_delete deletes it, which needs the Delete comments permission.',
             'Creating comments and editing their text or custom fields aren’t supported.',
+            // Craft's validate and restore tools load the element themselves, from the site they're given or
+            // the current one, rather than through this adapter's `findQuery()`.
+            'A comment only exists on the site it was posted on. elements_validate and elements_restore only find a comment on another site when you pass its siteId, which elements_get and elements_list include.',
         ];
     }
 

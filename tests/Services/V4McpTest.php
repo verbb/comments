@@ -429,6 +429,21 @@ it('keeps moderators to the sites they can edit', function() {
         ->and(fn() => ($this->as)($moderator, fn() => ($this->elements)()->get('comments', id: (int)$there->id)))->toThrow(ToolCallException::class, 'not found');
 });
 
+it('finds a comment on another site for elements_validate and elements_restore when given its siteId, as its notes say', function() {
+    ['secondary' => $secondary] = MultiSiteFixtureFactory::sameOwnerDifferentSites('MCP other-site owner');
+    Craft::$app->getIsMultiSite(true);
+    Craft::$app->getIsMultiSite(true, true);
+    $comment = ($this->comment)('Waiting on the other site', ModerationState::Pending, owner: $secondary);
+    $siteId = (int)$secondary->siteId;
+    $notes = implode(' ', $this->mcp->getElementAdapterRegistry()->find('comments')->schema()['notes']);
+
+    expect($notes)->toContain('elements_validate and elements_restore only find a comment on another site when you pass its siteId')
+        ->and(($this->elements)()->validate('comments', id: (int)$comment->id, siteId: $siteId, attributes: ['status' => 'approved'])['valid'])->toBeTrue()
+        ->and(($this->elements)()->delete('comments', id: (int)$comment->id)['deleted'])->toBeTrue()
+        ->and(($this->elements)()->restore('comments', id: (int)$comment->id, siteId: $siteId)['restored'])->toBeTrue()
+        ->and(Comment::find()->id($comment->id)->status(null)->siteId($siteId)->one())->not->toBeNull();
+});
+
 it('keeps the status tool out of read-only and public discovery, and the tools from people without the permissions', function() {
     $discovery = new CapabilityDiscovery(Craft::$app->getConfig()->getGeneral(), $this->mcp->getCapabilityRegistry());
     $names = fn() => array_keys($discovery->discover(CRAFT_BASE_PATH, [])->getTools());
