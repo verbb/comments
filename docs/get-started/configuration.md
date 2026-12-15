@@ -107,7 +107,7 @@ Whether signed-in commenters can mention people when [`authoringMode`](#authorin
 
 **Type:** `bool` · **Default:** `false`
 
-Whether signed-in commenters can add images and files when [`authoringMode`](#authoringMode) is `rich`. This needs [`attachmentVolume`](#attachmentVolume).
+Whether signed-in commenters can add images and files when [`authoringMode`](#authoringMode) is `rich`. This needs [`attachmentVolume`](#attachmentVolume). Turning it off only stops new files, so comments keep the ones they have.
 :::
 
 ::: reference

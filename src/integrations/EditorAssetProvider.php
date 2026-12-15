@@ -1,6 +1,7 @@
 <?php
 namespace verbb\comments\integrations;
 
+use verbb\comments\Comments as CommentsPlugin;
 use verbb\comments\exceptions\UploadRefusedException;
 use verbb\comments\helpers\UploadPolicy;
 
@@ -34,6 +35,11 @@ class EditorAssetProvider extends CraftAssetProvider
 
     public function upload(UploadedFile $file, AssetConfig $config, EditorConfig $context, AssetKind $kind): array
     {
+        // Editing a comment keeps the files it has with **Allow Attachments** off, but takes no new ones.
+        if (!CommentsPlugin::$plugin->getSettings()->allowAttachments) {
+            throw new UploadRefusedException(Craft::t('comments', 'Attachments are not enabled for comments.'));
+        }
+
         UploadPolicy::check($file, self::_allowedExtensions($config), $config->getMaxFileSize());
 
         return parent::upload($file, $config, $context, $kind);

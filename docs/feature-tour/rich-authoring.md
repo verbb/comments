@@ -21,6 +21,8 @@ A mention links to the person's name when the comment displays. While the mentio
 ## Attachments
 Turn on **Allow Attachments** and choose an **Attachment Volume** to let signed-in commenters add images and files. New files are only allowed with the types in **Allowed File Types** and sizes under **Maximum File Size**, which default to images and PDFs up to 10MB. Comments doesn't need commenters to have any access to the volume or the control panel, but they can only upload where they could comment.
 
+Turning **Allow Attachments** off only stops new files. Comments that already have images or files keep showing them, and keep them when they're edited, though their author or a moderator can still take them off. Leave the **Attachment Volume** chosen, as they're found through it.
+
 An upload stays temporary until the comment it belongs to is posted, and uploads that are never posted are cleaned up by the Editor. A visitor who presses submit while a file is uploading is asked to wait, so it isn't lost. A comment can be nothing but an image or file.
 
 Files go in the volume's root unless you set an **Attachment Subfolder**. Like an Assets field's upload location, it can use the comment's properties in Twig, such as `comments/{owner.section.handle}` for a folder per section, or `{commentDate|date('Y/m')}` for one per month. Each part is cleaned like a filename, and Comments makes the folder the first time a file needs it. When the folder can't be worked out for a comment, such as `{user.id}` for a guest's comment, its files go in the root, so posting never fails over where a file is kept.

@@ -31,10 +31,6 @@ class CommentAssets extends Component
      */
     public function resolveAssetIdsFromRichText(RichText $richText): array
     {
-        if (!CommentsPlugin::$plugin->getSettings()->allowAttachments) {
-            return [];
-        }
-
         $assetIds = [];
 
         foreach (Editor::getInstance()->getDocuments()->extractReferences($richText) as $reference) {
@@ -54,10 +50,6 @@ class CommentAssets extends Component
 
     public function resolveAssetReferencesFromRichText(RichText $richText): array
     {
-        if (!CommentsPlugin::$plugin->getSettings()->allowAttachments) {
-            return [];
-        }
-
         $references = [];
 
         foreach (Editor::getInstance()->getDocuments()->extractReferences($richText) as $reference) {
@@ -78,7 +70,8 @@ class CommentAssets extends Component
 
     /**
      * Moves new uploads out of temporary storage, into the comment's **Attachment Subfolder**. Anything
-     * in `$existingAssetIds` is already attached to the comment, so an edit keeps it whoever is editing.
+     * in `$existingAssetIds` is already attached to the comment, so an edit keeps it whoever is editing,
+     * even with **Allow Attachments** off, which only refuses new files.
      */
     public function finalizeReferences(array $references, string $contextHandle, int $actorId, array $existingAssetIds = [], ?Comment $comment = null): array
     {
@@ -88,7 +81,11 @@ class CommentAssets extends Component
 
         $settings = CommentsPlugin::$plugin->getSettings();
 
-        if (!$settings->allowAttachments || !$settings->attachmentVolumeId) {
+        if (!$settings->allowAttachments) {
+            return $this->_keepExisting($references, $existingAssetIds);
+        }
+
+        if (!$settings->attachmentVolumeId) {
             throw new UserException(Craft::t('comments', 'Attachments are not enabled for comments.'));
         }
 
@@ -283,5 +280,35 @@ class CommentAssets extends Component
         }
 
         throw new UserException(Craft::t('comments', 'Attachments are not enabled for comments.'));
+    }
+
+    // Private Methods
+    // =========================================================================
+
+    /**
+     * The files a comment already has, when nothing new may be attached to it.
+     */
+    private function _keepExisting(array $references, array $existingAssetIds): array
+    {
+        $existing = array_map('intval', $existingAssetIds);
+        $ids = [];
+
+        foreach ($references as $reference) {
+            $id = (int)($reference['id'] ?? 0);
+
+            if (!in_array($id, $existing, true)) {
+                throw new UserException(Craft::t('comments', 'Attachments are not enabled for comments.'));
+            }
+
+            $ids[$id] = $id;
+        }
+
+        $validIds = $this->filterValidAssetIds(array_values($ids));
+
+        if (count($validIds) !== count($ids)) {
+            throw new UserException(Craft::t('comments', 'One or more comment attachments could not be finalised.'));
+        }
+
+        return $validIds;
     }
 }

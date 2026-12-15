@@ -110,7 +110,7 @@ it('extracts asset ids from rich text when attachments are enabled', function() 
     expect($assetIds)->toBe([42]);
 });
 
-it('returns no asset ids when attachments are disabled', function() {
+it('returns no asset ids from a new comment when attachments are disabled', function() {
     $settings = Comments::$plugin->getSettings();
     $settings->allowAttachments = false;
 
@@ -619,6 +619,113 @@ it('keeps a rich comment’s images and files after a switch to plain authoring,
             ->and($edited->bodyContent)->toContain('editorAsset')->toContain('"attachment"')
             ->and($assets->getAssetIdsForComment((int)$comment->id))->toEqualCanonicalizing($ids)
             ->and((string)$edited->getRenderedBodyHtml())->toContain('<img')->toContain('fixture.txt');
+    } finally {
+        Craft::$app->getUser()->setIdentity($admin);
+        Craft::$app->getVolumes()->deleteVolume($volume);
+        Craft::$app->getFs()->removeFilesystem($filesystem);
+        craft\helpers\FileHelper::removeDirectory($path);
+    }
+});
+
+it('keeps a rich comment’s images and files after Allow Attachments is turned off, and takes no new ones', function() {
+    [$filesystem, $volume, $path] = c3AttachmentVolume();
+    $admin = Craft::$app->getUser()->getIdentity();
+
+    try {
+        $settings = Comments::$plugin->getSettings();
+        $settings->requireModeration = false;
+        $entry = \Tests\Support\Fixtures\CommentsFixtureFactory::entry('C3 attachments off keeps media');
+        $author = c3RichMember('c3-off-author');
+        Craft::$app->getUser()->setIdentity($author);
+        $file = c3TemporaryUpload((int)$volume->id);
+        $settings->attachmentExtensions = ['png', 'txt'];
+        EditorContexts::refresh();
+        $image = c3ImageUpload();
+        $later = c3ImageUpload();
+        $create = fn(string $content) => Comments::$plugin->getComments()->create(new \verbb\comments\models\CommentSubmission([
+            'ownerId' => (int)$entry->id,
+            'siteId' => (int)$entry->siteId,
+            'content' => $content,
+            'contentFormat' => \verbb\comments\enums\ContentFormat::Rich,
+            'userId' => (int)$author->id,
+        ]))->comment;
+        $comment = $create(json_encode(['type' => 'doc', 'content' => [
+            ['type' => 'paragraph', 'content' => [['type' => 'text', 'text' => 'A picture and a file']]],
+            ['type' => 'editorAsset', 'attrs' => ['id' => (int)$image['id'], 'alt' => 'A pixel']],
+            ['type' => 'paragraph', 'content' => [['type' => 'attachment', 'attrs' => ['id' => (int)$file['id']]]]],
+        ]], JSON_THROW_ON_ERROR));
+        $plain = $create(json_encode(['type' => 'doc', 'content' => [
+            ['type' => 'paragraph', 'content' => [['type' => 'text', 'text' => 'Just words']]],
+        ]], JSON_THROW_ON_ERROR));
+        $assets = Comments::$plugin->getCommentAssets();
+        $ids = [(int)$image['id'], (int)$file['id']];
+
+        $settings->allowAttachments = false;
+        EditorContexts::refresh();
+        $api = Comments::$plugin->getApi();
+
+        // New comments can't take images or files, and existing ones still show theirs.
+        expect(EditorContexts::replyConfig()->assets->enabled)->toBeFalse()
+            ->and((string)Comment::find()->id($comment->id)->status(null)->one()->getRenderedBodyHtml())->toContain('<img')->toContain('fixture.txt');
+
+        // The edit form keeps the media, and refuses new files before they're sent.
+        $edit = $api->edit($comment->uid);
+        $options = $edit['editor']['richEditor']['options'];
+        $encoded = json_encode($edit['comment']['content']['document'], JSON_THROW_ON_ERROR);
+
+        expect($encoded)->toContain('editorAsset')->toContain('"attachment"')
+            ->and($options['features']['image'])->toBeTrue()
+            ->and($options['craft']['uploads']['imageExtensions'])->toBe([])
+            ->and($options['craft']['uploads']['attachmentExtensions'])->toBe([]);
+
+        // A comment without files looks as it did, with no file controls at all.
+        $plainOptions = $api->edit($plain->uid)['editor']['richEditor']['options'];
+
+        expect($plainOptions['features']['image'])->toBeFalse()
+            ->and($plainOptions['features']['attachment'])->toBeFalse()
+            ->and($plainOptions['craft']['endpoints'])->not->toHaveKey('upload')
+            ->and($plainOptions['craft'])->not->toHaveKey('uploads');
+
+        $editor = \verbb\editor\Editor::getInstance();
+
+        expect(fn() => $editor->getAssets()->upload(c3UploadedFile('new.txt', 'New file'), $editor->getEditorConfigs()->requireConfigByHandle('comments.edit'), 'attachment'))
+            ->toThrow(\verbb\comments\exceptions\UploadRefusedException::class);
+
+        // The author's edit keeps both.
+        $api->update([
+            'uid' => $comment->uid,
+            'content' => ['format' => 'rich', 'document' => str_replace('A picture and a file', 'A picture and a file, edited', $encoded)],
+        ]);
+        $edited = Comment::find()->id($comment->id)->status(null)->one();
+
+        expect($edited->comment)->toContain('edited')
+            ->and($edited->bodyContent)->toContain('editorAsset')->toContain('"attachment"')
+            ->and($assets->getAssetIdsForComment((int)$comment->id))->toEqualCanonicalizing($ids)
+            ->and((string)$edited->getRenderedBodyHtml())->toContain('<img')->toContain('fixture.txt');
+
+        // A file uploaded before the setting changed can't be added now.
+        $blocks = json_decode($encoded, true);
+        $blocks = $blocks['content'] ?? $blocks;
+        $withNew = [...$blocks, ['type' => 'editorAsset', 'attrs' => ['id' => (int)$later['id'], 'alt' => 'Another pixel']]];
+
+        expect(count($blocks))->toBe(3);
+
+        expect(fn() => $api->update(['uid' => $comment->uid, 'content' => ['format' => 'rich', 'document' => json_encode($withNew, JSON_THROW_ON_ERROR)]]))
+            ->toThrow('Attachments are not enabled for comments.')
+            ->and($assets->getAssetIdsForComment((int)$comment->id))->toEqualCanonicalizing($ids);
+
+        // The author can still take the file off, and so can a moderator, whose edit keeps what's left.
+        $api->update(['uid' => $comment->uid, 'content' => ['format' => 'rich', 'document' => json_encode(array_slice($blocks, 0, 2), JSON_THROW_ON_ERROR)]]);
+
+        expect($assets->getAssetIdsForComment((int)$comment->id))->toBe([(int)$image['id']]);
+
+        $assets->syncEditedReferences(Comment::find()->id($comment->id)->status(null)->one(), [['id' => (int)$image['id'], 'kind' => 'inlineImage']], (int)$admin->id);
+
+        expect($assets->getAssetIdsForComment((int)$comment->id))->toBe([(int)$image['id']]);
+
+        $assets->syncEditedReferences(Comment::find()->id($comment->id)->status(null)->one(), [], (int)$admin->id);
+
+        expect($assets->getAssetIdsForComment((int)$comment->id))->toBe([]);
     } finally {
         Craft::$app->getUser()->setIdentity($admin);
         Craft::$app->getVolumes()->deleteVolume($volume);

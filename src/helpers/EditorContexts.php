@@ -80,6 +80,21 @@ final class EditorContexts
         // Contexts register before the request's language is known.
         $options['placeholder'] = Craft::t('comments', (string)$options['placeholder']);
 
+        // With **Allow Attachments** off, a comment that has files keeps them, but can't take new ones.
+        if ($handle === 'comments.edit' && !CommentsPlugin::$plugin->getSettings()->allowAttachments) {
+            if (!$commentId || CommentsPlugin::$plugin->getCommentAssets()->getAssetIdsForComment($commentId) === []) {
+                $options['features']['image'] = false;
+                $options['features']['attachment'] = false;
+
+                if (is_array($options['craft'] ?? null)) {
+                    unset($options['craft']['endpoints']['upload'], $options['craft']['uploads']);
+                }
+            } elseif (isset($options['craft']['uploads'])) {
+                $options['craft']['uploads']['imageExtensions'] = [];
+                $options['craft']['uploads']['attachmentExtensions'] = [];
+            }
+        }
+
         return $options;
     }
 
@@ -198,11 +213,12 @@ final class EditorContexts
         $config->handle = 'comments.edit';
         $config->placeholder = 'Edit your comment…';
 
-        // New comments only take images and files while rich authoring is on, but a rich comment keeps
-        // its own after a switch to plain authoring, where it's shown and when it's edited. Editor drops
-        // any image or file its context doesn't allow, so only **Allow Attachments** decides here.
-        $config->features = self::replyFeatures($settings->allowMentions, $settings->allowAttachments);
-        $config->assets->enabled = $settings->allowAttachments;
+        // New comments only take images and files while rich authoring and **Allow Attachments** are on,
+        // but a rich comment keeps its own after either is turned off, where it's shown and when it's
+        // edited. Editor drops any image or file its context doesn't allow, so they're always allowed
+        // here, and **Allow Attachments** stops new uploads in `EditorAssetProvider` and `CommentAssets`.
+        $config->features = self::replyFeatures($settings->allowMentions, true);
+        $config->assets->enabled = true;
 
         return $config;
     }
