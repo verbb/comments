@@ -44,6 +44,8 @@ A field is only asked for on top-level comments unless you turn on **Include for
 
 The field layout's conditions decide who each field is offered to, on the site as in the control panel. A field with a user condition, such as one for a member group, is never offered to a guest. Anyone a field isn't offered to can't fill it in, however they send it, and isn't held to its **Required** setting.
 
+What someone enters is checked against the field's own settings, such as a Number field's range or a Plain Text field's character limit, on the site and in the control panel. A new comment is checked in full, and an edit only checks the values it changes, so a value saved before you tightened a field's settings can stay as it is. Marking a comment as spam or removing it doesn't check its fields. On the site, a relation field's **Validate related** setting isn't applied, since a commenter can't fix the related element.
+
 Conditions are checked once, as the form opens, against the comment as it's about to be written, with its element, site, author and, for a reply, the comment it replies to. A condition that depends on what's entered in another field can't follow along as someone types, so the settings page points such a field out.
 
 ## Editing a Comment

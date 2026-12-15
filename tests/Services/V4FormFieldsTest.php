@@ -602,6 +602,101 @@ it('requires a required field only of someone it’s offered to', function() {
     expect((int)$reply->parentId)->toBe((int)$root->id);
 });
 
+it('holds new and changed values to each field’s own limits, on the site and in the control panel', function() {
+    $rating = ffField(new Number(['name' => 'Rating', 'min' => 1, 'max' => 5]))->getField()->handle;
+    $contact = ffField(new Email(['name' => 'Contact']))->getField()->handle;
+    $town = ffField(new PlainText(['name' => 'Town', 'charLimit' => 10]))->getField()->handle;
+    ffModes([$rating => 'collect-and-show', $contact => 'collect-and-show', $town => 'collect-and-show']);
+    $entry = CommentsFixtureFactory::entry('Form fields own limits');
+    $member = CommentsFixtureFactory::user('ffLimits');
+
+    $error = ffError(fn() => ffCreate($entry, 'Out of range', $member, [$rating => 9, $contact => 'not an email', $town => 'Rotorua is a lovely town']));
+
+    expect($error->errorCode)->toBe('validation_failed')
+        ->and($error->fieldErrors)->toHaveKeys(['fields.' . $rating, 'fields.' . $contact, 'fields.' . $town]);
+
+    $comment = ffCreate($entry, 'In range', $member, [$rating => 4, $contact => 'pat@example.test', $town => 'Rotorua']);
+
+    expect((int)$comment->getFieldValue($rating))->toBe(4);
+
+    // A value saved before the field's settings were tightened can stay as it is in an edit, but not be changed to another that breaks them.
+    $comment->setFieldValue($rating, 9);
+    Craft::$app->getElements()->saveElement($comment, false);
+    ffAs($member);
+    ffApi()->update(['uid' => $comment->uid, 'content' => ['format' => 'plain', 'text' => 'In range, edited'], 'fields' => [$rating => 9, $contact => 'pat@example.test', $town => 'Rotorua']]);
+
+    expect(Comment::find()->id($comment->id)->status(null)->one()->comment)->toBe('In range, edited');
+
+    $error = ffError(fn() => ffApi()->update(['uid' => $comment->uid, 'content' => ['format' => 'plain', 'text' => 'Out of range again'], 'fields' => [$rating => 8, $contact => 'pat@example.test', $town => 'Rotorua']]));
+
+    expect($error->fieldErrors)->toHaveKey('fields.' . $rating)
+        ->and($error->fieldErrors)->not->toHaveKey('fields.' . $contact);
+
+    // Leaving a field empty and then filling it in is a change.
+    $empty = ffCreate($entry, 'No rating', $member, [$contact => 'pat@example.test', $town => 'Rotorua']);
+    $error = ffError(fn() => ffApi()->update(['uid' => $empty->uid, 'content' => ['format' => 'plain', 'text' => 'Rated zero'], 'fields' => [$rating => 0, $contact => 'pat@example.test', $town => 'Rotorua']]));
+
+    expect($error->fieldErrors)->toHaveKey('fields.' . $rating)
+        ->and($error->fieldErrors['fields.' . $rating])->toHaveCount(1);
+
+    // A reply isn't offered them, so what a moderator stored in them doesn't stop its author editing it.
+    $reply = ffCreate($entry, 'A reply', $member, [], $comment);
+    $reply->setFieldValue($rating, 9);
+    Craft::$app->getElements()->saveElement($reply, false);
+    ffAs($member);
+    ffApi()->update(['uid' => $reply->uid, 'content' => ['format' => 'plain', 'text' => 'A reply, edited']]);
+
+    expect(Comment::find()->id($reply->id)->status(null)->one()->comment)->toBe('A reply, edited');
+
+    // The control panel's editor checks values it changes, unless the comment is being marked as spam or removed.
+    ffAs(ffAdmin());
+    $saved = function() use ($comment): Comment {
+        $saved = Comment::find()->id($comment->id)->status(null)->one();
+        $saved->setScenario(Comment::SCENARIO_CP);
+
+        return $saved;
+    };
+
+    expect($saved()->validate())->toBeTrue();
+
+    $changed = $saved();
+    $changed->setFieldValue($rating, 500);
+
+    expect($changed->validate())->toBeFalse()
+        ->and($changed->getErrors($rating))->not->toBe([]);
+
+    foreach ([['decision' => ['decision' => 'spam']], ['decision' => ['decision' => 'remove']], ['state' => ModerationState::Spam], ['state' => ModerationState::Removed]] as $changes) {
+        $moderated = $saved();
+        $moderated->setFieldValue($rating, 500);
+        $moderated->editorChanges = $changes;
+
+        expect($moderated->validate())->toBeTrue();
+    }
+
+    $approved = $saved();
+    $approved->setFieldValue($rating, 500);
+    $approved->editorChanges = ['decision' => ['decision' => 'approve']];
+
+    expect($approved->validate())->toBeFalse();
+});
+
+it('leaves related-element validation to the control panel, where a commenter can’t be asked to fix it', function() {
+    $handle = ffField(new craft\fields\Entries(['name' => 'Related', 'validateRelatedElements' => true]))->getField()->handle;
+    ffModes([$handle => 'collect-and-show']);
+    $related = function(string $scenario) use ($handle): array {
+        $comment = new Comment();
+        $comment->setScenario($scenario);
+
+        return array_values(array_filter(
+            $comment->getActiveValidators('field:' . $handle),
+            fn($validator) => $validator instanceof yii\validators\InlineValidator && ($validator->params[1] ?? null) === 'validateRelatedElements',
+        ));
+    };
+
+    expect($related(Comment::SCENARIO_FRONT_END))->toBe([])
+        ->and($related(Comment::SCENARIO_CP))->toHaveCount(1);
+});
+
 it('applies a user condition when describing and when validating, holding guests to it (bypassing field conditions)', function() {
     $group = new UserGroup(['name' => 'Members ' . bin2hex(random_bytes(3)), 'handle' => 'ffMembers' . bin2hex(random_bytes(3))]);
     expect(Craft::$app->getUserGroups()->saveGroup($group))->toBeTrue();

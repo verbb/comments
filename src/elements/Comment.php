@@ -30,11 +30,13 @@ use verbb\comments\services\CommentEditor;
 use verbb\comments\services\Commenters;
 use verbb\comments\services\FormFields;
 use verbb\comments\services\Frontend;
+use verbb\comments\services\Moderation;
 use verbb\comments\web\assets\cp\CommentEditAsset;
 
 use Craft;
 use craft\base\Element;
 use craft\base\ElementInterface;
+use craft\base\FieldInterface;
 use craft\db\Query;
 use craft\db\Table;
 use craft\elements\actions\Delete;
@@ -65,6 +67,7 @@ use craft\web\View;
 
 use yii\base\UserException;
 use yii\db\Expression;
+use yii\validators\Validator;
 use yii\web\HttpException;
 use yii\web\Response;
 
@@ -523,6 +526,10 @@ class Comment extends Element
     private ?array $_formFieldHandles = null;
     // The layout element UIDs of the custom fields this submission may fill in, which are required for it.
     private ?array $_formFieldElementUids = null;
+    // The comment as saved, read once a validation to tell which custom field values an edit changed.
+    private Comment|false|null $_savedForRules = null;
+    // Whether each custom field's value changed, by handle, for the validation running.
+    private array $_changedForRules = [];
     // The custom fields the comment was posted with, as layout element UID to the mode each was in.
     private ?array $_postedFields = null;
     // Request file parameters that have passed the upload rules, so Craft may store them.
@@ -1831,7 +1838,15 @@ class Comment extends Element
             $this->setScenario(self::SCENARIO_CP);
         }
 
-        $isValid = parent::validate($attributeNames, $clearErrors);
+        $this->_savedForRules = null;
+        $this->_changedForRules = [];
+
+        try {
+            $isValid = parent::validate($attributeNames, $clearErrors);
+        } finally {
+            $this->_savedForRules = null;
+            $this->_changedForRules = [];
+        }
 
         if ($this->_editorError !== null) {
             $this->addError('comment', $this->_editorError);
@@ -1979,13 +1994,24 @@ class Comment extends Element
             $formFields = Comments::$plugin->getFormFields();
 
             foreach ($fieldLayout->getCustomFieldElements() as $element) {
+                $field = $element->getField();
+                $uid = (string)$element->uid;
+                $attribute = 'field:' . $field->handle;
+
+                // Craft also runs each field's own rules, such as a Number field's range or a Plain Text
+                // field's character limit, only in its default and live scenarios, so they're added for
+                // Comments' scenarios too: on the site for the fields Required applies to, and in the
+                // control panel for the fields Craft would check there.
+                foreach ($field->getElementValidationRules() as $rule) {
+                    if ($fieldRule = $this->_customFieldRule($attribute, $rule, $field, $uid)) {
+                        $rules[] = $fieldRule;
+                    }
+                }
+
                 if (!$element->required) {
                     continue;
                 }
 
-                $field = $element->getField();
-                $uid = (string)$element->uid;
-                $attribute = 'field:' . $field->handle;
                 $isEmpty = [$this, 'isFieldEmpty:' . $field->handle];
 
                 $rules[] = [[$attribute], 'required', 'isEmpty' => $isEmpty, 'on' => [self::SCENARIO_CP]];
@@ -2449,6 +2475,95 @@ class Comment extends Element
         }
 
         $this->_checkedUploadParams[] = $param;
+    }
+
+    /**
+     * A custom field's validation rule, read as Craft's `Element::afterValidate()` reads it, for Comments'
+     * own scenarios: in the control panel for the fields Craft would check there, and on the site for the
+     * fields the submission could fill in. Only rules Craft runs in the default or live scenario are
+     * included. A validator object, and a rule Craft already runs in every scenario, are left to Craft.
+     *
+     * They check new comments, and values an edit changes, so a value saved before a field's settings
+     * were tightened can stay. Marking a comment as spam or removing it doesn't check them at all.
+     */
+    private function _customFieldRule(string $attribute, mixed $rule, FieldInterface $field, string $uid): ?array
+    {
+        if (is_string($rule)) {
+            $rule = [$attribute, $rule];
+        } elseif (!is_array($rule) || !isset($rule[0])) {
+            return null;
+        } elseif (!isset($rule[1])) {
+            array_unshift($rule, $attribute);
+        } elseif ($rule[0] === $field->handle) {
+            $rule[0] = $attribute;
+        }
+
+        $on = array_key_exists('on', $rule) ? (array)$rule['on'] : [self::SCENARIO_DEFAULT, self::SCENARIO_LIVE];
+
+        if ($on === [] || !array_intersect($on, [self::SCENARIO_DEFAULT, self::SCENARIO_LIVE])) {
+            return null;
+        }
+
+        // A commenter can't fix a related element, such as an asset missing its alt text.
+        $scenarios = $rule[1] === 'validateRelatedElements' ? [self::SCENARIO_CP] : [self::SCENARIO_CP, self::SCENARIO_FRONT_END];
+
+        // A method on the field runs through the element, as Craft runs it.
+        if ((!is_string($rule[1]) || !isset(Validator::$builtInValidators[$rule[1]])) && (is_callable($rule[1]) || $field->hasMethod($rule[1]))) {
+            $rule['params'] = [$field, $rule[1], $rule['params'] ?? null];
+            $rule[1] = 'validateCustomFieldAttribute';
+        }
+
+        if (!array_key_exists('isEmpty', $rule)) {
+            $rule['isEmpty'] = fn($value): bool => $field->isValueEmpty($this->getFieldValue($field->handle), $this);
+        }
+
+        $when = $rule['when'] ?? null;
+        $rule['on'] = $scenarios;
+        $rule['when'] = function($model, $attribute) use ($uid, $field, $when): bool {
+            if ($this->_isSpamOrRemoval()) {
+                return false;
+            }
+
+            $applies = $this->getScenario() === self::SCENARIO_FRONT_END
+                ? in_array($uid, $this->_formFieldElementUids ?? [], true)
+                : in_array($uid, array_map(static fn($element): string => (string)$element->uid, $this->getFieldLayout()?->getEditableCustomFieldElements($this) ?? []), true);
+
+            return $applies && $this->_isFieldValueChanged($field) && (!$when || $when($model, $attribute));
+        };
+
+        return $rule;
+    }
+
+    /**
+     * Whether a custom field's value is new, or differs from the one saved.
+     */
+    private function _isFieldValueChanged(FieldInterface $field): bool
+    {
+        if (!$this->id) {
+            return true;
+        }
+
+        if (isset($this->_changedForRules[$field->handle])) {
+            return $this->_changedForRules[$field->handle];
+        }
+
+        $this->_savedForRules ??= self::find()->id($this->id)->siteId($this->siteId)->status(null)->one() ?? false;
+
+        // Compared as JSON, so an empty value changed to 0 counts as a change.
+        return $this->_changedForRules[$field->handle] = !$this->_savedForRules
+            || Json::encode($field->serializeValue($this->getFieldValue($field->handle), $this)) !== Json::encode($field->serializeValue($this->_savedForRules->getFieldValue($field->handle), $this->_savedForRules));
+    }
+
+    /**
+     * A moderator marking a comment as spam or removing it, which shouldn't wait on its field values.
+     */
+    private function _isSpamOrRemoval(): bool
+    {
+        $decision = $this->editorChanges['decision']['decision'] ?? null;
+        $state = $this->editorChanges['state'] ?? null;
+
+        return in_array($decision, [Moderation::DECISION_SPAM, Moderation::DECISION_REMOVE], true)
+            || in_array($state, [ModerationState::Spam, ModerationState::Removed], true);
     }
 
     /**
