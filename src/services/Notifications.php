@@ -15,6 +15,7 @@ use Craft;
 use craft\base\Component;
 use craft\base\ElementInterface;
 use craft\elements\User;
+use craft\helpers\StringHelper;
 
 /**
  * Post-commit notification orchestration. No Outbox — queue concrete jobs after save.
@@ -157,6 +158,7 @@ class Notifications extends Component
                 'type' => $type,
                 'mentionedIdentityId' => $mentionedIdentityId,
                 'actorUserId' => $actorUserId,
+                'deliveryKey' => StringHelper::UUID(),
             ]));
 
             return;

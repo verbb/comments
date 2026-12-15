@@ -88,12 +88,19 @@ class Comments extends Component
         Notifications::TYPE_FLAG => ['comments_flag_notification', self::EVENT_BEFORE_SEND_FLAG_EMAIL],
     ];
 
+    // Who a queued notification has reached, kept for a retry from the queue manager.
+    private const DELIVERED_CACHE_PREFIX = 'comments:notification-delivered:';
+    private const DELIVERED_CACHE_DURATION = 7 * 86400;
+
 
     // Properties
     // =========================================================================
 
     /** How many emails failed in the notification being sent. */
     private int $_deliveryFailures = 0;
+
+    /** The queue job sending this notification, which keeps its key when it's retried. */
+    private ?string $_deliveryKey = null;
 
     /** Mention IDs resolved during the latest applyBodyFromRequest() call. */
     private ?array $_pendingMentionIdentityIds = null;
@@ -1183,7 +1190,11 @@ class Comments extends Component
         return false;
     }
 
-    public function triggerNotificationEmail($type, $comment, ?int $mentionedIdentityId = null, ?int $actorUserId = null): void
+    /**
+     * `$deliveryKey` identifies the queue job sending this, and stays the same when the job is retried, so a
+     * retry skips everyone an earlier attempt already emailed.
+     */
+    public function triggerNotificationEmail($type, $comment, ?int $mentionedIdentityId = null, ?int $actorUserId = null, ?string $deliveryKey = null): void
     {
         // A queued notification can run well after the comment changed.
         if (!$this->_isStillRelevant($type, $comment)) {
@@ -1192,7 +1203,10 @@ class Comments extends Component
             return;
         }
 
-        $this->_deliveryFailures = 0;
+        // A listener can send another notification while this one is sending, so each keeps its own.
+        $previousKey = $this->_deliveryKey;
+        $previousFailures = $this->_deliveryFailures;
+        $failures = 0;
 
         // Written for the comment's site and in its language, as when it's sent while someone's on that site,
         // rather than for whichever site a queue job or control panel request runs as.
@@ -1213,6 +1227,9 @@ class Comments extends Component
         }
 
         try {
+            $this->_deliveryFailures = 0;
+            $this->_deliveryKey = $deliveryKey;
+
             if (in_array($type, ['admin', 'flag', 'moderator', 'moderator-edit'], true)) {
                 $this->notifyStaff($type, $comment, $actorUserId);
             } elseif ($type === 'author') {
@@ -1233,10 +1250,13 @@ class Comments extends Component
             }
 
             Craft::$app->language = $language;
+            $failures = $this->_deliveryFailures;
+            $this->_deliveryKey = $previousKey;
+            $this->_deliveryFailures = $previousFailures;
         }
 
-        if ($this->_deliveryFailures > 0) {
-            throw new NotificationDeliveryException("Unable to send {$this->_deliveryFailures} comment notification email(s). See the Comments log for details.");
+        if ($failures > 0) {
+            throw new NotificationDeliveryException("Unable to send {$failures} comment notification email(s). See the Comments log for details.");
         }
     }
 
@@ -1901,6 +1921,14 @@ class Comments extends Component
      */
     private function _mail(string $key, string $eventName, Comment $comment, ElementInterface $element, User $recipient, ?string $stopEmailsUrl = null, array $variables = []): void
     {
+        $address = hash('sha256', strtolower(trim((string)$recipient->email)));
+
+        if ($this->_wasDelivered($address)) {
+            CommentsPlugin::info('Comment email already sent by an earlier attempt: {key}.', ['key' => $key]);
+
+            return;
+        }
+
         try {
             $message = $this->_renderEmail($key, $variables + [
                 'element' => $element,
@@ -1924,6 +1952,7 @@ class Comments extends Component
 
             if (Craft::$app->getMailer()->send($message)) {
                 CommentsPlugin::info('Comment email sent: {key}.', ['key' => $key]);
+                $this->_recordDelivered($address);
             } else {
                 $this->_reportDeliveryFailure('Unable to send a comment email: {key}.', ['key' => $key]);
             }
@@ -1934,6 +1963,39 @@ class Comments extends Component
                 'file' => $e->getFile(),
                 'line' => $e->getLine(),
             ]);
+        }
+    }
+
+    /**
+     * Whether the queue job sending this notification already sent to this address, on an earlier attempt.
+     * Each address is kept for a week, so a retry from the queue manager doesn't email it again.
+     */
+    private function _wasDelivered(string $address): bool
+    {
+        if ($this->_deliveryKey === null) {
+            return false;
+        }
+
+        try {
+            return Craft::$app->getCache()->exists(self::DELIVERED_CACHE_PREFIX . $this->_deliveryKey . ':' . $address);
+        } catch (Throwable) {
+            return false;
+        }
+    }
+
+    /**
+     * Each address is written as it's sent, so a job that stops partway still knows who it reached.
+     */
+    private function _recordDelivered(string $address): void
+    {
+        if ($this->_deliveryKey === null) {
+            return;
+        }
+
+        try {
+            Craft::$app->getCache()->set(self::DELIVERED_CACHE_PREFIX . $this->_deliveryKey . ':' . $address, true, self::DELIVERED_CACHE_DURATION);
+        } catch (Throwable $e) {
+            CommentsPlugin::error('Unable to record who a comment notification was sent to: ' . $e->getMessage());
         }
     }
 

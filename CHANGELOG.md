@@ -18,6 +18,7 @@
 - Fix Feed Me putting a comment on the wrong element when elements on different sites share the slug, title or other value used to match its owner.
 - Fix a comment of just `0` being refused as blank, and `comment('0')` in a comment query being ignored.
 - Fix MCP clients not being told to pass a comment’s `siteId` to `elements_validate` and `elements_restore`, which can’t find a comment on another site without it.
+- Fix retrying a failed notification job in Craft’s queue manager emailing everyone it had already reached again. A retry now only emails the people it missed.
 
 ## 4.3.0 - 2026-12-11
 

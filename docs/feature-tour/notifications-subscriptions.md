@@ -1,7 +1,7 @@
 # Notifications & Subscriptions
 Comments emails people when something happens in a discussion they're part of, and emails staff when something needs attention. People with a user account are emailed at their account's address. Guests are emailed once they've [confirmed their address](#confirming-a-guests-address).
 
-Set this up under **Comments** → **Settings** → **Notifications**. Emails are sent through Craft's queue by default, so posting a comment stays quick. Make sure your site's queue is running, and find any failed emails in Craft's queue manager.
+Set this up under **Comments** → **Settings** → **Notifications**. Emails are sent through Craft's queue by default, so posting a comment stays quick. Make sure your site's queue is running, and find any failed emails in Craft's queue manager. Retrying a failed job only emails the people it missed.
 
 If your site has its own way of reaching people, such as an in-app inbox or a notifications plugin, it can take over any of these emails, or add to them, through [events](#delivering-notifications-another-way).
 

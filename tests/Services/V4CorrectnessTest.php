@@ -484,6 +484,67 @@ it('fails the queue job when an email cannot be sent, but not the comment', func
     expect(fn() => $job->execute(Craft::$app->getQueue()))->toThrow(NotificationDeliveryException::class);
 });
 
+it('skips everyone a notification job already emailed when it’s retried', function() {
+    quietCorrectness();
+    $settings = Comments::$plugin->getSettings();
+    $settings->notificationRecipients = ['b8-a@example.test', 'b8-b@example.test', 'b8-c@example.test'];
+    $sent = captureMail();
+    $entry = CommentsFixtureFactory::entry('B8 retry owner');
+    $comment = submit($entry, 'Tell the staff');
+    $settings->staffNotifications = [\verbb\comments\models\Settings::NOTIFICATION_STAFF_NEW];
+    $settings->useQueueForNotifications = true;
+    $pushed = [];
+    $onPush = static function(yii\queue\PushEvent $event) use (&$pushed): void {
+        $pushed[] = $event->job;
+        Craft::$app->getQueue()->release((string)$event->id);
+    };
+    // Stands in for the mail server refusing one address.
+    $refuse = static function(\verbb\comments\events\EmailEvent $event): void {
+        if (array_key_first($event->mail->getTo()) === 'b8-c@example.test') {
+            throw new RuntimeException('Mailbox unavailable');
+        }
+    };
+    $to = static fn(): array => array_map(static fn($message): string => (string)array_key_first($message->getTo()), $sent->messages);
+
+    yii\base\Event::on(yii\queue\Queue::class, yii\queue\Queue::EVENT_AFTER_PUSH, $onPush);
+
+    try {
+        Comments::$plugin->getNotifications()->queue(\verbb\comments\services\Notifications::TYPE_ADMIN, $comment);
+    } finally {
+        yii\base\Event::off(yii\queue\Queue::class, yii\queue\Queue::EVENT_AFTER_PUSH, $onPush);
+    }
+
+    expect($pushed)->toHaveCount(1)
+        ->and($pushed[0]->deliveryKey)->toBeString()->not->toBe('');
+
+    yii\base\Event::on(\verbb\comments\services\Comments::class, \verbb\comments\services\Comments::EVENT_BEFORE_SEND_ADMIN_EMAIL, $refuse);
+
+    try {
+        expect(fn() => $pushed[0]->execute(Craft::$app->getQueue()))->toThrow(NotificationDeliveryException::class);
+    } finally {
+        yii\base\Event::off(\verbb\comments\services\Comments::class, \verbb\comments\services\Comments::EVENT_BEFORE_SEND_ADMIN_EMAIL, $refuse);
+    }
+
+    expect($to())->toBe(['b8-a@example.test', 'b8-b@example.test']);
+
+    // Retry runs the same job again, as the queue stored it, so only the address it missed is emailed, then nobody.
+    unserialize(serialize($pushed[0]))->execute(Craft::$app->getQueue());
+    unserialize(serialize($pushed[0]))->execute(Craft::$app->getQueue());
+
+    expect($to())->toBe(['b8-a@example.test', 'b8-b@example.test', 'b8-c@example.test']);
+
+    // A job queued before jobs had a key sends to everyone, as it always did.
+    (new SendNotification(['commentId' => (int)$comment->id, 'siteId' => (int)$comment->siteId, 'type' => 'admin']))->execute(Craft::$app->getQueue());
+
+    expect($sent->messages)->toHaveCount(6);
+
+    // Nor does a notification sent without the queue.
+    Comments::$plugin->getComments()->triggerNotificationEmail('admin', $comment);
+    Comments::$plugin->getComments()->triggerNotificationEmail('admin', $comment);
+
+    expect($sent->messages)->toHaveCount(12);
+});
+
 it('writes a notification for the comment’s site, in its language, from another site’s request', function() {
     quietCorrectness();
     $settings = Comments::$plugin->getSettings();

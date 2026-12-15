@@ -20,6 +20,10 @@ class SendNotification extends BaseJob
     public ?int $mentionedIdentityId = null;
     public ?int $actorUserId = null;
 
+    // Stays the same when the job is retried, so a retry skips everyone it already emailed. Jobs queued
+    // before it existed have none and send to everyone again.
+    public ?string $deliveryKey = null;
+
 
     // Public Methods
     // =========================================================================
@@ -46,6 +50,7 @@ class SendNotification extends BaseJob
             $comment,
             $this->mentionedIdentityId,
             $this->actorUserId,
+            $this->deliveryKey,
         );
 
         $this->setProgress($queue, 1);
