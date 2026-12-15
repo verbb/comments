@@ -63,8 +63,18 @@ class Subscriptions extends Component
     // =========================================================================
 
     /**
+     * A confirmed guest changing their address stops their follows counting until they confirm the new one,
+     * so listeners are told each has stopped, and told again when it starts.
+     */
+    public function pauseGuestFollows(IdentityRecord $identity): void
+    {
+        $this->_announce(SubscriptionRecord::find()->where(['identityId' => $identity->id, 'subscribed' => true])->all(), (int)$identity->id, false);
+    }
+
+    /**
      * Subscribe or unsubscribe whoever is making this request. A guest can stop email straight away, but
-     * has to prove an address is theirs before anything is sent to it.
+     * has to prove an address is theirs before anything is sent to it. Their follow is kept until then, so
+     * confirming any link starts it, even when the send limit held this request's email back.
      *
      * Returns the `OUTCOME_*` constant for what actually happened.
      */
@@ -135,6 +145,9 @@ class Subscriptions extends Component
         }
 
         $identity = $plugin->getIdentities()->resolveForCurrentRequest(null, $email);
+
+        // Not `subscribeToConversation()`, as asking with an address nobody has confirmed can't undo a stop.
+        $this->_upsert((int)$conversation->id, (int)$identity->id, null, SubscriptionType::Conversation, true);
         $this->requestConfirmation($identity, (int)$conversation->id, $siteId);
 
         return self::OUTCOME_CONFIRMING;
@@ -273,12 +286,31 @@ class Subscriptions extends Component
                 return null;
             }
 
-            $identity->verifiedAt = Db::prepareDateForDb(new DateTime());
-            $identity->save(false);
+            $now = Db::prepareDateForDb(new DateTime());
+            $pending = [];
+
+            if ($this->_isConfirmed($identity)) {
+                $identity->verifiedAt = $now;
+                $identity->save(false);
+            } else {
+                $pending = SubscriptionRecord::find()
+                    ->where(['identityId' => $identity->id, 'subscribed' => true])
+                    ->all();
+
+                // Only the request that confirms the address announces its follows, if two arrive at once.
+                if (!IdentityRecord::updateAll(['verifiedAt' => $now], ['id' => $identity->id, 'verifiedAt' => null])) {
+                    $pending = [];
+                }
+            }
+
+            $plugin->getIdentities()->clearCaches();
 
             if ($conversation) {
                 $this->subscribeToConversation((int)$conversation->id, (int)$identity->id);
             }
+
+            // Follows kept while the address waited to be confirmed start now, so listeners hear of them now.
+            $this->_announce($pending, (int)$identity->id, true);
 
             $plugin->getIdentities()->clearCaches();
 
@@ -391,7 +423,8 @@ class Subscriptions extends Component
             $type,
         );
 
-        return $row ? (bool)$row->subscribed : false;
+        // A guest's follow only counts once their address is confirmed.
+        return $row && $row->subscribed && $this->_isConfirmed(CommentsPlugin::$plugin->getIdentities()->getById($identityId));
     }
 
     public function get(
@@ -455,17 +488,20 @@ class Subscriptions extends Component
     }
 
     /**
-     * Active (subscribed=true) Conversation-level subscribers.
+     * Active (subscribed=true) Conversation-level subscribers, leaving out guests who haven't confirmed their address.
      */
     public function getConversationSubscribers(int $conversationId): array
     {
         return SubscriptionRecord::find()
+            ->alias('subscriptions')
+            ->innerJoin(['identities' => IdentityRecord::tableName()], '[[identities.id]] = [[subscriptions.identityId]]')
             ->where([
-                'conversationId' => $conversationId,
-                'commentId' => null,
-                'type' => SubscriptionType::Conversation->value,
-                'subscribed' => true,
+                'subscriptions.conversationId' => $conversationId,
+                'subscriptions.commentId' => null,
+                'subscriptions.type' => SubscriptionType::Conversation->value,
+                'subscriptions.subscribed' => true,
             ])
+            ->andWhere(['or', ['not', ['identities.userId' => null]], ['not', ['identities.verifiedAt' => null]]])
             ->all();
     }
 
@@ -556,13 +592,47 @@ class Subscriptions extends Component
         }
     }
 
+    /**
+     * A member, or a guest who has confirmed their address. Nobody is told about a follow before then.
+     */
+    private function _isConfirmed(?IdentityRecord $identity): bool
+    {
+        return $identity && ($identity->userId || $identity->verifiedAt);
+    }
+
+    /**
+     * Tells listeners about follows that started or stopped counting without being written.
+     */
+    private function _announce(array $records, int $identityId, bool $subscribed): void
+    {
+        if (!$records) {
+            return;
+        }
+
+        $legacy = $this->_legacyListening();
+
+        if (!$legacy && !$this->hasEventHandlers(self::EVENT_AFTER_CHANGE_SUBSCRIPTION)) {
+            return;
+        }
+
+        foreach ($records as $record) {
+            $this->_afterChange($record, $identityId, (int)$record->conversationId, $record->commentId !== null ? (int)$record->commentId : null, SubscriptionType::from($record->type), $subscribed, $legacy);
+        }
+    }
+
+    private function _legacyListening(): bool
+    {
+        return Compatibility::enabled() && (Event::hasHandlers(Subscribe::class, Subscribe::EVENT_AFTER_SAVE_SUBSCRIBE) || Event::hasHandlers(Subscribe::class, Subscribe::EVENT_AFTER_DELETE_SUBSCRIBE));
+    }
+
     private function _emailHash(string $email): string
     {
         return hash('sha256', strtolower(trim($email)));
     }
 
     /**
-     * Writes a subscription, and tells listeners when someone's following actually changed.
+     * Writes a subscription, and tells listeners when someone's following actually changed. A guest's follow
+     * waiting on their confirmation is told when they confirm, and stopping one that never started tells nobody.
      */
     private function _upsert(
         int $conversationId,
@@ -571,10 +641,14 @@ class Subscriptions extends Component
         SubscriptionType $type,
         bool $subscribed,
     ): SubscriptionRecord {
-        $legacy = Compatibility::enabled() && (Event::hasHandlers(Subscribe::class, Subscribe::EVENT_AFTER_SAVE_SUBSCRIBE) || Event::hasHandlers(Subscribe::class, Subscribe::EVENT_AFTER_DELETE_SUBSCRIBE));
+        $legacy = $this->_legacyListening();
 
         // Nothing listening costs nothing more than the write.
         if (!$legacy && !$this->hasEventHandlers(self::EVENT_AFTER_CHANGE_SUBSCRIPTION)) {
+            return $this->_write($conversationId, $identityId, $commentId, $type, $subscribed);
+        }
+
+        if (!$this->_isConfirmed(CommentsPlugin::$plugin->getIdentities()->getById($identityId))) {
             return $this->_write($conversationId, $identityId, $commentId, $type, $subscribed);
         }
 

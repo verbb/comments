@@ -170,8 +170,11 @@ class Identities extends Component
                     $dirty = true;
                 }
 
+                $paused = false;
+
                 // What was confirmed or opted out of belonged to the old address.
                 if ($email !== null && $email !== '' && strcasecmp($email, (string)$identity->email) !== 0) {
+                    $paused = $identity->verifiedAt !== null;
                     $identity->email = $email;
                     $identity->verifiedAt = null;
                     $identity->emailOptOutAt = null;
@@ -180,6 +183,11 @@ class Identities extends Component
 
                 if ($dirty) {
                     $identity->save(false);
+                }
+
+                if ($paused) {
+                    $this->byIdCache[(int)$identity->id] = $identity;
+                    CommentsPlugin::$plugin->getSubscriptions()->pauseGuestFollows($identity);
                 }
 
                 $this->byIdCache[(int)$identity->id] = $identity;

@@ -588,6 +588,86 @@ it('holds a guest subscription until the address is confirmed', function() {
         ->and($subscriptions->isSubscribed((int)$conversation->id, (int)$identity->id))->toBeTrue();
 });
 
+it('keeps a guest’s follows held back by the confirmation limit, and starts them when they confirm', function() {
+    $first = CommentsFixtureFactory::entry('Pending follow first');
+    $second = CommentsFixtureFactory::entry('Pending follow second');
+    $stopped = CommentsFixtureFactory::entry('Pending follow stopped');
+    $subscriptions = Comments::$plugin->getSubscriptions();
+    $siteId = (int)$first->siteId;
+    $events = [];
+    $listener = function(verbb\comments\events\SubscriptionChangeEvent $event) use (&$events) {
+        $events[] = [$event->conversationId, $event->subscribed];
+    };
+    $subscriptions->on(Subscriptions::EVENT_AFTER_CHANGE_SUBSCRIPTION, $listener);
+
+    try {
+        gapsGuest();
+        expect($subscriptions->setConversationSubscription((int)$first->id, $siteId, true, 'pending@example.test'))->toBe(Subscriptions::OUTCOME_CONFIRMING);
+        $token = gapsIssuedToken();
+        $identity = Identity::findOne(['email' => 'pending@example.test']);
+        $sentAt = $identity->emailConfirmationSentAt;
+
+        // Within the 10 minutes, so no second email is sent, but the follows are kept.
+        gapsGuest($token);
+        expect($subscriptions->setConversationSubscription((int)$second->id, $siteId, true, 'pending@example.test'))->toBe(Subscriptions::OUTCOME_CONFIRMING);
+        gapsGuest($token);
+        expect($subscriptions->setConversationSubscription((int)$stopped->id, $siteId, true, 'pending@example.test'))->toBe(Subscriptions::OUTCOME_CONFIRMING);
+        gapsGuest($token);
+        expect($subscriptions->setConversationSubscription((int)$stopped->id, $siteId, false))->toBe(Subscriptions::OUTCOME_UNFOLLOWED);
+
+        $conversations = Comments::$plugin->getConversations();
+        $firstId = (int)$conversations->findForOwner((int)$first->id, $siteId)->id;
+        $secondId = (int)$conversations->findForOwner((int)$second->id, $siteId)->id;
+        $stoppedId = (int)$conversations->findForOwner((int)$stopped->id, $siteId)->id;
+        $identity->refresh();
+
+        // Nothing counts or is announced until the address is confirmed.
+        expect(Identity::find()->where(['email' => 'pending@example.test'])->count())->toBe(1)
+            ->and($identity->emailConfirmationSentAt)->toBe($sentAt)
+            ->and($subscriptions->isSubscribed($firstId, (int)$identity->id))->toBeFalse()
+            ->and($subscriptions->isSubscribed($secondId, (int)$identity->id))->toBeFalse()
+            ->and($subscriptions->getConversationSubscribers($secondId))->toBe([])
+            ->and($events)->toBe([]);
+
+        // The email that did go out was for the first discussion.
+        $confirm = gapsToken($subscriptions->managementUrl(Subscriptions::PURPOSE_CONFIRM, $identity, $siteId, $firstId));
+        expect($subscriptions->applyManagementToken($subscriptions->readManagementToken($confirm)))->toBe(Subscriptions::PURPOSE_CONFIRM);
+        Comments::$plugin->getIdentities()->clearCaches();
+
+        $followers = array_map(fn($row) => (int)$row->identityId, $subscriptions->getConversationSubscribers($secondId));
+        sort($events);
+        $expected = [[$firstId, true], [$secondId, true]];
+        sort($expected);
+
+        expect($subscriptions->isSubscribed($firstId, (int)$identity->id))->toBeTrue()
+            ->and($subscriptions->isSubscribed($secondId, (int)$identity->id))->toBeTrue()
+            ->and($subscriptions->isSubscribed($stoppedId, (int)$identity->id))->toBeFalse()
+            ->and($followers)->toBe([(int)$identity->id])
+            ->and($events)->toBe($expected);
+
+        // Confirming again changes nothing.
+        expect($subscriptions->applyManagementToken($subscriptions->readManagementToken($confirm)))->toBe(Subscriptions::PURPOSE_CONFIRM)
+            ->and($events)->toHaveCount(2);
+
+        // A new address stops the follows counting until it's confirmed, and listeners hear both.
+        gapsGuest($token);
+        Comments::$plugin->getIdentities()->resolveForCurrentRequest(null, 'moved@example.test');
+        $identity->refresh();
+
+        expect($subscriptions->isSubscribed($firstId, (int)$identity->id))->toBeFalse()
+            ->and(array_slice($events, 2))->toEqualCanonicalizing([[$firstId, false], [$secondId, false]]);
+
+        $moved = gapsToken($subscriptions->managementUrl(Subscriptions::PURPOSE_CONFIRM, $identity, $siteId));
+        $subscriptions->applyManagementToken($subscriptions->readManagementToken($moved));
+        Comments::$plugin->getIdentities()->clearCaches();
+
+        expect($subscriptions->isSubscribed($firstId, (int)$identity->id))->toBeTrue()
+            ->and(array_slice($events, 4))->toEqualCanonicalizing([[$firstId, true], [$secondId, true]]);
+    } finally {
+        $subscriptions->off(Subscriptions::EVENT_AFTER_CHANGE_SUBSCRIPTION, $listener);
+    }
+});
+
 it('lets a confirmed guest subscribe straight away, with their cookie', function() {
     $entry = CommentsFixtureFactory::entry('Verified guest owner');
     $other = CommentsFixtureFactory::entry('Verified guest second');

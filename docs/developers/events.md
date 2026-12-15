@@ -399,7 +399,7 @@ Event::on(Reports::class, Reports::EVENT_AFTER_WITHDRAW_REPORT, function(ReportC
 ```
 
 ### The `afterChangeSubscription` Event
-The event that is triggered after someone starts or stops following a discussion, or the replies to a comment. It doesn't fire when nothing changed, such as following something already followed.
+The event that is triggered after someone starts or stops following a discussion, or the replies to a comment. It doesn't fire when nothing changed, such as following something already followed. A guest's follow only starts once they've confirmed their address, so for a guest who hasn't yet, it fires when they confirm, once for each discussion they asked to follow, and a follow they stop before then fires nothing. When a confirmed guest changes their address, it fires with `$event->subscribed` false for each of their follows, which start again once they confirm the new address.
 
 The event is a `SubscriptionChangeEvent`, with the subscription as `$event->subscription`, the person as `$event->user`, which is null for a guest, their commenter identity's ID as `$event->identityId`, `$event->type` as `SubscriptionType::Conversation` or `SubscriptionType::Replies`, the `$event->conversationId`, the `$event->commentId` for a comment's replies, and `$event->subscribed`.
 

@@ -36,7 +36,7 @@ Anyone can type an address into a form, so a guest is only emailed after confirm
 
 A guest can ask for emails in two ways. If reply notifications are on, the comment form offers “Email me when someone replies”. If whole-discussion subscriptions are on, the **Join the conversation** card offers **Follow by email**, which asks for an address. Either way they're sent an email with a link to a page where they press a button to confirm, because mail scanners follow links but don't press buttons. Confirmation links last a week.
 
-A confirmed guest can follow other discussions without confirming again, as long as they're using the same browser. A guest can only follow whole discussions, not replies to individual comments. For an address belonging to a registered user, the guest sees the same message, but no email is sent. Confirmation requests are limited to one per address every 10 minutes, 5 an hour for each network, and 200 sent across the site each hour.
+A confirmed guest can follow other discussions without confirming again, as long as they're using the same browser. A guest can only follow whole discussions, not replies to individual comments. For an address belonging to a registered user, the guest sees the same message, but no email is sent. Confirmation requests are limited to one per address every 10 minutes, 5 an hour for each network, and 200 sent across the site each hour. A guest's follow is kept while they wait, so every discussion they've asked to follow starts once they confirm their address, even when the limit held one email back.
 
 A guest's page in [Commenters](docs:feature-tour/moderation#commenters) shows admins whether their comment emails are being sent, not yet confirmed, or stopped.
 
