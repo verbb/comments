@@ -4,6 +4,7 @@
 
 ### Changed
 - Change GraphQL’s `createComment` to only accept replies to approved comments on the same element.
+- Change **Top** in Likes mode to rank comments by their likes alone. Downvotes kept from **Upvotes and downvotes** mode no longer count against them.
 
 ### Fixed
 - Fix a low-severity information disclosure vulnerability.

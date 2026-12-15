@@ -1,6 +1,7 @@
 <?php
 use Tests\Support\Fixtures\CommentsFixtureFactory;
 use verbb\comments\Comments;
+use verbb\comments\enums\CommentSort;
 use verbb\comments\enums\InteractionMode;
 use verbb\comments\enums\InteractionType;
 use verbb\comments\models\CommentSubmission;
@@ -150,4 +151,40 @@ it('reuses the vote totals a query loaded, unless the votes changed since', func
         $state = $interactions->getPresentationState([$loaded], $voter);
     }))->toBe(1)
         ->and($state[(int)$comment->id])->toBe(['upvotes' => 0, 'downvotes' => 1, 'score' => -1, 'viewer' => 'downvote']);
+});
+
+it('ranks Top by likes alone in Likes mode, leaving out downvotes kept from Upvotes and Downvotes mode', function() {
+    $settings = Comments::$plugin->getSettings();
+    $settings->interactionMode = InteractionMode::UpDown->value;
+
+    [$entry, $older] = makeApprovedComment('Interaction top after a switch', 'Three likes, four downvotes');
+    $newer = Comments::$plugin->getComments()->create(new CommentSubmission([
+        'ownerId' => $entry->id,
+        'siteId' => $entry->siteId,
+        'content' => 'One like',
+        'userId' => (int)Craft::$app->getUser()->getIdentity()->id,
+    ]))->comment;
+    $interactions = Comments::$plugin->getInteractions();
+    $conversations = Comments::$plugin->getConversations();
+    $conversationId = (int)$older->conversationId;
+    $vote = fn(int $commentId, InteractionType $type) => $interactions->toggle($commentId, (int)Comments::$plugin->getIdentities()->createHistoricalGuest('Voter', null)->id, $type);
+
+    foreach ([InteractionType::Upvote, InteractionType::Upvote, InteractionType::Upvote, InteractionType::Downvote, InteractionType::Downvote, InteractionType::Downvote, InteractionType::Downvote] as $type) {
+        $vote((int)$older->id, $type);
+    }
+
+    $vote((int)$newer->id, InteractionType::Upvote);
+    $order = fn(): array => [
+        array_map(static fn($comment): int => (int)$comment->id, $conversations->getRootComments($conversationId, CommentSort::Top)->comments),
+        array_column($conversations->getRootPage($conversationId, CommentSort::Top, 10)['rows'], 'id'),
+    ];
+
+    // A net score of -1 against 1.
+    expect($order())->toBe([[(int)$newer->id, (int)$older->id], [(int)$newer->id, (int)$older->id]]);
+
+    $settings->interactionMode = InteractionMode::Like->value;
+
+    // Three likes against one.
+    expect($order())->toBe([[(int)$older->id, (int)$newer->id], [(int)$older->id, (int)$newer->id]])
+        ->and($conversations->getRootPage($conversationId, CommentSort::Top, 10)['rows'][0]['score'])->toBe(3);
 });

@@ -909,7 +909,7 @@ class Conversations extends Component
         $scores = (new Query())
             ->select([
                 'commentId' => 'i.commentId',
-                'score' => "SUM(CASE WHEN [[i.type]] = 'upvote' THEN 1 WHEN [[i.type]] = 'downvote' THEN -1 ELSE 0 END)",
+                'score' => $this->_scoreExpression(),
             ])
             ->from(['i' => '{{%comments_interactions}}'])
             ->innerJoin(['ic' => '{{%comments_comments}}'], '[[ic.id]] = [[i.commentId]]')
@@ -1200,19 +1200,30 @@ class Conversations extends Component
     }
 
     /**
-     * Each root comment's score, its upvotes less its downvotes.
+     * Each root comment's score, as `_scoreExpression()` counts it.
      */
     private function _rootScoreQuery(int $conversationId): Query
     {
         return (new Query())
             ->select([
                 'commentId' => 'i.commentId',
-                'score' => "SUM(CASE WHEN [[i.type]] = 'upvote' THEN 1 WHEN [[i.type]] = 'downvote' THEN -1 ELSE 0 END)",
+                'score' => $this->_scoreExpression(),
             ])
             ->from(['i' => '{{%comments_interactions}}'])
             ->innerJoin(['ic' => '{{%comments_comments}}'], '[[ic.id]] = [[i.commentId]]')
             ->where(['ic.conversationId' => $conversationId, 'ic.parentId' => null])
             ->groupBy(['i.commentId']);
+    }
+
+    /**
+     * Top's score: upvotes less downvotes in Upvotes and Downvotes mode. In Likes mode readers only see
+     * likes, so downvotes kept from an earlier mode don't count.
+     */
+    private function _scoreExpression(): string
+    {
+        $downvote = CommentsPlugin::$plugin->getSettings()->resolveInteractionMode()->usesScore() ? -1 : 0;
+
+        return "SUM(CASE WHEN [[i.type]] = 'upvote' THEN 1 WHEN [[i.type]] = 'downvote' THEN {$downvote} ELSE 0 END)";
     }
 
     private function _normalizeRootRows(array $rows): array

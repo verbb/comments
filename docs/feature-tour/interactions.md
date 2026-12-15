@@ -18,7 +18,7 @@ Turn on **Show Author Score** to show each signed-in author's total votes across
 **Hide After Downvotes**, with upvotes and downvotes, and **Hide After Reports**, under reporting, fold a comment away once it has that many downvotes or open reports. The thread shows the comment's author and date with a short note, such as “Comment hidden due to low rating”, and a **Show comment** button in place of its text, so readers can still choose to read it. A folded comment stays published, and one folded for its reports still waits for a moderator under **Reported**. Once a moderator settles enough of its reports, it unfolds. Both are off by default.
 
 ## Sorting by Votes
-While interactions are on, the sort menu above the comments offers **Top**, which ranks comments by score, alongside **Newest** and **Oldest**. You can make it the initial order with [`craft.comments.render()`](docs:template-guides/rendering-comments):
+While interactions are on, the sort menu above the comments offers **Top**, which ranks comments by their net score with upvotes and downvotes, or by their likes, alongside **Newest** and **Oldest**. You can make it the initial order with [`craft.comments.render()`](docs:template-guides/rendering-comments):
 
 ```twig
 {{ craft.comments.render(entry, { sort: 'top' }) }}
