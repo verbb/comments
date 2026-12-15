@@ -4,6 +4,7 @@
 
 ### Changed
 - Change GraphQL’s `createComment` to only accept replies to approved comments on the same element.
+- Change **Minimum Time Between Comments** to make each person wait that many seconds after their last comment, rather than allowing one comment per window of that length on the clock, which let two comments through seconds apart. Edits no longer count towards it.
 - Change **Top** in Likes mode to rank comments by their likes alone. Downvotes kept from **Upvotes and downvotes** mode no longer count against them.
 
 ### Fixed

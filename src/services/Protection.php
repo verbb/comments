@@ -15,6 +15,8 @@ use craft\base\ElementInterface;
 use craft\helpers\Html;
 use craft\helpers\Json;
 
+use yii\caching\CacheInterface;
+
 use verbb\protect\checks\Challenge;
 use verbb\protect\checks\Classification;
 use verbb\protect\checks\Honeypot;
@@ -23,6 +25,7 @@ use verbb\protect\checks\RateLimit;
 use verbb\protect\checks\ReplayProtection;
 use verbb\protect\enums\CheckStatus;
 use verbb\protect\enums\FindingType;
+use verbb\protect\errors\StateException;
 use verbb\protect\errors\InvalidPlanException;
 use verbb\protect\errors\PreparationException;
 use verbb\protect\base\ChallengeProvider;
@@ -39,9 +42,12 @@ use verbb\protect\models\ProtectionResult;
 use verbb\protect\models\RateLimitRule;
 use verbb\protect\models\RequestSignals;
 use verbb\protect\models\SubjectReference;
+use verbb\protect\helpers\Ip;
 use verbb\protect\Protect as Module;
 
 use Twig\Markup;
+
+use Throwable;
 
 /** Comments owns plans and outcomes; all check mechanics live in the shared module. */
 class Protection extends Component
@@ -117,11 +123,8 @@ class Protection extends Component
             $rules[] = new RateLimitRule(['handle' => 'comments', 'limit' => $settings->rateLimitCount, 'window' => $settings->rateLimitWindow, 'dimensions' => $dimensions]);
         }
 
-        // Preserve the beta setting's intent while removing its database-query implementation. Protect's
-        // windows cover at most a day, so a longer wait counts as a day rather than stopping every comment.
-        if ((int)$settings->securityFlooding > 0) {
-            $rules[] = new RateLimitRule(['handle' => 'flooding', 'limit' => 1, 'window' => min((int)$settings->securityFlooding, 86400), 'dimensions' => $dimensions]);
-        }
+        // Minimum Time Between Comments is a wait after each person's last comment rather than a fixed
+        // window, so it's `claimCommentWait()`'s, just before a new comment is written.
 
         $plan->add(new RateLimit(['rules' => $rules, 'enabled' => $rules !== []]));
         $challengeEnabled = $enabled && (!$authenticated || $settings->challengeAuthenticated);
@@ -284,6 +287,102 @@ class Protection extends Component
         }
 
         return $result;
+    }
+
+    /**
+     * Refuses someone still waiting after their last comment, before the challenge and spam check spend
+     * anything on them. Only reads, so `claimCommentWait()` still decides when the comment is written.
+     */
+    public function checkCommentWait(Comment $comment, ?RequestSignals $request = null): void
+    {
+        if (!$wait = $this->_commentWait($comment, $request)) {
+            return;
+        }
+
+        try {
+            $last = $this->_commentWaitCache()->get($wait['key']);
+        } catch (Throwable) {
+            // The claim reports the outage, and applies the site's policy for it.
+            return;
+        }
+
+        $this->_refuseWaiting($last, $wait['seconds'], time());
+    }
+
+    /**
+     * **Minimum Time Between Comments**: a new comment is refused until that many seconds after the same
+     * person's last one, by their user ID, or their IP address for a guest. It's claimed just before the
+     * comment is written, so two at once can't both get through, and `releaseCommentWait()` gives it back if
+     * the write fails, so a comment that wasn't saved doesn't start the wait. Edits don't count.
+     *
+     * Returns the claim to release, or null when there's no wait to keep.
+     */
+    public function claimCommentWait(Comment $comment, ?RequestSignals $request = null): ?array
+    {
+        if (!$wait = $this->_commentWait($comment, $request)) {
+            return null;
+        }
+
+        $key = $wait['key'];
+        $seconds = $wait['seconds'];
+        $now = time();
+        $last = null;
+
+        try {
+            $state = Module::getInstance()->getState();
+            $cache = $this->_commentWaitCache();
+            $mutex = $state->mutex ?? Craft::$app->getMutex();
+
+            if (!$mutex->acquire($key, 3)) {
+                throw new StateException('The comment wait lock is unavailable.');
+            }
+
+            try {
+                $last = $cache->get($key);
+
+                if (!is_int($last) || $now - $last >= $seconds) {
+                    $last = null;
+
+                    if (!$cache->set($key, $now, $seconds)) {
+                        throw new StateException('The comment wait couldn’t be saved.');
+                    }
+                }
+            } finally {
+                $mutex->release($key);
+            }
+        } catch (Throwable $e) {
+            Craft::warning('Minimum Time Between Comments couldn’t be checked: ' . $e->getMessage(), __METHOD__);
+
+            if (Comments::$plugin->getSettings()->protectionFailClosed) {
+                throw new ProtectionException(Craft::t('comments', 'Verification is temporarily unavailable. Please try again.'), 503, errorCode: 'protection_unavailable');
+            }
+
+            return null;
+        }
+
+        $this->_refuseWaiting($last, $seconds, $now);
+
+        return ['key' => $key, 'time' => $now];
+    }
+
+    /**
+     * Gives back a claim from `claimCommentWait()` when its comment wasn't written, unless a later one replaced it.
+     */
+    public function releaseCommentWait(?array $claim): void
+    {
+        if ($claim === null) {
+            return;
+        }
+
+        try {
+            $cache = $this->_commentWaitCache();
+
+            if ($cache->get($claim['key']) === $claim['time']) {
+                $cache->delete($claim['key']);
+            }
+        } catch (Throwable $e) {
+            Craft::warning('Minimum Time Between Comments couldn’t be released: ' . $e->getMessage(), __METHOD__);
+        }
     }
 
     /**
@@ -468,6 +567,40 @@ class Protection extends Component
 
     // Private Methods
     // =========================================================================
+
+    /**
+     * Whose wait a new comment is, and how long it is, or null when there's none. Longer waits than a day
+     * count as a day, as they always have.
+     */
+    private function _commentWait(Comment $comment, ?RequestSignals $request): ?array
+    {
+        $seconds = min((int)Comments::$plugin->getSettings()->securityFlooding, 86400);
+
+        if ($seconds <= 0) {
+            return null;
+        }
+
+        $ipAddress = $comment->userId ? null : ($request ?? $this->requestSignals())->ipAddress;
+        $who = $comment->userId ? 'user:' . $comment->userId : ($ipAddress ? 'ip:' . Ip::bucket($ipAddress) : null);
+
+        return $who === null ? null : ['key' => Module::getInstance()->stateKey(['comments-wait', $who]), 'seconds' => $seconds];
+    }
+
+    /**
+     * The cache Protect keeps its own state in, so the wait is shared wherever Protect's limits are.
+     */
+    private function _commentWaitCache(): CacheInterface
+    {
+        return Module::getInstance()->getState()->cache ?? Craft::$app->getCache();
+    }
+
+    private function _refuseWaiting(mixed $last, int $seconds, int $now): void
+    {
+        if (is_int($last) && $now - $last < $seconds) {
+            throw new ProtectionException(Craft::t('comments', 'Please wait before posting another comment.'), 429, max(1, $seconds - ($now - $last)), 'rate_limited');
+        }
+    }
+
 
     private function _checkHandle(string $check): string
     {

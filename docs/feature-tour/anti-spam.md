@@ -18,7 +18,7 @@ These run on every browser form and don't ask a visitor to do anything. They're 
 
 ## Rate Limits
 
-**Limit Comment Attempts** caps how many times each person can try to post in a period, whether or not they succeed. **Attempts per Window** sets how many attempts they get, five by default, and **Rate Window** sets the period in seconds, 60 by default. **Minimum Time Between Comments** adds a wait between comments, which is off until you set it. Signed-in visitors are counted by their user account and guests by IP address. If your site is behind a proxy or CDN, read [Client IP Addresses](docs:feature-tour/security#client-ip-addresses) first, or all your guests will share one limit. A visitor who goes over gets a message to wait, and API responses use HTTP 429 with a `Retry-After` header.
+**Limit Comment Attempts** caps how many times each person can try to post in a period, whether or not they succeed. **Attempts per Window** sets how many attempts they get, five by default, and **Rate Window** sets the period in seconds, 60 by default. **Minimum Time Between Comments** makes each person wait that many seconds after their last comment before they can post another, and is off until you set it. Edits don't count towards it. Signed-in visitors are counted by their user account and guests by IP address. If your site is behind a proxy or CDN, read [Client IP Addresses](docs:feature-tour/security#client-ip-addresses) first, or all your guests will share one limit. A visitor who goes over gets a message to wait, and API responses use HTTP 429 with a `Retry-After` header.
 
 Votes, reports and guest subscriptions have their own fixed limits, which apply even when **Enable Protection** is off:
 

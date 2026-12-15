@@ -322,6 +322,7 @@ class Comments extends Component
         // Nothing is written until this has passed. Staff replying from the control panel have already
         // been checked for permission, and their reply shouldn't count against a rate limit or a classifier.
         if (!$fromControlPanel) {
+            CommentsPlugin::$plugin->getProtection()->checkCommentWait($comment, $submission->protectionRequest);
             CommentsPlugin::$plugin->getProtection()->check($comment, $submission->protectionEvidence, $submission->protectionRequest, $submission->headless);
         }
 
@@ -333,6 +334,9 @@ class Comments extends Component
         if (!$submission->userId && $submission->email && User::find()->email(Db::escapeParam($submission->email))->status(null)->exists()) {
             throw new RefusedException(Craft::t('comments', 'Unauthorized.'), 'sign_in_required', 401);
         }
+
+        // Last before writing, so a comment refused for anything else doesn't start the person's wait.
+        $wait = $fromControlPanel ? null : CommentsPlugin::$plugin->getProtection()->claimCommentWait($comment, $submission->protectionRequest);
 
         try {
             $result = Craft::$app->getDb()->transaction(function() use ($submission, $comment, $commentDate, $existingConversation, $ownerId, $siteId, $mentionIdentityIds, $settings, $conversations, $moderation, $fromControlPanel) {
@@ -398,6 +402,7 @@ class Comments extends Component
             // request caches too so a fresh attempt never reuses non-existent IDs.
             CommentsPlugin::$plugin->getConversations()->clearCaches();
             CommentsPlugin::$plugin->getIdentities()->clearCaches();
+            CommentsPlugin::$plugin->getProtection()->releaseCommentWait($wait);
 
             throw $e;
         }
@@ -415,6 +420,7 @@ class Comments extends Component
                 CommentsPlugin::$plugin->getCommentAssets()->syncAssetIds((int)$result->comment->id, $assetIds);
             } catch (Throwable $e) {
                 Craft::$app->getElements()->deleteElement($result->comment, true);
+                CommentsPlugin::$plugin->getProtection()->releaseCommentWait($wait);
 
                 throw $e;
             }
