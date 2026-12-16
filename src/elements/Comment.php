@@ -395,11 +395,13 @@ class Comment extends Element
                 'orderBy' => function(int $dir) {
                     $rootDirection = $dir === SORT_ASC ? 'ASC' : 'DESC';
 
+                    // Every key is on the comments table, so a page can be sorted there before joining
+                    // the elements for just that page.
                     return new Expression(
                         "[[comments_comments.rootId]] {$rootDirection}, " .
                         '[[comments_comments.depth]] ASC, ' .
                         '[[comments_comments.commentDate]] ASC, ' .
-                        '[[elements.id]] ASC'
+                        '[[comments_comments.id]] ASC'
                     );
                 },
                 'attribute' => 'thread',
