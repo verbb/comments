@@ -77,10 +77,9 @@ class Commenters extends Component
         $result = [];
 
         foreach ($sources as $key => $label) {
-            $query = $this->_listQuery($key, null);
             $result[$key] = [
                 'label' => $label,
-                'count' => (int)(new Query())->from(['l' => $query->select(['i.id'])])->count(),
+                'count' => (int)$this->_listQuery($key, null, false)->count(),
             ];
         }
 
@@ -93,7 +92,7 @@ class Commenters extends Component
     public function getTableData(string $source, ?string $search, int $page, ?string $sort = null, string $direction = 'desc'): array
     {
         $query = $this->_listQuery($source, $search);
-        $total = (int)(new Query())->from(['l' => (clone $query)->select(['i.id'])])->count();
+        $total = (int)$this->_listQuery($source, $search, false)->count();
         $lastPage = max(1, (int)ceil($total / self::PAGE_SIZE));
         $page = max(1, min($page, $lastPage));
         $sort = in_array($sort, self::SORTS, true) ? $sort : 'lastComment';
@@ -340,11 +339,94 @@ class Commenters extends Component
             ->where(['e.dateDeleted' => null]);
     }
 
-    private function _listQuery(string $source, ?string $search): Query
+    /**
+     * The list's commenters: those with live comments, and those with an active restriction. With
+     * `$withTotals`, each row carries their comment counts and dates. Without, it only says who's listed,
+     * which is all a count needs, so a count never has to total every comment.
+     */
+    private function _listQuery(string $source, ?string $search, bool $withTotals = true): Query
     {
+        // Voters and flaggers with no comments of their own have no decisions to make about them.
+        $restricted = (new Query())
+            ->select(['identityId'])
+            ->from('{{%comments_restrictions}}')
+            ->where(['revokedAt' => null])
+            ->andWhere(['or', ['endsAt' => null], ['>', 'endsAt', Db::prepareDateForDb(new DateTime())]]);
+
+        // Registered and Guests only need their own type's comments.
+        $type = match ($source) {
+            self::SOURCE_REGISTERED => IdentityType::User->value,
+            self::SOURCE_GUESTS => IdentityType::Guest->value,
+            default => null,
+        };
+        $ofType = static fn(Query $comments): Query => $type === null ? $comments : $comments
+            ->innerJoin(['ti' => '{{%comments_identities}}'], '[[ti.id]] = [[c.identityId]]')
+            ->andWhere(['ti.type' => $type]);
+
         $state = static fn(ModerationState $state): string => "SUM(CASE WHEN [[c.moderationState]] = '{$state->value}' THEN 1 ELSE 0 END)";
 
-        $query = (new Query())
+        if ($search !== null && $search !== '') {
+            // A search names few commenters, so their comments are joined and totalled in place. Users are joined
+            // first, so MySQL can apply the search before it reaches any comments.
+            $query = $this->_sourceQuery($source, $search, $restricted)
+                ->select([
+                    'i.id',
+                    'i.type',
+                    'i.name',
+                    'i.email',
+                    'u.username',
+                    'u.fullName',
+                    'u.photoId',
+                    'userEmail' => 'u.email',
+                    'total' => 'COUNT([[c.id]])',
+                    'pending' => $state(ModerationState::Pending),
+                    'spam' => $state(ModerationState::Spam),
+                    'removed' => $state(ModerationState::Removed),
+                    'lastComment' => 'MAX([[c.commentDate]])',
+                    'firstSeen' => 'MIN([[c.commentDate]])',
+                ])
+                ->leftJoin(['c' => $this->_liveComments()], '[[c.identityId]] = [[i.id]]')
+                ->groupBy(['i.id', 'i.type', 'i.name', 'i.email', 'u.username', 'u.fullName', 'u.photoId', 'u.email'])
+                ->having(['or', ['>', 'COUNT([[c.id]])', 0], ['i.id' => $restricted]]);
+
+            return $withTotals ? $query : (new Query())->select(['l.id'])->from(['l' => $query->select(['i.id'])]);
+        }
+
+        if (!$withTotals) {
+            // Those with live comments and those with a restriction are found apart and combined, because asking
+            // "either" of each commenter makes PostgreSQL read every comment.
+            $listed = fn(Query $who): Query => $this->_sourceQuery($source, null, $restricted)
+                ->select(['i.id'])
+                ->andWhere(['i.id' => $who]);
+
+            return (new Query())
+                ->select(['l.id'])
+                ->from(['l' => $listed($ofType($this->_liveComments()->select(['c.identityId'])))->union($listed(clone $restricted))]);
+        }
+
+        // Each commenter's comments are totalled once, by identity, before they're joined to who they are.
+        $totals = $this->_liveComments()
+            ->select([
+                'identityId' => 'c.identityId',
+                'total' => 'COUNT([[c.id]])',
+                'pending' => $state(ModerationState::Pending),
+                'spam' => $state(ModerationState::Spam),
+                'removed' => $state(ModerationState::Removed),
+                'lastComment' => 'MAX([[c.commentDate]])',
+                'firstSeen' => 'MIN([[c.commentDate]])',
+            ])
+            ->groupBy(['c.identityId']);
+
+        // A source lists only some commenters, so only theirs are totalled.
+        match ($source) {
+            self::SOURCE_ALL => null,
+            self::SOURCE_REGISTERED, self::SOURCE_GUESTS => $ofType($totals),
+            default => $totals->andWhere(['c.identityId' => $this->_sourceQuery($source, null, $restricted)->select(['i.id'])]),
+        };
+
+        $query = $this->_sourceQuery($source, null, $restricted);
+
+        return $query
             ->select([
                 'i.id',
                 'i.type',
@@ -354,26 +436,25 @@ class Commenters extends Component
                 'u.fullName',
                 'u.photoId',
                 'userEmail' => 'u.email',
-                'total' => 'COUNT([[c.id]])',
-                'pending' => $state(ModerationState::Pending),
-                'spam' => $state(ModerationState::Spam),
-                'removed' => $state(ModerationState::Removed),
-                'lastComment' => 'MAX([[c.commentDate]])',
-                'firstSeen' => 'MIN([[c.commentDate]])',
+                'total' => 'COALESCE([[t.total]], 0)',
+                'pending' => 'COALESCE([[t.pending]], 0)',
+                'spam' => 'COALESCE([[t.spam]], 0)',
+                'removed' => 'COALESCE([[t.removed]], 0)',
+                'lastComment' => 't.lastComment',
+                'firstSeen' => 't.firstSeen',
             ])
+            ->leftJoin(['t' => $totals], '[[t.identityId]] = [[i.id]]')
+            ->andWhere(['or', ['not', ['t.identityId' => null]], ['i.id' => $restricted]]);
+    }
+
+    /**
+     * The commenters a source and search pick out, before anything about their comments is known.
+     */
+    private function _sourceQuery(string $source, ?string $search, Query $restricted): Query
+    {
+        $query = (new Query())
             ->from(['i' => '{{%comments_identities}}'])
-            ->leftJoin(['c' => $this->_liveComments()], '[[c.identityId]] = [[i.id]]')
-            ->leftJoin(['u' => Table::USERS], '[[u.id]] = [[i.userId]]')
-            ->groupBy(['i.id', 'i.type', 'i.name', 'i.email', 'u.username', 'u.fullName', 'u.photoId', 'u.email']);
-
-        // Voters and flaggers with no comments of their own have no decisions to make about them.
-        $restricted = (new Query())
-            ->select(['identityId'])
-            ->from('{{%comments_restrictions}}')
-            ->where(['revokedAt' => null])
-            ->andWhere(['or', ['endsAt' => null], ['>', 'endsAt', Db::prepareDateForDb(new DateTime())]]);
-
-        $query->having(['or', ['>', 'COUNT([[c.id]])', 0], ['i.id' => $restricted]]);
+            ->leftJoin(['u' => Table::USERS], '[[u.id]] = [[i.userId]]');
 
         $withSetting = static fn(RestrictionType $type): Query => (clone $restricted)->andWhere(['type' => $type->value, 'conversationId' => null]);
 

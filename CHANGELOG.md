@@ -7,6 +7,7 @@
 - Change **Minimum Time Between Comments** to make each person wait that many seconds after their last comment, rather than allowing one comment per window of that length on the clock, which let two comments through seconds apart. Edits no longer count towards it.
 - Change **Top** in Likes mode to rank comments by their likes alone. Downvotes kept from **Upvotes and downvotes** mode no longer count against them.
 - Change comments to be checked against their custom fields’ own settings, such as a Number field’s range, an Email field’s format or a Plain Text field’s character limit, on the site and in the control panel, as the docs describe. Submissions that break them are now refused. An edit only checks the values it changes, and marking a comment as spam or removing it doesn’t check them.
+- Improve performance of the Commenters screen on sites with many comments, which no longer totals every comment again for each count and page.
 
 ### Fixed
 - Fix a low-severity information disclosure vulnerability.
