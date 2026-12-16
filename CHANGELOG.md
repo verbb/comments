@@ -9,6 +9,7 @@
 - Change comments to be checked against their custom fields’ own settings, such as a Number field’s range, an Email field’s format or a Plain Text field’s character limit, on the site and in the control panel, as the docs describe. Submissions that break them are now refused. An edit only checks the values it changes, and marking a comment as spam or removing it doesn’t check them.
 - Improve performance of the Commenters screen on sites with many comments, which no longer totals every comment again for each count and page.
 - Improve performance of sorting the Comments index by **Thread** on MySQL sites with many comments.
+- Improve performance of opening a link to an older comment, which now finds the comment by its ID. Where two elements wrongly share a UID, the link now opens the comment its ID names, and an ID that isn’t a comment returns a 404 rather than another comment’s thread.
 
 ### Fixed
 - Fix a low-severity information disclosure vulnerability.

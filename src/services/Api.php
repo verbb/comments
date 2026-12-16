@@ -481,11 +481,14 @@ class Api extends BaseApi
     public function comment(mixed $uid, mixed $id = null): array
     {
         // A permalink names a comment by its number, which finds the same comment, with the same rules.
+        // It's looked up by that number, as Craft doesn't index element UIDs.
+        $byId = null;
+
         if (($uid === null || $uid === '') && (is_int($id) || (is_string($id) && ctype_digit($id))) && (int)$id > 0) {
-            $uid = (new Query())->select(['uid'])->from(Table::ELEMENTS)->where(['id' => (int)$id])->scalar() ?: null;
+            $byId = (int)$id;
         }
 
-        [$target, $owner] = $this->_publicComment($uid, false);
+        [$target, $owner] = $this->_publicComment($uid, false, $byId);
 
         return $this->_cachedPublic(['comment', (int)$target->id], $owner, true, function() use ($target, $owner): array {
             $rows = $this->_threadRows([(int)($target->rootId ?: $target->id)], max(self::MAX_DEPTH + 1, (int)$target->depth + 1));
@@ -2172,16 +2175,17 @@ class Api extends BaseApi
     }
 
     /**
-     * A comment by its UID, which must belong to a live owner with comments on. The comment's own state
-     * is for the caller to check.
+     * A comment by its UID, or by its ID when one is given, which must belong to a live owner with comments
+     * on. The comment's own state is for the caller to check.
      */
-    private function _commentByUid(mixed $uid, bool $includeTrashed = false): Comment
+    private function _commentByUid(mixed $uid, bool $includeTrashed = false, ?int $id = null): Comment
     {
-        if (!is_string($uid) || !preg_match('/^[0-9a-f-]{36}$/i', $uid)) {
+        if ($id === null && (!is_string($uid) || !preg_match('/^[0-9a-f-]{36}$/i', $uid))) {
             throw $this->_notFound();
         }
 
-        $comment = Comment::find()->uid($uid)->status(null)->siteId('*')->trashed($includeTrashed ? null : false)->one();
+        $query = Comment::find()->status(null)->siteId('*')->trashed($includeTrashed ? null : false);
+        $comment = ($id !== null ? $query->id($id) : $query->uid($uid))->one();
         $owner = $comment?->getOwner();
 
         if (!$comment || !$owner || !CommentsPlugin::$plugin->getConversations()->isOwnerPublic($owner) || !$this->_config($owner)->enabled) {
@@ -2195,9 +2199,9 @@ class Api extends BaseApi
      * A comment a public read may start from: one the thread shows, or with `$asParent`, one standing in
      * as a placeholder for the replies beneath it.
      */
-    private function _publicComment(mixed $uid, bool $asParent): array
+    private function _publicComment(mixed $uid, bool $asParent, ?int $id = null): array
     {
-        $comment = $this->_commentByUid($uid, $asParent);
+        $comment = $this->_commentByUid($uid, $asParent, $id);
         $owner = $this->resolveOwner((int)$comment->ownerId, null, (int)$comment->ownerSiteId);
         $public = !$comment->trashed && !$comment->authorRemovedAt && $comment->moderationState === ModerationState::Approved->value;
 
