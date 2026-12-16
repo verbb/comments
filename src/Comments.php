@@ -50,6 +50,7 @@ use craft\events\DefineFieldLayoutFieldsEvent;
 use craft\events\DeleteSiteEvent;
 use craft\events\ElementEvent;
 use craft\events\ExecuteGqlQueryEvent;
+use craft\events\MultiElementActionEvent;
 use craft\events\PluginEvent;
 use craft\events\RebuildConfigEvent;
 use craft\events\RegisterComponentTypesEvent;
@@ -520,6 +521,22 @@ class Comments extends Plugin
         foreach ([Elements::EVENT_AFTER_SAVE_ELEMENT, Elements::EVENT_AFTER_DELETE_ELEMENT, Elements::EVENT_AFTER_RESTORE_ELEMENT] as $eventName) {
             Event::on(Elements::class, $eventName, $invalidateApi);
         }
+
+        // Every comment adds itself to the render cache, so a resave lets go of each one once it's saved, or
+        // memory grows with every comment walked until a large resave runs out of it.
+        Event::on(Elements::class, Elements::EVENT_AFTER_RESAVE_ELEMENT, function(MultiElementActionEvent $event) {
+            if ($event->element instanceof Comment) {
+                unset(Comments::$plugin->getRenderCache()->comments[$event->element->id]);
+            }
+        });
+
+        // Craft's queued resave and its other bulk jobs save each element directly, without the event above, so
+        // a save that's part of a resave lets go of the comment too.
+        Event::on(Elements::class, Elements::EVENT_AFTER_SAVE_ELEMENT, function(ElementEvent $event) {
+            if ($event->element instanceof Comment && $event->element->resaving) {
+                unset(Comments::$plugin->getRenderCache()->comments[$event->element->id]);
+            }
+        });
 
         // A deleted user's Gravatar copy goes with them, rather than waiting for its next check (SD-53).
         Event::on(Elements::class, Elements::EVENT_AFTER_DELETE_ELEMENT, function(ElementEvent $event) {

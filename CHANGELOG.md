@@ -25,6 +25,7 @@
 - Fix retrying a failed notification job in Craft’s queue manager emailing everyone it had already reached again. A retry now only emails the people it missed.
 - Fix a rich comment’s images and files no longer showing after **Allow Attachments** was turned off, and being removed for good when the comment was next edited. The setting now only stops new files.
 - Fix a guest’s **Follow by email** being lost when a confirmation email had gone to their address in the last 10 minutes. The follow is now kept, and starts once they confirm their address.
+- Fix resaving comments with `resave/comments-comments`, including with `--queue`, running out of memory on sites with many comments.
 
 ## 4.3.0 - 2026-12-11
 
