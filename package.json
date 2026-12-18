@@ -40,7 +40,7 @@
         "@verbb/editor": "^1.0.0",
         "publint": "0.3.25",
         "typescript": "^5.7.3",
-        "vite": "^8.3.5"
+        "vite": "^8.3.7"
     },
     "overrides": {
         "vitest": "4.1.11",
