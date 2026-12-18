@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 4.4.0 - 2026-12-19
 
 ### Changed
 - Change GraphQL’s `createComment` to only accept replies to approved comments on the same element.
