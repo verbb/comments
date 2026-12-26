@@ -19,6 +19,7 @@ use craft\helpers\Db;
 use craft\models\EntryType;
 use craft\models\Section;
 use craft\models\Site;
+use craft\search\SearchQueryTermGroup;
 
 use DateTime;
 use Exception;
@@ -621,6 +622,12 @@ class CommentQuery extends ElementQuery
         $withoutAddresses = $this->searchTextAndNameOnly || !CommentsHelper::canViewAddresses();
 
         if ($this->search && ($withoutAddresses || $privateFieldIds)) {
+            // Craft looks up a term that names an attribute separately, so leaving its keywords out below wouldn't
+            // stop `authorEmail:` or a field's handle from saying which comments match.
+            if ($this->_searchesPrivateAttribute($withoutAddresses, $privateFieldIds)) {
+                return false;
+            }
+
             $searchQuery = Craft::$app->getSearch()->createDbQuery($this->search, $this);
 
             if ($searchQuery !== false) {
@@ -796,6 +803,28 @@ class CommentQuery extends ElementQuery
 
             if (is_array($this->orderBy)) {
                 return isset($this->orderBy['flagCount']);
+            }
+        }
+
+        return false;
+    }
+
+    /** Whether a search names something this person can't see, such as `authorEmail:` or a field's handle. */
+    private function _searchesPrivateAttribute(bool $withoutAddresses, array $privateFieldIds): bool
+    {
+        $attributes = $withoutAddresses ? [Comment::SEARCH_ATTRIBUTE_EMAIL] : [];
+
+        if ($privateFieldIds) {
+            foreach (Craft::$app->getFields()->getLayoutByType(Comment::class)->getCustomFields() as $field) {
+                $attributes[] = strtolower($field->handle);
+            }
+        }
+
+        foreach (Craft::$app->getSearch()->normalizeSearchQuery($this->search)->getTokens() as $token) {
+            foreach ($token instanceof SearchQueryTermGroup ? $token->terms : [$token] as $term) {
+                if ($term->attribute !== null && in_array(strtolower($term->attribute), $attributes, true)) {
+                    return true;
+                }
             }
         }
 
