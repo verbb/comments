@@ -25,9 +25,9 @@ trait LegacyCommentsFieldValue
         }
 
         // Comments 3's switch. Off stopped new comments and still showed the existing ones, which is
-        // Closed now. On followed the element's other settings.
+        // Closed now, and was stored as an empty string. On followed the element's other settings.
         if (array_key_exists('commentEnabled', $value)) {
-            return in_array($value['commentEnabled'], [false, 0, '0', self::STATE_DISABLED], true)
+            return in_array($value['commentEnabled'], [false, 0, '0', '', self::STATE_DISABLED], true)
                 ? self::STATE_CLOSED
                 : self::STATE_INHERIT;
         }

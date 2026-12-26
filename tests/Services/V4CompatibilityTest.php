@@ -203,7 +203,7 @@ it('keeps Comments 3’s craft.comments asset methods and Twig functions, output
         ->and(fn() => $view->renderString('{{ commentsInclude("_includes/footer") }}'))->toThrow(RuntimeError::class);
 });
 
-it('reads a Comments 3 field that was switched off as Closed, so existing comments stay and new ones stop', function() {
+it('reads a Comments 3 field that was switched off as Closed, so existing comments stay and new ones stop', function(mixed $off) {
     $fields = Craft::$app->getFields();
     $field = $fields->getFieldByHandle('commentsCompatibility');
 
@@ -223,8 +223,9 @@ it('reads a Comments 3 field that was switched off as Closed, so existing commen
     $tab->setElements([new CustomField($field)]);
     $layout->setTabs([$tab]);
 
-    $owner = new class() extends Entry {
+    $owner = new class () extends Entry {
         public ?FieldLayout $stubLayout = null;
+        public mixed $stubOff = null;
 
         public function getFieldLayout(): ?FieldLayout
         {
@@ -233,21 +234,26 @@ it('reads a Comments 3 field that was switched off as Closed, so existing commen
 
         public function getFieldValue(string $fieldHandle): mixed
         {
-            return $fieldHandle === 'commentsCompatibility' ? ['commentEnabled' => false] : null;
+            return $fieldHandle === 'commentsCompatibility' ? ['commentEnabled' => $this->stubOff] : null;
         }
     };
     $owner->stubLayout = $layout;
+    $owner->stubOff = $off;
 
-    expect(CommentsField::isClosedValue(['commentEnabled' => false]))->toBeTrue()
+    expect(CommentsField::isClosedValue(['commentEnabled' => $off]))->toBeTrue()
         ->and(CommentsField::isClosedValue(['commentEnabled' => true]))->toBeFalse()
-        ->and(CommentsField::enabledOverride(['commentEnabled' => false]))->toBeNull()
+        ->and(CommentsField::isClosedValue(['commentEnabled' => '1']))->toBeFalse()
+        ->and(CommentsField::enabledOverride(['commentEnabled' => $off]))->toBeNull()
         ->and(Comments::$plugin->getConversations()->resolveCommentableConfig($owner)->closed)->toBeTrue();
 
     // The same whatever the mode, because it's saved content.
     compatibilityOff();
 
     expect(Comments::$plugin->getConversations()->resolveCommentableConfig($owner)->closed)->toBeTrue();
-});
+})->with([
+    'as Comments 3’s edit form saved it' => [''],
+    'as code saved it' => [false],
+]);
 
 /** Runs a GraphQL query on a fresh schema with these scopes, as `ffGql()` does in the form fields tests. */
 function compatibilityGql(array $scope, string $query, bool $public = false): array
