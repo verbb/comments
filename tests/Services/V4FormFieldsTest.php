@@ -1102,13 +1102,17 @@ it('gives GraphQL on a schema that can’t moderate only the fields a comment sh
     ffAs(null);
     $ordered = ffGql(['comments:read'], "{ comments(ownerId: {$entry->id}, orderBy: \"$o\") { id } }", true);
     $searched = ffGql(['comments:read'], "{ comments(ownerId: {$entry->id}, search: \"ORDER-GQL-1\") { id } }", true);
+    $searchedByHandle = ffGql(['comments:read'], "{ comments(ownerId: {$entry->id}, search: \"$o:ORDER*\") { id } }", true);
     $searchedModerating = ffGql(['comments:read', 'comments:moderate'], "{ comments(ownerId: {$entry->id}, search: \"ORDER-GQL-1\") { id } }");
+    $searchedByHandleModerating = ffGql(['comments:read', 'comments:moderate'], "{ comments(ownerId: {$entry->id}, search: \"$o:ORDER*\") { id } }");
     $searchedShown = ffGql(['comments:read'], "{ comments(ownerId: {$entry->id}, search: \"Hobart\") { id } }", true);
     $relatedTo = ffGql(['comments:read'], "{ comments(ownerId: {$entry->id}, relatedTo: [{$relatedEntry->id}]) { id } }", true);
 
     expect($ordered['errors'][0]['message'] ?? null)->toBe('Comments can’t be ordered by that.')
         ->and($searched['data']['comments'] ?? null)->toBe([])
+        ->and($searchedByHandle['data']['comments'] ?? null)->toBe([])
         ->and(array_column($searchedModerating['data']['comments'] ?? [], 'id'))->toBe([(string)$comment->id])
+        ->and(array_column($searchedByHandleModerating['data']['comments'] ?? [], 'id'))->toBe([(string)$comment->id])
         // A shown field can hold values entered while it was collected, so no custom field is searched.
         ->and($searchedShown['data']['comments'] ?? null)->toBe([])
         ->and($relatedTo['errors'][0]['message'] ?? null)->toBe('Comments can’t be filtered by related elements here.');
