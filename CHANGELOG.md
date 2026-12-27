@@ -8,6 +8,7 @@
 
 ### Fixed
 - Fixed a moderate-severity broken access control vulnerability. (GHSA-fp4x-pjjq-c6q9)
+- Fixed a moderate-severity missing authorization vulnerability. (GHSA-gq9v-m9m7-fvcc)
 
 ## 1.9.9 - 2026-11-30 [CRITICAL]
 
