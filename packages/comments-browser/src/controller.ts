@@ -984,11 +984,17 @@ export class ThreadController implements CommentsController, FormHost {
      * draw only fills them in. Skipped when a site overrides parts, which shouldn't get made-up data.
      */
     private warmUp(): void {
-        if (this.warmed || Object.keys({ ...this.settings().parts, ...this.options.parts }).length) return;
+        if (this.warmed) return;
 
         this.warmed = true;
         const run = () => {
             if (this.destroyed || this.store.getState().status !== 'loading') return;
+
+            // The page's first formatted number loads the browser's number data, which is slow enough to
+            // hold up the first draw. Naming any language loads it for all of them; naming none doesn't.
+            (0).toLocaleString('en');
+
+            if (Object.keys({ ...this.settings().parts, ...this.options.parts }).length) return;
 
             const comment = (uid: string, parentUid: string | null, replies: string[]): CommentData => ({
                 uid, parentUid, depth: parentUid ? 1 : 0, state: 'approved', permalink: '', createdAt: '', editedAt: null,

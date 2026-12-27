@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+### Changed
+- Improve performance of a thread's first draw, which no longer waits for the browser to load its number formatting for the comment count.
+
 ## 4.4.0 - 2026-12-18
 
 ### Changed

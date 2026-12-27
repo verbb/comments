@@ -6,6 +6,7 @@
 - Change the colour behind a signed-in commenter’s initials, on the site and in the control panel, to be picked from their user ID rather than their name, so it matches Verbb’s other plugins and stays the same if they change their name. Guests keep theirs on the site.
 - Change initials in the control panel to be outlined for deactivated users, and for guests in an entry’s Comments panel, as they already are for guests elsewhere.
 - Comments now requires Verbb Base 3.2.0 or later, Verbb Editor 1.0.4 or later and Verbb Protect 1.0.1 or later.
+- Improve performance of a thread’s first draw, which no longer waits for the browser to load its number formatting for the comment count.
 - Update Plugin Kit to 2.6.2 and the frontend build toolchain to Vite 8.4.6.
 
 ## 4.4.0 - 2026-12-19
