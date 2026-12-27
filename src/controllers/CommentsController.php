@@ -124,6 +124,11 @@ class CommentsController extends Controller
             $this->requirePermission('accessPlugin-comments');
         }
 
+        // Moderation is up to someone who can open the edit page, not the comment's author
+        if (!Craft::$app->getUser()->checkPermission('accessPlugin-comments')) {
+            $comment->status = Comments::$plugin->getComments()->getStatusForSave($comment);
+        }
+
         if (!Craft::$app->getElements()->saveElement($comment, true, false)) {
             $session->setError(Craft::t('comments', 'Couldn’t save comment.'));
 
@@ -461,7 +466,6 @@ class CommentsController extends Controller
         $currentUser = Comments::$plugin->getService()->getUser();
         $request = Craft::$app->getRequest();
         $session = Craft::$app->getSession();
-        $settings = Comments::$plugin->getSettings();
 
         $commentId = $request->getParam('commentId');
         $newParentId = $request->getParam('newParentId');
@@ -506,12 +510,7 @@ class CommentsController extends Controller
         // Set any other field content
         $comment->setFieldValuesFromRequest('fields');
 
-        // Set any new comment to be pending if requireModeration is true
-        if ($settings->requireModeration) {
-            $comment->status = Comment::STATUS_PENDING;
-        } else {
-            $comment->status = Comment::STATUS_APPROVED;
-        }
+        $comment->status = Comments::$plugin->getComments()->getStatusForSave($comment);
 
         if ($newParentId) {
             $comment->newParentId = $newParentId;

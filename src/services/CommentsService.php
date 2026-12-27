@@ -10,6 +10,7 @@ use verbb\comments\queue\jobs\SendNotification;
 
 use Craft;
 use craft\base\Component;
+use craft\db\Query;
 use craft\db\Table;
 use craft\elements\Asset;
 use craft\elements\User;
@@ -37,15 +38,15 @@ class CommentsService extends Component
     // Constants
     // =========================================================================
 
-    const EVENT_BEFORE_SEND_AUTHOR_EMAIL = 'beforeSendAuthorEmail';
-    const EVENT_BEFORE_SEND_REPLY_EMAIL = 'beforeSendReplyEmail';
-    const EVENT_BEFORE_SEND_MODERATOR_EMAIL = 'beforeSendModeratorEmail';
-    const EVENT_BEFORE_SEND_MODERATOR_APPROVED_EMAIL = 'beforeSendModeratorApprovedEmail';
-    const EVENT_BEFORE_SEND_SUBSCRIBE_EMAIL = 'beforeSendSubscribeEmail';
-    const EVENT_BEFORE_SEND_ADMIN_EMAIL = 'beforeSendAdminEmail';
-    const EVENT_BEFORE_SEND_FLAG_EMAIL = 'beforeSendFlagEmail';
+    public const EVENT_BEFORE_SEND_AUTHOR_EMAIL = 'beforeSendAuthorEmail';
+    public const EVENT_BEFORE_SEND_REPLY_EMAIL = 'beforeSendReplyEmail';
+    public const EVENT_BEFORE_SEND_MODERATOR_EMAIL = 'beforeSendModeratorEmail';
+    public const EVENT_BEFORE_SEND_MODERATOR_APPROVED_EMAIL = 'beforeSendModeratorApprovedEmail';
+    public const EVENT_BEFORE_SEND_SUBSCRIBE_EMAIL = 'beforeSendSubscribeEmail';
+    public const EVENT_BEFORE_SEND_ADMIN_EMAIL = 'beforeSendAdminEmail';
+    public const EVENT_BEFORE_SEND_FLAG_EMAIL = 'beforeSendFlagEmail';
 
-    const CONFIG_FIELDLAYOUT_KEY = 'comments.comments.fieldLayouts';
+    public const CONFIG_FIELDLAYOUT_KEY = 'comments.comments.fieldLayouts';
 
 
     // Public Methods
@@ -193,6 +194,31 @@ class CommentsService extends Component
         return Template::raw($formHtml);
     }
 
+    /**
+     * Returns the status a comment should have when its author saves it. New comments are pending when moderation is
+     * required. An edit only goes back for review from approved, and otherwise keeps its status.
+     */
+    public function getStatusForSave(Comment $comment): string
+    {
+        $requireModeration = Comments::$plugin->getSettings()->requireModeration;
+
+        if (!$comment->id) {
+            return $requireModeration ? Comment::STATUS_PENDING : Comment::STATUS_APPROVED;
+        }
+
+        $storedStatus = (new Query())
+            ->select(['status'])
+            ->from(['{{%comments_comments}}'])
+            ->where(['id' => $comment->id])
+            ->scalar();
+
+        if ($storedStatus === Comment::STATUS_APPROVED && $requireModeration) {
+            return Comment::STATUS_PENDING;
+        }
+
+        return $storedStatus ?: Comment::STATUS_PENDING;
+    }
+
     // Checks is there are sufficient permissions for commenting on this element
     public function checkPermissions($element)
     {
@@ -280,17 +306,17 @@ class CommentsService extends Component
     {
         if ($type === 'admin') {
             $this->sendAdminNotificationEmail($comment);
-        } else if ($type === 'flag') {
+        } elseif ($type === 'flag') {
             $this->sendFlagNotificationEmail($comment);
-        } else if ($type === 'author') {
+        } elseif ($type === 'author') {
             $this->sendAuthorNotificationEmail($comment);
-        } else if ($type === 'reply') {
+        } elseif ($type === 'reply') {
             $this->sendReplyNotificationEmail($comment);
-        } else if ($type === 'moderator') {
+        } elseif ($type === 'moderator') {
             $this->sendModeratorNotificationEmail($comment);
-        } else if ($type === 'moderator-approved') {
+        } elseif ($type === 'moderator-approved') {
             $this->sendModeratorApprovedNotificationEmail($comment);
-        } else if ($type === 'subscribe') {
+        } elseif ($type === 'subscribe') {
             $this->sendSubscribeNotificationEmail($comment);
         }
     }
@@ -429,7 +455,7 @@ class CommentsService extends Component
                 if ($element->getUploader()) {
                     $recipient = $element->getUploader();
                 }
-            } else if ($element->getAuthor()) {
+            } elseif ($element->getAuthor()) {
                 $recipient = $element->getAuthor();
             }
         } catch (Throwable $e) {

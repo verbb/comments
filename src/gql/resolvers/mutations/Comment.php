@@ -81,12 +81,7 @@ class Comment extends ElementMutationResolver
             $comment->userId = $currentUser->id ?? null;
         }
 
-        // Set any new comment to be pending if requireModeration is true
-        if ($settings->requireModeration) {
-            $comment->status = CommentElement::STATUS_PENDING;
-        } else {
-            $comment->status = CommentElement::STATUS_APPROVED;
-        }
+        $comment->status = Comments::$plugin->getComments()->getStatusForSave($comment);
 
         if (isset($arguments['newParentId'])) {
             $comment->newParentId = $arguments['newParentId'];
@@ -273,6 +268,7 @@ class Comment extends ElementMutationResolver
         }
 
         $this->requireSchemaAction('comments', 'delete');
+
         $elementService->deleteElementById($commentId);
 
         return true;
@@ -290,6 +286,7 @@ class Comment extends ElementMutationResolver
     {
         $canIdentify = !empty($arguments['id']) || !empty($arguments['uid']);
         $this->requireSchemaAction('comments', $canIdentify ? 'save' : 'edit');
+
         $elementService = Craft::$app->getElements();
 
         if ($canIdentify) {
@@ -324,7 +321,7 @@ class Comment extends ElementMutationResolver
     {
         if (!empty($arguments['uid'])) {
             $commentQuery->uid($arguments['uid']);
-        } else if (!empty($arguments['id'])) {
+        } elseif (!empty($arguments['id'])) {
             $commentQuery->id($arguments['id']);
         } else {
             // Unable to identify, make sure nothing is returned.

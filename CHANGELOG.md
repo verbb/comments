@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+- Editing a comment from the front end or through GraphQL now keeps its status. When moderation is required, an approved comment goes back for review.
+- Changing a comment’s status now requires access to Comments in the control panel.
+
+### Fixed
+- Fixed a moderate-severity broken access control vulnerability. (GHSA-fp4x-pjjq-c6q9)
+
 ## 1.9.9 - 2026-11-30 [CRITICAL]
 
 ### Changed
