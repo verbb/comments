@@ -494,7 +494,11 @@ class Comment extends Element
 
     public function canView(User $user): bool
     {
-        return true;
+        if (parent::canView($user)) {
+            return true;
+        }
+
+        return ($this->userId === $user->id || $user->can('accessPlugin-comments'));
     }
 
     public function canSave(User $user): bool
