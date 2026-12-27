@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+- Changing a comment’s status now requires access to Comments in the control panel, or the “Edit other users’ comments” permission.
+
+### Fixed
+- Fixed a moderate-severity broken access control vulnerability. (GHSA-fp4x-pjjq-c6q9)
+
 ## 3.0.30 - 2026-12-01
 
 ### Fixed
