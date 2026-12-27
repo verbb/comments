@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 4.4.1 - 2026-12-28
 
 ### Changed
 - Change the colour behind a signed-in commenter’s initials, on the site and in the control panel, to be picked from their user ID rather than their name, so it matches Verbb’s other plugins and stays the same if they change their name. Guests keep theirs on the site.
