@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 3.0.31 - 2026-12-28
 
 ### Changed
 - Changing a comment’s status now requires access to Comments in the control panel, or the “Edit other users’ comments” permission.
