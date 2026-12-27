@@ -149,6 +149,13 @@ class CommentsController extends Controller
             }
         }
 
+        // Moderation is up to someone who can manage comments, not the comment's author
+        $userSession = Craft::$app->getUser();
+
+        if (!$userSession->checkPermission('accessPlugin-comments') && !$userSession->checkPermission('comments-edit')) {
+            $comment->status = Comments::$plugin->getComments()->getStatusForSave($comment);
+        }
+
         if (!Craft::$app->getElements()->saveElement($comment, true, false)) {
             $session->setError(Craft::t('comments', 'Couldn’t save comment.'));
 
