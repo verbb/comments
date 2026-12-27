@@ -4,9 +4,11 @@
 
 ### Changed
 - Changing a comment’s status now requires access to Comments in the control panel, or the “Edit other users’ comments” permission.
+- A comment can now only be opened in the control panel by its author, or by someone with access to Comments.
 
 ### Fixed
 - Fixed a moderate-severity broken access control vulnerability. (GHSA-fp4x-pjjq-c6q9)
+- Fixed a moderate-severity missing authorization vulnerability. (GHSA-gq9v-m9m7-fvcc)
 
 ## 3.0.30 - 2026-12-01
 

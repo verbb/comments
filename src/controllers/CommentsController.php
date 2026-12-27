@@ -94,6 +94,8 @@ class CommentsController extends Controller
 
     public function actionEditComment($commentId, string $siteHandle = null, Comment $comment = null): Response
     {
+        $this->requirePermission('accessPlugin-comments');
+
         if (!$siteHandle) {
             $siteHandle = $this->request->getParam('site', Craft::$app->getSites()->getCurrentSite()->handle);
         }
