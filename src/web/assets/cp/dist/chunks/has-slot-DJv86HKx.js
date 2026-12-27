@@ -30,7 +30,9 @@ var n = globalThis, r = n.ShadowRoot && (n.ShadyCSS === void 0 || n.ShadyCSS.nat
 	let t = "";
 	for (let n of e.cssRules) t += n.cssText;
 	return s(t);
-})(e) : e, { is: d, defineProperty: f, getOwnPropertyDescriptor: p, getOwnPropertyNames: m, getOwnPropertySymbols: h, getPrototypeOf: g } = Object, _ = globalThis, v = _.trustedTypes, y = v ? v.emptyScript : "", b = _.reactiveElementPolyfillSupport, x = (e, t) => e, S = {
+})(e) : e, 
+// node_modules/@lit/reactive-element/reactive-element.js
+{ is: d, defineProperty: f, getOwnPropertyDescriptor: p, getOwnPropertyNames: m, getOwnPropertySymbols: h, getPrototypeOf: g } = Object, _ = globalThis, v = _.trustedTypes, y = v ? v.emptyScript : "", b = _.reactiveElementPolyfillSupport, x = (e, t) => e, S = {
 	toAttribute(e, t) {
 		switch (t) {
 			case Boolean:
@@ -224,7 +226,7 @@ var T = class extends HTMLElement {
 		}
 		let e = !1, t = this._$AL;
 		try {
-			e = this.shouldUpdate(t), e ? (this.willUpdate(t), this._$EO?.forEach((e) => e.hostUpdate?.()), this.update(t)) : this._$EM();
+			(e = this.shouldUpdate(t)) ? (this.willUpdate(t), this._$EO?.forEach((e) => e.hostUpdate?.()), this.update(t)) : this._$EM();
 		} catch (t) {
 			throw e = !1, this._$EM(), t;
 		}
@@ -276,30 +278,14 @@ var E = globalThis, D = class extends T {
 		return t;
 	}
 };
-D._$litElement$ = !0, D.finalized = !0, E.litElementHydrateSupport?.({ LitElement: D });
-var O = E.litElementPolyfillSupport;
-O?.({ LitElement: D }), (E.litElementVersions ??= []).push("4.2.2");
-// node_modules/@verbb/plugin-kit-web/dist/chunks/decorate-Br_PE9pq.js
-var k = (e) => (t, n) => {
+D._$litElement$ = !0, D.finalized = !0, E.litElementHydrateSupport?.({ LitElement: D }), (0, E.litElementPolyfillSupport)?.({ LitElement: D }), (E.litElementVersions ??= []).push("4.2.2");
+// node_modules/@verbb/plugin-kit-web/dist/chunks/decorate-7k4YEGMk.js
+var O = (e) => (t, n) => {
 	let r = () => {
 		customElements.get(e) || customElements.define(e, t);
 	};
 	n === void 0 ? r() : n.addInitializer(r);
-}, A = /* @__PURE__ */ new Map();
-function j(e, t, n) {
-	let r = t.flatMap((e) => Array.isArray(e) ? e : [e]).map((e) => "cssText" in e && typeof e.cssText == "string" ? e.cssText : s(e).cssText).join("\n");
-	if (!("adoptedStyleSheets" in Document.prototype) || typeof CSSStyleSheet > "u") {
-		let i = n ?? String(t.length);
-		if (!e.querySelector(`style[data-pk-adopted-styles="${i}"]`)) {
-			let t = document.createElement("style");
-			t.dataset.pkAdoptedStyles = i, t.textContent = r, e.prepend(t);
-		}
-		return;
-	}
-	let i = n ?? r, a = A.get(i);
-	a || (a = new CSSStyleSheet(), a.replaceSync(r), A.set(i, a)), e.adoptedStyleSheets = [...e.adoptedStyleSheets, a];
-}
-var M = c`
+}, k = /* @__PURE__ */ new Map(), A = c`
     @layer pk-component {
         :host {
             display: inline-block;
@@ -316,7 +302,7 @@ c`
         box-shadow: var(--pk-shadow-focus);
     }
 `;
-var N = c`
+var j = c`
     @layer pk-reset {
         :host {
             box-sizing: border-box;
@@ -332,8 +318,18 @@ var N = c`
             /* Prevent UA / CP margin on unstyled custom element hosts in light DOM. */
             margin: 0;
         }
+
+        /* Forced colors removes box-shadow, which is how these components show focus.
+         * The browser gives a transparent outline a visible color in this mode.
+         * Controls without padding set the offset, so it doesn't cover their text. */
+        @media (forced-colors: active) {
+            :focus-visible {
+                outline: 2px solid transparent !important;
+                outline-offset: var(--_focus-outline-offset, -2px) !important;
+            }
+        }
     }
-`, P = class extends D {
+`, M = class extends D {
 	constructor(...e) {
 		super(...e), this.pkRenderFailed = !1;
 	}
@@ -348,7 +344,19 @@ var N = c`
 	}
 	createRenderRoot() {
 		let e = super.createRenderRoot();
-		return j(e, [N], "pk-shadow-reset"), e;
+		return function(e, t, n) {
+			let r = t.flatMap((e) => Array.isArray(e) ? e : [e]).map((e) => "cssText" in e && typeof e.cssText == "string" ? e.cssText : s(e).cssText).join("\n");
+			if (!("adoptedStyleSheets" in Document.prototype) || typeof CSSStyleSheet > "u") {
+				let t = n;
+				if (!e.querySelector(`style[data-pk-adopted-styles="${t}"]`)) {
+					let n = document.createElement("style");
+					n.dataset.pkAdoptedStyles = t, n.textContent = r, e.prepend(n);
+				}
+				return;
+			}
+			let i = n, a = k.get(i);
+			a || ((a = new CSSStyleSheet()).replaceSync(r), k.set(i, a)), e.adoptedStyleSheets = [...e.adoptedStyleSheets, a];
+		}(e, [j], "pk-shadow-reset"), e;
 	}
 	performUpdate() {
 		if (!this.pkRenderFailed) try {
@@ -381,20 +389,20 @@ var N = c`
 		} catch {}
 	}
 };
-function F(e, t, n, r) {
+function N(e, t, n, r) {
 	var i = arguments.length, a = i < 3 ? t : r === null ? r = Object.getOwnPropertyDescriptor(t, n) : r, o;
 	if (typeof Reflect == "object" && typeof Reflect.decorate == "function") a = Reflect.decorate(e, t, n, r);
 	else for (var s = e.length - 1; s >= 0; s--) (o = e[s]) && (a = (i < 3 ? o(a) : i > 3 ? o(t, n, a) : o(t, n)) || a);
 	return i > 3 && a && Object.defineProperty(t, n, a), a;
 }
 // node_modules/@lit/reactive-element/decorators/property.js
-var I = {
+var P = {
 	attribute: !0,
 	type: String,
 	converter: S,
 	reflect: !1,
 	hasChanged: C
-}, L = (e = I, t, n) => {
+}, F = (e = P, t, n) => {
 	let { kind: r, metadata: i } = n, a = globalThis.litPropertyMetadata.get(i);
 	if (a === void 0 && globalThis.litPropertyMetadata.set(i, a = /* @__PURE__ */ new Map()), r === "setter" && ((e = Object.create(e)).wrapped = !0), a.set(n.name, e), r === "accessor") {
 		let { name: r } = n;
@@ -417,24 +425,24 @@ var I = {
 	}
 	throw Error("Unsupported decorator location: " + r);
 };
-function R(e) {
-	return (t, n) => typeof n == "object" ? L(e, t, n) : ((e, t, n) => {
+function I(e) {
+	return (t, n) => typeof n == "object" ? F(e, t, n) : ((e, t, n) => {
 		let r = t.hasOwnProperty(n);
 		return t.constructor.createProperty(n, e), r ? Object.getOwnPropertyDescriptor(t, n) : void 0;
 	})(e, t, n);
 }
 // node_modules/@lit/reactive-element/decorators/state.js
-function z(e) {
-	return R({
+function L(e) {
+	return I({
 		...e,
 		state: !0,
 		attribute: !1
 	});
 }
 // node_modules/@lit/reactive-element/decorators/base.js
-var B = (e, t, n) => (n.configurable = !0, n.enumerable = !0, Reflect.decorate && typeof t != "object" && Object.defineProperty(e, t, n), n);
+var R = (e, t, n) => (n.configurable = !0, n.enumerable = !0, Reflect.decorate && typeof t != "object" && Object.defineProperty(e, t, n), n);
 // node_modules/@lit/reactive-element/decorators/query.js
-function V(e, t) {
+function z(e, t) {
 	return (n, r, i) => {
 		let a = (t) => t.renderRoot?.querySelector(e) ?? null;
 		if (t) {
@@ -449,18 +457,18 @@ function V(e, t) {
 					}
 				};
 			})();
-			return B(n, r, { get() {
+			return R(n, r, { get() {
 				let n = e.call(this);
-				return n === void 0 && (n = a(this), (n !== null || this.hasUpdated) && t.call(this, n)), n;
+				return n === void 0 && ((n = a(this)) !== null || this.hasUpdated) && t.call(this, n), n;
 			} });
 		}
-		return B(n, r, { get() {
+		return R(n, r, { get() {
 			return a(this);
 		} });
 	};
 }
 // node_modules/@verbb/plugin-kit-web/dist/chunks/has-slot-DJv86HKx.js
-var H = class {
+var B = class {
 	constructor(e, ...t) {
 		this.host = e, this.boundSlots = /* @__PURE__ */ new Set(), this.lastHasContent = /* @__PURE__ */ new Map(), this.handleSlotChange = () => {
 			let e = !1;
@@ -499,6 +507,6 @@ var H = class {
 		return [...this.host.children].some((t) => t.getAttribute("slot") === e);
 	}
 };
-export { P as a, M as c, R as i, c as l, V as n, F as o, z as r, k as s, H as t, s as u };
+export { M as a, A as c, I as i, c as l, z as n, N as o, L as r, O as s, B as t, s as u };
 
 //# sourceMappingURL=has-slot-DJv86HKx.js.map

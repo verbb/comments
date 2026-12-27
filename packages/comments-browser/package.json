@@ -64,15 +64,15 @@
     },
     "dependencies": {
         "@verbb/comments-core": "4.4.0",
-        "@verbb/editor": "^1.0.0",
-        "@verbb/protect": "^1.0.0",
+        "@verbb/editor": "^1.0.4",
+        "@verbb/protect": "^1.0.1",
         "lit-html": "3.3.3"
     },
     "devDependencies": {
-        "axe-core": "4.14.0",
+        "axe-core": "4.14.1",
         "happy-dom": "21.0.4",
-        "typescript": "^5.7.3",
-        "vite": "^8.3.5",
-        "vitest": "4.1.11"
+        "typescript": "^6.0.3",
+        "vite": "^8.4.6",
+        "vitest": "5.1.2"
     }
 }

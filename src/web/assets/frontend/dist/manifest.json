@@ -1,18 +1,18 @@
 {
   "../../../../node_modules/@verbb/protect/dist/index.js": {
-    "file": "js/chunks/dist-yjg6AO3v.js",
+    "file": "js/chunks/dist-CFNa89PL.js",
     "name": "dist",
     "src": "../../../../node_modules/@verbb/protect/dist/index.js",
     "isDynamicEntry": true
   },
   "../../../../packages/comments-browser/dist/form-controller.js": {
-    "file": "js/chunks/form-controller-DQHjsB6S.js",
+    "file": "js/chunks/form-controller-Hd7uaQqf.js",
     "name": "form-controller",
     "src": "../../../../packages/comments-browser/dist/form-controller.js",
     "isDynamicEntry": true,
     "imports": [
-      "../../../../node_modules/@verbb/protect/dist/index.js",
-      "../../../../packages/comments-browser/dist/threads.js"
+      "../../../../packages/comments-browser/dist/threads.js",
+      "../../../../node_modules/@verbb/protect/dist/index.js"
     ],
     "dynamicImports": [
       "../../../../packages/comments-browser/dist/uploads.js",
@@ -20,7 +20,7 @@
     ]
   },
   "../../../../packages/comments-browser/dist/gif-picker.js": {
-    "file": "js/chunks/gif-picker-C4i6z_i_.js",
+    "file": "js/chunks/gif-picker-C4rCfR3k.js",
     "name": "gif-picker",
     "src": "../../../../packages/comments-browser/dist/gif-picker.js",
     "isDynamicEntry": true,
@@ -29,7 +29,7 @@
     ]
   },
   "../../../../packages/comments-browser/dist/parts/report.js": {
-    "file": "js/chunks/report-NxaKGvKo.js",
+    "file": "js/chunks/report-DBpr-lm0.js",
     "name": "report",
     "src": "../../../../packages/comments-browser/dist/parts/report.js",
     "isDynamicEntry": true,
@@ -38,7 +38,7 @@
     ]
   },
   "../../../../packages/comments-browser/dist/threads.js": {
-    "file": "js/chunks/threads-85IXZ9UP.js",
+    "file": "js/chunks/threads-BG0sVkSI.js",
     "name": "threads",
     "src": "../../../../packages/comments-browser/dist/threads.js",
     "isDynamicEntry": true,
@@ -49,13 +49,13 @@
     ]
   },
   "../../../../packages/comments-browser/dist/uploads.js": {
-    "file": "js/chunks/uploads-6DWmDk79.js",
+    "file": "js/chunks/uploads-BuQB2u-b.js",
     "name": "uploads",
     "src": "../../../../packages/comments-browser/dist/uploads.js",
     "isDynamicEntry": true,
     "imports": [
-      "../../../../packages/comments-browser/dist/form-controller.js",
-      "../../../../packages/comments-browser/dist/threads.js"
+      "../../../../packages/comments-browser/dist/threads.js",
+      "../../../../packages/comments-browser/dist/form-controller.js"
     ]
   },
   "src/js/comments.ts": {

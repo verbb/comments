@@ -59,19 +59,19 @@
     "dependencies": {
         "@verbb/comments-browser": "4.4.0",
         "@verbb/comments-core": "4.4.0",
-        "@verbb/editor": "^1.0.0",
-        "@verbb/protect": "^1.0.0"
+        "@verbb/editor": "^1.0.4",
+        "@verbb/protect": "^1.0.1"
     },
     "devDependencies": {
         "@testing-library/dom": "10.4.2",
         "@testing-library/react": "16.3.3",
-        "@types/react": "19.3.0",
+        "@types/react": "19.3.4",
         "@types/react-dom": "19.3.0",
         "happy-dom": "21.0.4",
         "react": "19.3.1",
         "react-dom": "19.3.1",
-        "typescript": "^5.7.3",
-        "vite": "^8.3.5",
-        "vitest": "4.1.11"
+        "typescript": "^6.0.3",
+        "vite": "^8.4.6",
+        "vitest": "5.1.2"
     }
 }

@@ -1,15 +1,15 @@
-import { a as e, c as t, d as n, f as r, g as i, i as a, l as o, n as ee, p as s, r as c, s as l, t as u } from "./pk-copy-button-7oheJ8IE.js";
-import { a as d, i as f, l as p, n as m, o as h, r as g, s as _, t as v } from "./has-slot-DJv86HKx.js";
-import { i as y, r as b, t as x } from "./lit-html.js";
-import { n as S, r as C, t as te } from "./directive.js";
-import { i as w, r as T } from "./directive-helpers.js";
+import { a as e, c as t, d as n, f as r, g as f, i, l, n as u, p, r as g, s, t as d } from "./pk-copy-button-DpwiycRs.js";
+import { a, i as c, l as m, n as h, o, r as _, s as v, t as y } from "./has-slot-DJv86HKx.js";
+import { i as b, r as x, t as S } from "./lit-html.js";
+import { n as C, r as w, t as T } from "./directive.js";
+import { i as E, r as D } from "./directive-helpers.js";
 // node_modules/@verbb/plugin-kit-web/dist/components/icon/pk-icon.js
-var E = class extends d {
+var O = class extends a {
 	constructor(...e) {
 		super(...e), this.icon = "", this.name = "", this.unsubscribeRegistry = null;
 	}
 	static {
-		this.styles = p`
+		this.styles = m`
         :host {
             display: inline-flex;
             align-items: center;
@@ -34,7 +34,7 @@ var E = class extends d {
     `;
 	}
 	connectedCallback() {
-		super.connectedCallback(), this.unsubscribeRegistry = s(() => {
+		super.connectedCallback(), this.unsubscribeRegistry = p(() => {
 			this.requestUpdate();
 		});
 	}
@@ -43,12 +43,12 @@ var E = class extends d {
 	}
 	render() {
 		let e = r(this.icon || this.name);
-		return e ? y`${i(n(e, { title: this.label }))}` : x;
+		return e ? b`${f(n(e, { title: this.label }))}` : S;
 	}
 };
-h([f()], E.prototype, "icon", void 0), h([f()], E.prototype, "name", void 0), h([f()], E.prototype, "label", void 0), E = h([_("pk-icon")], E);
+o([c()], O.prototype, "icon", void 0), o([c()], O.prototype, "name", void 0), o([c()], O.prototype, "label", void 0), O = o([v("pk-icon")], O);
 // node_modules/@verbb/plugin-kit-web/dist/chunks/form-control.styles-CQ93gnVf.js
-var D = p`
+var k = m`
     @layer pk-component {
         .form-control {
             display: flex;
@@ -148,7 +148,9 @@ var D = p`
             opacity: 0.5;
         }
     }
-`, O = [
+`, 
+// node_modules/@verbb/plugin-kit-web/dist/chunks/control-aria-CtNg2izr.js
+A = [
 	"aria-labelledby",
 	"aria-describedby",
 	"aria-invalid",
@@ -156,17 +158,8 @@ var D = p`
 	"aria-required",
 	"aria-label"
 ];
-function k(e) {
-	return e.hasAttribute("aria-labelledby") || e.hasAttribute("aria-describedby") || e.hasAttribute("aria-errormessage");
-}
-function A(e, t) {
-	for (let n of O) {
-		let r = e.getAttribute(n);
-		r === null ? t.removeAttribute(n) : t.setAttribute(n, r);
-	}
-}
-function j({ control: e, labelId: t, instructionsId: n, hasLabel: r, hasInstructions: i, required: a = !1, invalid: o = !1 }) {
-	r && t ? e.setAttribute("aria-labelledby", t) : e.removeAttribute("aria-labelledby"), i && n ? e.setAttribute("aria-describedby", n) : e.removeAttribute("aria-describedby"), a ? e.setAttribute("aria-required", "true") : e.removeAttribute("aria-required"), o ? e.setAttribute("aria-invalid", "true") : e.removeAttribute("aria-invalid"), e.removeAttribute("aria-errormessage");
+function j({ control: e, labelId: t, instructionsId: n, hasLabel: r, hasInstructions: f, required: i = !1, invalid: l = !1 }) {
+	r && t ? e.setAttribute("aria-labelledby", t) : e.removeAttribute("aria-labelledby"), f && n ? e.setAttribute("aria-describedby", n) : e.removeAttribute("aria-describedby"), i ? e.setAttribute("aria-required", "true") : e.removeAttribute("aria-required"), l ? e.setAttribute("aria-invalid", "true") : e.removeAttribute("aria-invalid"), e.removeAttribute("aria-errormessage");
 }
 var M = class {
 	constructor(e, t, n) {
@@ -177,21 +170,29 @@ var M = class {
 			this.sync();
 		}), this.observer.observe(this.host, {
 			attributes: !0,
-			attributeFilter: [...O]
+			attributeFilter: [...A]
 		});
 	}
 	disconnect() {
 		this.observer?.disconnect(), this.observer = void 0;
 	}
 	sync() {
-		if (!k(this.host)) {
+		var e;
+		if (!((e = this.host).hasAttribute("aria-labelledby") || e.hasAttribute("aria-describedby") || e.hasAttribute("aria-errormessage"))) {
 			this.onSync?.();
 			return;
 		}
-		let e = this.getTarget();
-		e && A(this.host, e);
+		let t = this.getTarget();
+		t && function(e, t) {
+			for (let n of A) {
+				let r = e.getAttribute(n);
+				r === null ? t.removeAttribute(n) : t.setAttribute(n, r);
+			}
+		}(this.host, t);
 	}
-}, N = class extends Event {
+}, 
+// node_modules/@verbb/plugin-kit-web/dist/chunks/pk-form-associated-element-CpWexmkG.js
+N = class extends Event {
 	constructor() {
 		super("pk-invalid", {
 			bubbles: !0,
@@ -199,26 +200,22 @@ var M = class {
 			composed: !0
 		});
 	}
-};
-function P() {
-	return {
-		observedAttributes: ["custom-error"],
-		checkValidity(e) {
-			let t = {
-				message: "",
-				isValid: !0,
-				invalidKeys: []
-			};
-			return e.customError && (t.message = e.customError, t.isValid = !1, t.invalidKeys.push("customError")), t;
-		}
-	};
-}
-var F = class extends d {
+}, P = class extends a {
 	static {
 		this.formAssociated = !0;
 	}
 	static get validators() {
-		return [P()];
+		return [{
+			observedAttributes: ["custom-error"],
+			checkValidity(e) {
+				let t = {
+					message: "",
+					isValid: !0,
+					invalidKeys: []
+				};
+				return e.customError && (t.message = e.customError, t.isValid = !1, t.invalidKeys.push("customError")), t;
+			}
+		}];
 	}
 	static get observedAttributes() {
 		let e = new Set(super.observedAttributes ?? []);
@@ -265,7 +262,7 @@ var F = class extends d {
 		this.disabled = e, this.updateValidity();
 	}
 	formStateRestoreCallback(e, t) {
-		this.restoreFormState(e), this.syncFormValue(), this.updateValidity();
+		this.name && (this.restoreFormState(e), this.syncFormValue(), this.updateValidity());
 	}
 	set form(e) {
 		e ? this.setAttribute("form", e) : this.removeAttribute("form");
@@ -327,10 +324,10 @@ var F = class extends d {
 		if (!e.length) return;
 		let t = { customError: !!this.customError }, n = "", r = this.validationTarget;
 		for (let r of e) {
-			let { isValid: e, message: i, invalidKeys: a } = r.checkValidity(this);
+			let { isValid: e, message: f, invalidKeys: i } = r.checkValidity(this);
 			if (!e) {
-				n ||= i;
-				for (let e of a) t[e] = !0;
+				n ||= f;
+				for (let e of i) t[e] = !0;
 			}
 		}
 		n ||= this.validationMessage, r instanceof HTMLElement ? this.internals.setValidity(t, n, r) : this.internals.setValidity(t, n), this.syncCustomStates();
@@ -347,24 +344,24 @@ var F = class extends d {
 	resetToDefaultValue() {}
 	restoreFormState(e) {}
 };
-h([f({ reflect: !0 })], F.prototype, "name", void 0), h([f({
+o([c({ reflect: !0 })], P.prototype, "name", void 0), o([c({
 	type: Boolean,
 	reflect: !0
-})], F.prototype, "disabled", void 0), h([f({
+})], P.prototype, "disabled", void 0), o([c({
 	type: Boolean,
 	reflect: !0
-})], F.prototype, "required", void 0), h([f({
+})], P.prototype, "required", void 0), o([c({
 	attribute: "custom-error",
 	reflect: !0
-})], F.prototype, "customError", void 0), h([f({
+})], P.prototype, "customError", void 0), o([c({
 	attribute: !1,
 	state: !0
-})], F.prototype, "valueHasChanged", void 0), h([f({
+})], P.prototype, "valueHasChanged", void 0), o([c({
 	attribute: !1,
 	state: !0
-})], F.prototype, "hasInteracted", void 0);
+})], P.prototype, "hasInteracted", void 0);
 // node_modules/@verbb/plugin-kit-web/dist/chunks/required-validator-I58oJGZ3.js
-function I(e = {}) {
+function F(e = {}) {
 	let { validationElement: t, validationProperty: n } = e;
 	!t && typeof document < "u" && (t = Object.assign(document.createElement("input"), { required: !0 })), n ||= "value";
 	let r = {
@@ -377,21 +374,21 @@ function I(e = {}) {
 				invalidKeys: []
 			};
 			if (!e.required) return t;
-			let i = e[n];
-			return i != null && i !== !1 && i !== "" || (t.isValid = !1, t.message = typeof r.message == "function" ? r.message(e) : r.message ?? "", t.invalidKeys.push("valueMissing")), t;
+			let f = e[n];
+			return f != null && f !== !1 && f !== "" || (t.isValid = !1, t.message = typeof r.message == "function" ? r.message(e) : r.message ?? "", t.invalidKeys.push("valueMissing")), t;
 		}
 	};
 	return r;
 }
 // node_modules/@verbb/plugin-kit-web/dist/chunks/field-labels-pY-gQDwQ.js
-function L(e, t) {
+function I(e, t) {
 	return t || (e.getAttribute("hint") ?? "");
 }
-function R(e, t, n = !1) {
+function L(e, t, n = !1) {
 	return !!t || e("instructions", n) || e("hint");
 }
 // node_modules/@verbb/plugin-kit-web/dist/chunks/mirror-validator-BkZlEv1Z.js
-function z() {
+function R() {
 	return { checkValidity(e) {
 		let t = e.input, n = {
 			message: "",
@@ -411,30 +408,34 @@ function z() {
 	} };
 }
 // node_modules/@verbb/plugin-kit-web/dist/chunks/focus-DcVUPVqn.js
-var B = 0;
-function V(e = "pk") {
-	return B += 1, `${e}-${B}`;
+var z = 0;
+function B(e = "pk") {
+	return z += 1, `${e}-${z}`;
 }
 // node_modules/lit-html/directives/if-defined.js
-var H = (e) => e ?? x, U = te(class extends S {
+var V = (e) => e ?? S, 
+// node_modules/lit-html/directives/live.js
+H = T(class extends C {
 	constructor(e) {
-		if (super(e), e.type !== C.PROPERTY && e.type !== C.ATTRIBUTE && e.type !== C.BOOLEAN_ATTRIBUTE) throw Error("The `live` directive is not allowed on child or event bindings");
-		if (!w(e)) throw Error("`live` bindings can only contain a single expression");
+		if (super(e), e.type !== w.PROPERTY && e.type !== w.ATTRIBUTE && e.type !== w.BOOLEAN_ATTRIBUTE) throw Error("The `live` directive is not allowed on child or event bindings");
+		if (!E(e)) throw Error("`live` bindings can only contain a single expression");
 	}
 	render(e) {
 		return e;
 	}
 	update(e, [t]) {
-		if (t === b || t === x) return t;
+		if (t === x || t === S) return t;
 		let n = e.element, r = e.name;
-		if (e.type === C.PROPERTY) {
-			if (t === n[r]) return b;
-		} else if (e.type === C.BOOLEAN_ATTRIBUTE) {
-			if (!!t === n.hasAttribute(r)) return b;
-		} else if (e.type === C.ATTRIBUTE && n.getAttribute(r) === t + "") return b;
-		return T(e), t;
+		if (e.type === w.PROPERTY) {
+			if (t === n[r]) return x;
+		} else if (e.type === w.BOOLEAN_ATTRIBUTE) {
+			if (!!t === n.hasAttribute(r)) return x;
+		} else if (e.type === w.ATTRIBUTE && n.getAttribute(r) === t + "") return x;
+		return D(e), t;
 	}
-}), W = class extends Event {
+}), 
+// node_modules/@verbb/plugin-kit-web/dist/chunks/pk-clear-DHxP_2cm.js
+U = class extends Event {
 	constructor() {
 		super("pk-clear", {
 			bubbles: !0,
@@ -442,7 +443,9 @@ var H = (e) => e ?? x, U = te(class extends S {
 			composed: !0
 		});
 	}
-}, G = /* @__PURE__ */ new Set([
+}, 
+// node_modules/@verbb/plugin-kit-web/dist/chunks/pk-input-CebOojSQ.js
+W = /* @__PURE__ */ new Set([
 	"button",
 	"submit",
 	"reset",
@@ -451,11 +454,11 @@ var H = (e) => e ?? x, U = te(class extends S {
 	"file",
 	"image",
 	"hidden"
-]), K = (e, t) => {
+]), G = (e, t) => {
 	if (e.key !== "Enter" || e.defaultPrevented || e.isComposing || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return !1;
 	let n = (t || "text").toLowerCase();
-	return !G.has(n);
-}, q = (e) => {
+	return !W.has(n);
+}, K = (e) => {
 	let t = e.closest?.("pk-dialog");
 	if (t) {
 		let e = t.querySelector("form");
@@ -463,14 +466,14 @@ var H = (e) => e ?? x, U = te(class extends S {
 	}
 	let n = e.form;
 	return n && n.id === "main-form" ? e.closest?.("form") === n ? null : e.closest("form") : n;
-}, J = (e, t, n) => {
-	if (e.disabled || e.readonly || !K(t, n)) return !1;
-	let r = q(e);
+}, q = (e, t, n) => {
+	if (e.disabled || e.readonly || !G(t, n)) return !1;
+	let r = K(e);
 	return !r || r.dispatchEvent(new CustomEvent("pk-implicit-submit", {
 		bubbles: !1,
 		cancelable: !0
 	})) ? !1 : (t.preventDefault(), t.stopPropagation(), !0);
-}, Y = p`
+}, J = m`
     @layer pk-component {
         :host {
             display: block;
@@ -645,6 +648,14 @@ var H = (e) => e ?? x, U = te(class extends S {
         .form-control__input .input {
             flex: 1 1 auto;
             min-width: 0;
+        }
+
+        /* The focus outline is drawn inside the input, so make room for it beside the text without moving the text. */
+        @media (forced-colors: active) {
+            .input:focus-visible {
+                margin-inline: -4px;
+                padding-inline: 4px;
+            }
         }
 
         /* Keep the browser from adding a second clear control. */
@@ -881,24 +892,24 @@ var H = (e) => e ?? x, U = te(class extends S {
             line-height: 1;
         }
     }
-`, X = class extends F {
+`, Y = class extends P {
 	constructor(...e) {
-		super(...e), this.assumeInteractionOn = ["blur", "input"], this.hasSlotController = new v(this, "instructions", "hint", "label", "start", "end"), this.inputId = V("pk-input"), this.type = "text", this._value = null, this.defaultValue = null, this.size = "default", this.label = "", this.instructions = "", this.withClear = !1, this.clearLabel = "Clear", this.placeholder = "", this.readonly = !1, this.invalid = !1, this.fitCell = !1, this.mono = !1, this.autofocus = !1, this.withLabel = !1, this.withInstructions = !1;
+		super(...e), this.assumeInteractionOn = ["blur", "input"], this.hasSlotController = new y(this, "instructions", "hint", "label", "start", "end"), this.inputId = B("pk-input"), this.type = "text", this._value = null, this.defaultValue = null, this.size = "default", this.label = "", this.ariaLabel = null, this.instructions = "", this.withClear = !1, this.clearLabel = "Clear", this.placeholder = "", this.readonly = !1, this.invalid = !1, this.fitCell = !1, this.mono = !1, this.autofocus = !1, this.withLabel = !1, this.withInstructions = !1;
 	}
 	static {
 		this.styles = [
-			D,
-			o(),
+			k,
+			l(),
 			t(".input", "var(--pk-input-border-radius, var(--pk-radius-sm))"),
-			l(".input"),
-			Y
+			s(".input"),
+			J
 		];
 	}
 	static get validators() {
 		return [
 			...super.validators,
-			z(),
-			I()
+			R(),
+			F()
 		];
 	}
 	get value() {
@@ -909,7 +920,7 @@ var H = (e) => e ?? x, U = te(class extends S {
 		this._value !== t && (this.valueHasChanged = !0, this._value = t);
 	}
 	connectedCallback() {
-		this.instructions = L(this, this.instructions), this.hasAttribute("with-hint") && (this.withInstructions = !0), super.connectedCallback();
+		this.instructions = I(this, this.instructions), this.hasAttribute("with-hint") && (this.withInstructions = !0), super.connectedCallback();
 	}
 	syncFormValue() {
 		this.setValue(this.value || "");
@@ -928,7 +939,7 @@ var H = (e) => e ?? x, U = te(class extends S {
 	}
 	syncStandaloneAria() {
 		if (!this.input) return;
-		let e = !!this.label || this.hasSlotController.test("label", this.withLabel), t = R((e, t) => this.hasSlotController.test(e, t), this.instructions, this.withInstructions);
+		let e = !!this.label || this.hasSlotController.test("label", this.withLabel), t = L((e, t) => this.hasSlotController.test(e, t), this.instructions, this.withInstructions);
 		j({
 			control: this.input,
 			labelId: `${this.inputId}-label`,
@@ -943,7 +954,7 @@ var H = (e) => e ?? x, U = te(class extends S {
 		return !!this.label || this.hasSlotController.test("label", this.withLabel);
 	}
 	hasInstructionsContent() {
-		return R((e, t) => this.hasSlotController.test(e, t), this.instructions, this.withInstructions);
+		return L((e, t) => this.hasSlotController.test(e, t), this.instructions, this.withInstructions);
 	}
 	focus(e) {
 		this.input?.focus(e);
@@ -967,10 +978,10 @@ var H = (e) => e ?? x, U = te(class extends S {
 		}));
 	}
 	handleKeyDown(e) {
-		J(this, e, this.type);
+		q(this, e, this.type);
 	}
 	handleClearClick(e) {
-		e.preventDefault(), this.value !== "" && (this.value = "", this.dispatchEvent(new W()), this.dispatchEvent(new Event("input", {
+		e.preventDefault(), this.value !== "" && (this.value = "", this.dispatchEvent(new U()), this.dispatchEvent(new Event("input", {
 			bubbles: !0,
 			composed: !0
 		})), this.dispatchEvent(new Event("change", {
@@ -985,12 +996,12 @@ var H = (e) => e ?? x, U = te(class extends S {
 		this.requestUpdate();
 	}
 	render() {
-		let e = this.hasLabelContent(), t = this.hasInstructionsContent(), n = this.withClear && !this.disabled && !this.readonly && this.value.length > 0, r = this.hasSlotController.test("start"), i = this.hasSlotController.test("end");
-		return y`
+		let e = this.hasLabelContent(), t = this.hasInstructionsContent(), n = this.withClear && !this.disabled && !this.readonly && this.value.length > 0, r = this.hasSlotController.test("start"), f = this.hasSlotController.test("end");
+		return b`
             <div part="form-control" class="form-control">
-                ${e || t ? y`
+                ${e || t ? b`
                         <div part="header" class="form-control__header">
-                            ${e ? y`
+                            ${e ? b`
                                     <label
                                         part="label"
                                         class="form-control__label"
@@ -999,9 +1010,9 @@ var H = (e) => e ?? x, U = te(class extends S {
                                     >
                                         <slot name="label">${this.label}</slot>
                                     </label>
-                                ` : x}
+                                ` : S}
 
-                            ${t ? y`
+                            ${t ? b`
                                     <p
                                         part="instructions"
                                         class="form-control__instructions"
@@ -1010,32 +1021,33 @@ var H = (e) => e ?? x, U = te(class extends S {
                                         <slot name="instructions">${this.instructions}</slot>
                                         <slot name="hint"></slot>
                                     </p>
-                                ` : x}
+                                ` : S}
                         </div>
-                    ` : x}
+                    ` : S}
 
                 <div part="base" class="form-control__input">
-                    ${r ? y`
+                    ${r ? b`
                             <span part="start" class="form-control__start">
                                 <slot name="start"></slot>
                             </span>
-                        ` : y`<slot name="start" hidden></slot>`}
+                        ` : b`<slot name="start" hidden></slot>`}
 
                     <input
                         part="input"
                         class="input"
                         ?data-custom-clear=${this.withClear}
-                        id=${e ? `${this.inputId}-control` : x}
+                        id=${e ? `${this.inputId}-control` : S}
                         type=${this.type}
-                        .value=${U(this.value)}
-                        placeholder=${this.placeholder || x}
-                        pattern=${H(this.pattern)}
-                        minlength=${H(this.minlength)}
-                        maxlength=${H(this.maxlength)}
-                        min=${H(this.min)}
-                        max=${H(this.max)}
-                        step=${H(this.step)}
-                        autocomplete=${H(this.autocomplete)}
+                        aria-label=${this.ariaLabel ?? S}
+                        .value=${H(this.value)}
+                        placeholder=${this.placeholder || S}
+                        pattern=${V(this.pattern)}
+                        minlength=${V(this.minlength)}
+                        maxlength=${V(this.maxlength)}
+                        min=${V(this.min)}
+                        max=${V(this.max)}
+                        step=${V(this.step)}
+                        autocomplete=${V(this.autocomplete)}
                         ?disabled=${this.disabled}
                         ?readonly=${this.readonly}
                         ?required=${this.required}
@@ -1053,7 +1065,7 @@ var H = (e) => e ?? x, U = te(class extends S {
 		}))}
                     />
 
-                    ${n ? y`
+                    ${n ? b`
                             <button
                                 part="clear-button"
                                 class="icon-button clear-button"
@@ -1063,49 +1075,49 @@ var H = (e) => e ?? x, U = te(class extends S {
                             >
                                 <slot name="clear-icon">×</slot>
                             </button>
-                        ` : x}
+                        ` : S}
 
-                    ${i ? y`
+                    ${f ? b`
                             <span part="end" class=${this.endHasAction() ? "form-control__end has-action" : "form-control__end"}>
                                 <slot name="end" @slotchange=${this.handleEndSlotChange}></slot>
                             </span>
-                        ` : y`<slot name="end" hidden></slot>`}
+                        ` : b`<slot name="end" hidden></slot>`}
                 </div>
             </div>
         `;
 	}
 };
-h([m("input")], X.prototype, "input", void 0), h([f({ reflect: !0 })], X.prototype, "type", void 0), h([g()], X.prototype, "value", null), h([f({
+o([h("input")], Y.prototype, "input", void 0), o([c({ reflect: !0 })], Y.prototype, "type", void 0), o([_()], Y.prototype, "value", null), o([c({
 	attribute: "value",
 	reflect: !0
-})], X.prototype, "defaultValue", void 0), h([f({ reflect: !0 })], X.prototype, "size", void 0), h([f()], X.prototype, "label", void 0), h([f()], X.prototype, "instructions", void 0), h([f({
+})], Y.prototype, "defaultValue", void 0), o([c({ reflect: !0 })], Y.prototype, "size", void 0), o([c()], Y.prototype, "label", void 0), o([c({ attribute: "aria-label" })], Y.prototype, "ariaLabel", void 0), o([c()], Y.prototype, "instructions", void 0), o([c({
 	attribute: "with-clear",
 	type: Boolean
-})], X.prototype, "withClear", void 0), h([f({ attribute: "clear-label" })], X.prototype, "clearLabel", void 0), h([f()], X.prototype, "placeholder", void 0), h([f({
+})], Y.prototype, "withClear", void 0), o([c({ attribute: "clear-label" })], Y.prototype, "clearLabel", void 0), o([c()], Y.prototype, "placeholder", void 0), o([c({
 	type: Boolean,
 	reflect: !0
-})], X.prototype, "readonly", void 0), h([f({
+})], Y.prototype, "readonly", void 0), o([c({
 	type: Boolean,
 	reflect: !0
-})], X.prototype, "invalid", void 0), h([f({
+})], Y.prototype, "invalid", void 0), o([c({
 	type: Boolean,
 	reflect: !0,
 	attribute: "fit-cell"
-})], X.prototype, "fitCell", void 0), h([f({
+})], Y.prototype, "fitCell", void 0), o([c({
 	type: Boolean,
 	reflect: !0
-})], X.prototype, "mono", void 0), h([f()], X.prototype, "pattern", void 0), h([f({ type: Number })], X.prototype, "minlength", void 0), h([f({ type: Number })], X.prototype, "maxlength", void 0), h([f()], X.prototype, "min", void 0), h([f()], X.prototype, "max", void 0), h([f()], X.prototype, "step", void 0), h([f()], X.prototype, "autocomplete", void 0), h([f({
+})], Y.prototype, "mono", void 0), o([c()], Y.prototype, "pattern", void 0), o([c({ type: Number })], Y.prototype, "minlength", void 0), o([c({ type: Number })], Y.prototype, "maxlength", void 0), o([c()], Y.prototype, "min", void 0), o([c()], Y.prototype, "max", void 0), o([c()], Y.prototype, "step", void 0), o([c()], Y.prototype, "autocomplete", void 0), o([c({
 	type: Boolean,
 	reflect: !0
-})], X.prototype, "autofocus", void 0), h([f({
+})], Y.prototype, "autofocus", void 0), o([c({
 	attribute: "with-label",
 	type: Boolean
-})], X.prototype, "withLabel", void 0), h([f({
+})], Y.prototype, "withLabel", void 0), o([c({
 	attribute: "with-instructions",
 	type: Boolean
-})], X.prototype, "withInstructions", void 0), X = h([_("pk-input")], X);
-// node_modules/@verbb/plugin-kit-web/dist/chunks/pk-state-panel-DE2B4F3O.js
-var Z = p`
+})], Y.prototype, "withInstructions", void 0), Y = o([v("pk-input")], Y);
+// node_modules/@verbb/plugin-kit-web/dist/chunks/pk-state-panel-cNYYtD_p.js
+var X = m`
     @layer pk-component {
         :host {
             display: flex;
@@ -1540,18 +1552,18 @@ var Z = p`
             --pk-btn-radius-default: var(--_pk-state-panel-action-radius);
         }
     }
-`, ne = 3e3, Q = {
-	empty: a.emptySet,
-	info: a.circleInfo,
-	success: a.circleCheck,
-	warning: a.triangleExclamation,
-	error: a.triangleExclamation
-}, $ = class extends d {
+`, Z = 3e3, Q = {
+	empty: i.emptySet,
+	info: i.circleInfo,
+	success: i.circleCheck,
+	warning: i.triangleExclamation,
+	error: i.triangleExclamation
+}, $ = class extends a {
 	constructor(...e) {
-		super(...e), this.hasSlotController = new v(this, "title", "icon", "details", "actions"), this.variant = "empty", this.size = "default", this.layout = "region", this.heading = "", this.headingLevel = 2, this.icon = "", this.hideIcon = !1, this.announce = "off", this.detailsLabel = "Details", this.detailsOpen = !1, this.copyable = !1, this.copyLabel = "Copy details", this.copiedLabel = "Details copied.", this.copyErrorLabel = "Copy failed. Select the details and copy them manually.", this.copyStatus = "", this.copyFailed = !1;
+		super(...e), this.hasSlotController = new y(this, "title", "icon", "details", "actions"), this.variant = "empty", this.size = "default", this.layout = "region", this.heading = "", this.headingLevel = 2, this.icon = "", this.hideIcon = !1, this.announce = "off", this.detailsLabel = "Details", this.detailsOpen = !1, this.copyable = !1, this.copyLabel = "Copy details", this.copiedLabel = "Details copied.", this.copyErrorLabel = "Copy failed. Select the details and copy them manually.", this.copyStatus = "", this.copyFailed = !1;
 	}
 	static {
-		this.styles = Z;
+		this.styles = X;
 	}
 	disconnectedCallback() {
 		window.clearTimeout(this.copyStatusResetTimer), super.disconnectedCallback();
@@ -1565,7 +1577,7 @@ var Z = p`
 	resetCopyStatusLater() {
 		window.clearTimeout(this.copyStatusResetTimer), this.copyStatusResetTimer = window.setTimeout(() => {
 			this.copyStatus = "", this.copyFailed = !1;
-		}, ne);
+		}, Z);
 	}
 	showCopySuccess() {
 		this.copyFailed = !1, this.copyStatus = this.copiedLabel, this.resetCopyStatusLater();
@@ -1585,59 +1597,59 @@ var Z = p`
 		this.detailsOpen = !0;
 		let r = document.createRange();
 		r.setStartBefore(t), r.setEndAfter(n);
-		let i = window.getSelection();
-		i?.removeAllRanges(), i?.addRange(r);
+		let f = window.getSelection();
+		f?.removeAllRanges(), f?.addRange(r);
 	}
 	async copyDetails() {
 		let e = this.detailsValue;
-		if (!e) this.showCopyError(), this.dispatchEvent(new u());
+		if (!e) this.showCopyError(), this.dispatchEvent(new d());
 		else if (this.copyButton) this.copyButton.value = e, await this.copyButton.copy();
 		else try {
-			await c(e), this.showCopySuccess();
-			let t = new ee(e);
+			await g(e), this.showCopySuccess();
+			let t = new u(e);
 			this.dispatchEvent(t);
 		} catch {
-			this.showCopyError(), this.selectDetails(), this.dispatchEvent(new u());
+			this.showCopyError(), this.selectDetails(), this.dispatchEvent(new d());
 		}
 	}
 	handleDetailsToggle(e) {
 		this.detailsOpen = e.currentTarget.open;
 	}
 	renderIcon() {
-		if (this.hideIcon) return x;
+		if (this.hideIcon) return S;
 		let t;
-		return t = this.hasSlotController.test("icon") ? y`<slot name="icon"></slot>` : this.icon ? y`<pk-icon .icon=${this.icon}></pk-icon>` : i(e(Q[this.variant] ?? Q.empty)), y`
+		return t = this.hasSlotController.test("icon") ? b`<slot name="icon"></slot>` : this.icon ? b`<pk-icon .icon=${this.icon}></pk-icon>` : f(e(Q[this.variant] ?? Q.empty)), b`
             <span part="icon-shell" class="icon-shell" aria-hidden="true">
                 <span part="icon" class="icon">${t}</span>
             </span>
         `;
 	}
 	render() {
-		let e = this.announce === "assertive" ? "alert" : this.announce === "polite" ? "status" : x, t = this.announce === "off" ? x : this.announce, n = this.hasSlotController.test("details"), r = this.hasSlotController.test("actions");
-		return y`
+		let e = this.announce === "assertive" ? "alert" : this.announce === "polite" ? "status" : S, t = this.announce === "off" ? S : this.announce, n = this.hasSlotController.test("details"), r = this.hasSlotController.test("actions");
+		return b`
             <div
                 part="base"
                 class="panel"
                 role=${e}
                 aria-live=${t}
-                aria-atomic=${this.announce === "off" ? x : "true"}
+                aria-atomic=${this.announce === "off" ? S : "true"}
             >
                 ${this.renderIcon()}
 
-                ${this.hasTitle() ? y`
+                ${this.hasTitle() ? b`
                         <div
                             part="title"
                             class="title"
                             role="heading"
                             aria-level=${this.headingLevel}
                         >
-                            ${this.hasSlotController.test("title") ? y`<slot name="title"></slot>` : this.heading}
+                            ${this.hasSlotController.test("title") ? b`<slot name="title"></slot>` : this.heading}
                         </div>
-                    ` : x}
+                    ` : S}
 
                 <div part="body" class="body"><slot></slot></div>
 
-                ${n ? y`
+                ${n ? b`
                         <details
                             part="details"
                             class="details"
@@ -1647,7 +1659,7 @@ var Z = p`
                             <summary part="details-summary">${this.detailsLabel}</summary>
                             <div part="details-content" class="details-content">
                                 <div class="details-scroll">
-                                    ${this.copyable ? y`
+                                    ${this.copyable ? b`
                                             <div class="copy-overlay">
                                                 <pk-copy-button
                                                     part="copy-button"
@@ -1660,43 +1672,43 @@ var Z = p`
                                                     @pk-copy-error=${this.handleCopyError}
                                                 ></pk-copy-button>
                                             </div>
-                                        ` : x}
+                                        ` : S}
                                     <slot name="details"></slot>
                                 </div>
                             </div>
 
-                            ${this.copyable ? y`
+                            ${this.copyable ? b`
                                     <span
                                         part="copy-status"
                                         class="copy-status"
-                                        data-error=${this.copyFailed ? "" : x}
+                                        data-error=${this.copyFailed ? "" : S}
                                         role="status"
                                         aria-live="polite"
                                     >${this.copyStatus}</span>
-                                ` : x}
+                                ` : S}
                         </details>
-                    ` : x}
+                    ` : S}
 
-                ${r ? y`<div part="actions" class="actions"><slot name="actions"></slot></div>` : x}
+                ${r ? b`<div part="actions" class="actions"><slot name="actions"></slot></div>` : S}
             </div>
         `;
 	}
 };
-h([f({ reflect: !0 })], $.prototype, "variant", void 0), h([f({ reflect: !0 })], $.prototype, "size", void 0), h([f({ reflect: !0 })], $.prototype, "layout", void 0), h([f()], $.prototype, "heading", void 0), h([f({
+o([c({ reflect: !0 })], $.prototype, "variant", void 0), o([c({ reflect: !0 })], $.prototype, "size", void 0), o([c({ reflect: !0 })], $.prototype, "layout", void 0), o([c()], $.prototype, "heading", void 0), o([c({
 	type: Number,
 	attribute: "heading-level"
-})], $.prototype, "headingLevel", void 0), h([f()], $.prototype, "icon", void 0), h([f({
+})], $.prototype, "headingLevel", void 0), o([c()], $.prototype, "icon", void 0), o([c({
 	type: Boolean,
 	attribute: "hide-icon",
 	reflect: !0
-})], $.prototype, "hideIcon", void 0), h([f({ reflect: !0 })], $.prototype, "announce", void 0), h([f({ attribute: "details-label" })], $.prototype, "detailsLabel", void 0), h([f({
+})], $.prototype, "hideIcon", void 0), o([c({ reflect: !0 })], $.prototype, "announce", void 0), o([c({ attribute: "details-label" })], $.prototype, "detailsLabel", void 0), o([c({
 	type: Boolean,
 	attribute: "details-open",
 	reflect: !0
-})], $.prototype, "detailsOpen", void 0), h([f({
+})], $.prototype, "detailsOpen", void 0), o([c({
 	type: Boolean,
 	reflect: !0
-})], $.prototype, "copyable", void 0), h([f({ attribute: "copy-label" })], $.prototype, "copyLabel", void 0), h([f({ attribute: "copied-label" })], $.prototype, "copiedLabel", void 0), h([f({ attribute: "copy-error-label" })], $.prototype, "copyErrorLabel", void 0), h([m("slot[name=\"details\"]")], $.prototype, "detailsSlot", void 0), h([m("pk-copy-button.copy")], $.prototype, "copyButton", void 0), h([g()], $.prototype, "copyStatus", void 0), h([g()], $.prototype, "copyFailed", void 0), $ = h([_("pk-state-panel")], $);
-export { z as a, I as c, D as d, V as i, F as l, U as n, R as o, H as r, L as s, W as t, j as u };
+})], $.prototype, "copyable", void 0), o([c({ attribute: "copy-label" })], $.prototype, "copyLabel", void 0), o([c({ attribute: "copied-label" })], $.prototype, "copiedLabel", void 0), o([c({ attribute: "copy-error-label" })], $.prototype, "copyErrorLabel", void 0), o([h("slot[name=\"details\"]")], $.prototype, "detailsSlot", void 0), o([h("pk-copy-button.copy")], $.prototype, "copyButton", void 0), o([_()], $.prototype, "copyStatus", void 0), o([_()], $.prototype, "copyFailed", void 0), $ = o([v("pk-state-panel")], $);
+export { R as a, F as c, k as d, B as i, P as l, H as n, L as o, V as r, I as s, U as t, j as u };
 
-//# sourceMappingURL=pk-state-panel-DE2B4F3O.js.map
+//# sourceMappingURL=pk-state-panel-cNYYtD_p.js.map

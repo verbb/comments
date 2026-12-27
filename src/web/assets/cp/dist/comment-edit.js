@@ -1,8 +1,8 @@
-import { a as e, g as t, i as n, n as r, r as i, t as a } from "./chunks/pk-copy-button-7oheJ8IE.js";
-import { a as o, i as s, l as c, n as l, o as u, r as d, s as f, t as p } from "./chunks/has-slot-DJv86HKx.js";
+import { a, g, i, n, r, t } from "./chunks/pk-copy-button-DpwiycRs.js";
+import { a as u, i as f, l, n as c, o, r as d, s, t as p } from "./chunks/has-slot-DJv86HKx.js";
 import { i as m, t as h } from "./chunks/lit-html.js";
-// node_modules/@verbb/plugin-kit-web/dist/chunks/pk-alert-LzX_WqiY.js
-var g = class extends Event {
+// node_modules/@verbb/plugin-kit-web/dist/chunks/pk-alert-Q9jbA6E5.js
+var e = class extends Event {
 	constructor() {
 		super("pk-dismiss", {
 			bubbles: !0,
@@ -10,7 +10,7 @@ var g = class extends Event {
 			composed: !0
 		});
 	}
-}, _ = c`
+}, _ = l`
     @layer pk-component {
         :host {
             display: block;
@@ -432,14 +432,14 @@ var g = class extends Event {
         }
     }
 `, v = 3e3, y = {
-	neutral: n.circleInfo,
-	info: n.circleInfo,
-	success: n.circleCheck,
-	warning: n.triangleExclamation,
-	error: n.circleExclamation
-}, b = class extends o {
-	constructor(...e) {
-		super(...e), this.hasSlotController = new p(this, "title", "icon", "actions", "details"), this.variant = "info", this.size = "default", this.appearance = "accent", this.heading = "", this.hideIcon = !1, this.dismissible = !1, this.announce = "off", this.detailsLabel = "Details", this.detailsOpen = !1, this.copyable = !1, this.copyLabel = "Copy details", this.copiedLabel = "Details copied.", this.copyErrorLabel = "Copy failed. Select the details and copy them manually.", this.dismissLabel = "Dismiss", this.copyStatus = "", this.copyFailed = !1;
+	neutral: i.circleInfo,
+	info: i.circleInfo,
+	success: i.circleCheck,
+	warning: i.triangleExclamation,
+	error: i.circleExclamation
+}, b = class extends u {
+	constructor(...a) {
+		super(...a), this.hasSlotController = new p(this, "title", "icon", "actions", "details"), this.variant = "info", this.size = "default", this.appearance = "accent", this.heading = "", this.hideIcon = !1, this.dismissible = !1, this.announce = "off", this.detailsLabel = "Details", this.detailsOpen = !1, this.copyable = !1, this.copyLabel = "Copy details", this.copiedLabel = "Details copied.", this.copyErrorLabel = "Copy failed. Select the details and copy them manually.", this.dismissLabel = "Dismiss", this.copyStatus = "", this.copyFailed = !1;
 	}
 	static {
 		this.styles = _;
@@ -454,7 +454,7 @@ var g = class extends Event {
 		return this.hasSlotController.test("details");
 	}
 	get detailsValue() {
-		return (this.detailsSlot?.assignedNodes({ flatten: !0 }) ?? []).map((e) => e.textContent ?? "").join("").trim();
+		return (this.detailsSlot?.assignedNodes({ flatten: !0 }) ?? []).map((a) => a.textContent ?? "").join("").trim();
 	}
 	resetCopyStatusLater() {
 		window.clearTimeout(this.copyStatusResetTimer), this.copyStatusResetTimer = window.setTimeout(() => {
@@ -474,48 +474,48 @@ var g = class extends Event {
 		this.showCopyError(), this.selectDetails();
 	}
 	selectDetails() {
-		let e = this.detailsSlot?.assignedNodes({ flatten: !0 }) ?? [], t = e[0], n = e[e.length - 1];
-		if (!t || !n) return;
+		let a = this.detailsSlot?.assignedNodes({ flatten: !0 }) ?? [], g = a[0], i = a[a.length - 1];
+		if (!g || !i) return;
 		this.detailsOpen = !0;
-		let r = document.createRange();
-		r.setStartBefore(t), r.setEndAfter(n);
-		let i = window.getSelection();
-		i?.removeAllRanges(), i?.addRange(r);
+		let n = document.createRange();
+		n.setStartBefore(g), n.setEndAfter(i);
+		let r = window.getSelection();
+		r?.removeAllRanges(), r?.addRange(n);
 	}
 	async copyDetails() {
-		let e = this.detailsValue;
-		if (!e) this.showCopyError(), this.dispatchEvent(new a());
-		else if (this.copyButton) this.copyButton.value = e, await this.copyButton.copy();
+		let a = this.detailsValue;
+		if (!a) this.showCopyError(), this.dispatchEvent(new t());
+		else if (this.copyButton) this.copyButton.value = a, await this.copyButton.copy();
 		else try {
-			await i(e), this.showCopySuccess();
-			let t = new r(e);
-			this.dispatchEvent(t);
+			await r(a), this.showCopySuccess();
+			let g = new n(a);
+			this.dispatchEvent(g);
 		} catch {
-			this.showCopyError(), this.selectDetails(), this.dispatchEvent(new a());
+			this.showCopyError(), this.selectDetails(), this.dispatchEvent(new t());
 		}
 	}
 	dismiss() {
-		this.dispatchEvent(new g()) && (this.hidden = !0);
+		this.dispatchEvent(new e()) && (this.hidden = !0);
 	}
 	show() {
 		this.hidden = !1;
 	}
-	handleDetailsToggle(e) {
-		this.detailsOpen = e.currentTarget.open;
+	handleDetailsToggle(a) {
+		this.detailsOpen = a.currentTarget.open;
 	}
 	renderIcon() {
 		if (this.hideIcon) return h;
-		let n = this.hasSlotController.test("icon") ? m`<slot name="icon"></slot>` : t(e(y[this.variant] ?? y.info));
-		return m`<span part="icon" class="icon" aria-hidden="true">${n}</span>`;
+		let i = this.hasSlotController.test("icon") ? m`<slot name="icon"></slot>` : g(a(y[this.variant] ?? y.info));
+		return m`<span part="icon" class="icon" aria-hidden="true">${i}</span>`;
 	}
 	render() {
-		let r = this.announce === "assertive" ? "alert" : this.announce === "polite" ? "status" : h, i = this.announce === "off" ? h : this.announce, a = this.hasSlotController.test("actions"), o = this.hasDetails();
+		let n = this.announce === "assertive" ? "alert" : this.announce === "polite" ? "status" : h, r = this.announce === "off" ? h : this.announce, t = this.hasSlotController.test("actions"), u = this.hasDetails();
 		return m`
             <div
                 part="base"
                 class="alert"
-                role=${r}
-                aria-live=${i}
+                role=${n}
+                aria-live=${r}
                 aria-atomic=${this.announce === "off" ? h : "true"}
             >
                 <div part="notice" class="notice">
@@ -539,14 +539,14 @@ var g = class extends Event {
                                 aria-label=${this.dismissLabel}
                                 @click=${this.dismiss}
                             >
-                                ${t(e(n.xmark))}
+                                ${g(a(i.xmark))}
                             </button>
                         ` : h}
                 </div>
 
-                ${a ? m`<div part="actions" class="actions"><slot name="actions"></slot></div>` : h}
+                ${t ? m`<div part="actions" class="actions"><slot name="actions"></slot></div>` : h}
 
-                ${o ? m`
+                ${u ? m`
                         <details
                             part="details"
                             class="details"
@@ -589,20 +589,20 @@ var g = class extends Event {
         `;
 	}
 };
-u([s({ reflect: !0 })], b.prototype, "variant", void 0), u([s({ reflect: !0 })], b.prototype, "size", void 0), u([s({ reflect: !0 })], b.prototype, "appearance", void 0), u([s()], b.prototype, "heading", void 0), u([s({
+o([f({ reflect: !0 })], b.prototype, "variant", void 0), o([f({ reflect: !0 })], b.prototype, "size", void 0), o([f({ reflect: !0 })], b.prototype, "appearance", void 0), o([f()], b.prototype, "heading", void 0), o([f({
 	type: Boolean,
 	attribute: "hide-icon",
 	reflect: !0
-})], b.prototype, "hideIcon", void 0), u([s({
+})], b.prototype, "hideIcon", void 0), o([f({
 	type: Boolean,
 	reflect: !0
-})], b.prototype, "dismissible", void 0), u([s({ reflect: !0 })], b.prototype, "announce", void 0), u([s({ attribute: "details-label" })], b.prototype, "detailsLabel", void 0), u([s({
+})], b.prototype, "dismissible", void 0), o([f({ reflect: !0 })], b.prototype, "announce", void 0), o([f({ attribute: "details-label" })], b.prototype, "detailsLabel", void 0), o([f({
 	type: Boolean,
 	attribute: "details-open",
 	reflect: !0
-})], b.prototype, "detailsOpen", void 0), u([s({
+})], b.prototype, "detailsOpen", void 0), o([f({
 	type: Boolean,
 	reflect: !0
-})], b.prototype, "copyable", void 0), u([s({ attribute: "copy-label" })], b.prototype, "copyLabel", void 0), u([s({ attribute: "copied-label" })], b.prototype, "copiedLabel", void 0), u([s({ attribute: "copy-error-label" })], b.prototype, "copyErrorLabel", void 0), u([s({ attribute: "dismiss-label" })], b.prototype, "dismissLabel", void 0), u([l("slot[name=\"details\"]")], b.prototype, "detailsSlot", void 0), u([l("pk-copy-button.copy")], b.prototype, "copyButton", void 0), u([d()], b.prototype, "copyStatus", void 0), u([d()], b.prototype, "copyFailed", void 0), b = u([f("pk-alert")], b);
+})], b.prototype, "copyable", void 0), o([f({ attribute: "copy-label" })], b.prototype, "copyLabel", void 0), o([f({ attribute: "copied-label" })], b.prototype, "copiedLabel", void 0), o([f({ attribute: "copy-error-label" })], b.prototype, "copyErrorLabel", void 0), o([f({ attribute: "dismiss-label" })], b.prototype, "dismissLabel", void 0), o([c("slot[name=\"details\"]")], b.prototype, "detailsSlot", void 0), o([c("pk-copy-button.copy")], b.prototype, "copyButton", void 0), o([d()], b.prototype, "copyStatus", void 0), o([d()], b.prototype, "copyFailed", void 0), b = o([s("pk-alert")], b);
 
 //# sourceMappingURL=comment-edit.js.map
