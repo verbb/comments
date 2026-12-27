@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.10.0 - 2026-12-28
 
 ### Changed
 - Editing a comment from the front end or through GraphQL now keeps its status. When moderation is required, an approved comment goes back for review.
