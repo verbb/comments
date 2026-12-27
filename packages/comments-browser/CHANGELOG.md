@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 4.4.1 - 2026-12-27
+
 ### Changed
 - Improve performance of a thread's first draw, which no longer waits for the browser to load its number formatting for the comment count.
 
