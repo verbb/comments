@@ -1,29 +1,185 @@
-import { a as e, d as t, f as n, g as r, h as i, i as a, o, u as s } from "./chunks/pk-copy-button-Dfji6-PV.js";
-import { a as c, i as l, l as u, n as d, o as f, r as p, s as m, t as h } from "./chunks/has-slot-DJv86HKx.js";
-import { i as g, n as _, r as v, t as y } from "./chunks/lit-html.js";
-import { n as b, r as x, t as S } from "./chunks/directive.js";
-import { a as C, c as w, d as T, i as E, l as ee, n as te, o as D, r as ne, s as re, t as ie, u as ae } from "./chunks/pk-state-panel-BjL_ch5N.js";
-import { t as oe } from "./chunks/repeat.js";
-// node_modules/@verbb/plugin-kit-web/dist/chunks/dismissible-stack-D_0W3Azi.js
-var O = [];
-function se(e) {
-	O.push(e);
+import { a as e, g as t, h as n, i as r, l as i, m as a, o, u as s } from "./chunks/pk-copy-button-7oheJ8IE.js";
+import { a as c, i as l, l as u, n as d, o as f, r as p, s as m, t as h, u as g } from "./chunks/has-slot-DJv86HKx.js";
+import { i as _, n as v, r as y, t as b } from "./chunks/lit-html.js";
+import { n as x, r as ee, t as S } from "./chunks/directive.js";
+import { a as C, c as w, d as te, i as ne, l as re, n as T, o as ie, r as ae, s as oe, t as se, u as ce } from "./chunks/pk-state-panel-DE2B4F3O.js";
+import { t as le } from "./chunks/repeat.js";
+// node_modules/@verbb/plugin-kit-web/dist/chunks/pk-avatar-Dn4xQ9ru.js
+var ue = {
+	20: {
+		fontSize: 9,
+		iconSize: 12
+	},
+	24: {
+		fontSize: 10,
+		iconSize: 14
+	},
+	32: {
+		fontSize: 12,
+		iconSize: 16
+	},
+	48: {
+		fontSize: 17,
+		iconSize: 24
+	}
+}, de = [
+	"#3b6ea5",
+	"#8a5a2b",
+	"#2f7d4f",
+	"#8a3f7d",
+	"#b0532a",
+	"#237a7a",
+	"#5a4fa3",
+	"#6b7a2a"
+], fe = {
+	filled: { color: "#fff" },
+	outlined: {
+		color: "hsl(209, 14%, 37%)",
+		background: "#fff",
+		border: "hsl(211, 13%, 65%)"
+	},
+	icon: {
+		color: "hsl(209, 14%, 37%)",
+		background: "hsl(212, 30%, 85%)"
+	}
+};
+function pe(e) {
+	return typeof e == "number" && Number.isInteger(e) && e > 0 ? e % de.length : null;
 }
-function ce(e) {
-	for (let t = O.length - 1; t >= 0; --t) if (O[t] === e) {
-		O.splice(t, 1);
+function me(e) {
+	return (e ?? "").trim().split(/\s+/).filter(Boolean).slice(0, 2).map((e) => ([...e][0] ?? "").toUpperCase()).join("") || "?";
+}
+var he = Object.entries(ue).map(([e, { fontSize: t, iconSize: n }]) => `${Number(e) === 32 ? ":host" : `:host([size='${e}'])`} { --_size: ${e}px; --_font-size: ${t}px; --_icon-size: ${n}px; }`).join("\n"), ge = de.map((e, t) => `.base[data-color='${t}'] { background: ${e}; }`).join("\n"), _e = u`
+    @layer pk-component {
+        ${g(he)}
+
+        :host {
+            display: inline-flex;
+            flex: none;
+            width: var(--_size);
+            height: var(--_size);
+            vertical-align: middle;
+        }
+
+        .base {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            border-radius: 50%;
+            font-family: var(--pk-font-family, system-ui, sans-serif);
+            font-size: var(--_font-size);
+            font-style: normal;
+            font-weight: 600;
+            line-height: 1;
+            letter-spacing: 0.02em;
+            white-space: nowrap;
+            text-decoration: none;
+            text-transform: none;
+            user-select: none;
+        }
+
+        .base[data-style='filled'] {
+            color: ${g(fe.filled.color)};
+        }
+
+        .base[data-style='outlined'] {
+            color: ${g(fe.outlined.color)};
+            background: ${g(fe.outlined.background)};
+            box-shadow: inset 0 0 0 1px ${g(fe.outlined.border)};
+        }
+
+        .base[data-style='icon'] {
+            color: ${g(fe.icon.color)};
+            background: ${g(fe.icon.background)};
+        }
+
+        ${g(ge)}
+
+        img {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        pk-icon,
+        ::slotted(*) {
+            width: var(--_icon-size);
+            height: var(--_icon-size);
+            font-size: var(--_icon-size);
+        }
+
+        /* High contrast modes drop the background and shadow, which would leave the initials without a shape. */
+        @media (forced-colors: active) {
+            .base:not([data-style='photo']) {
+                border: 1px solid CanvasText;
+            }
+        }
+    }
+`, E = class extends c {
+	constructor(...e) {
+		super(...e), this.hasSlotController = new h(this, "icon"), this.fullName = "", this.initials = "", this.userId = null, this.photo = "", this.icon = "", this.size = 32, this.photoFailed = !1, this.handlePhotoError = () => {
+			this.photoFailed = !0;
+		};
+	}
+	static {
+		this.shadowRootOptions = {
+			mode: "open",
+			delegatesFocus: !1
+		};
+	}
+	static {
+		this.styles = _e;
+	}
+	willUpdate(e) {
+		e.has("photo") && (this.photoFailed = !1);
+	}
+	render() {
+		let e = !!this.icon || this.hasSlotController.test("icon"), t = _`<slot name="icon">${this.icon ? _`<pk-icon .icon=${this.icon}></pk-icon>` : b}</slot>`;
+		if (e) return _`<span part="base" class="base" data-style="icon" aria-hidden="true">${t}</span>`;
+		if (this.photo && !this.photoFailed) return _`<span part="base" class="base" data-style="photo" aria-hidden="true">
+                <img part="photo" src=${this.photo} alt="" @error=${this.handlePhotoError} />${t}
+            </span>`;
+		let n = pe(this.userId);
+		return _`<span
+            part="base"
+            class="base"
+            data-style=${n === null ? "outlined" : "filled"}
+            data-color=${n ?? b}
+            aria-hidden="true"
+        >${this.initials || me(this.fullName)}${t}</span>`;
+	}
+};
+f([l({ attribute: "full-name" })], E.prototype, "fullName", void 0), f([l()], E.prototype, "initials", void 0), f([l({
+	type: Number,
+	attribute: "user-id"
+})], E.prototype, "userId", void 0), f([l()], E.prototype, "photo", void 0), f([l()], E.prototype, "icon", void 0), f([l({
+	type: Number,
+	reflect: !0
+})], E.prototype, "size", void 0), f([p()], E.prototype, "photoFailed", void 0), E = f([m("pk-avatar")], E);
+// node_modules/@verbb/plugin-kit-web/dist/chunks/dismissible-stack-D_0W3Azi.js
+var D = [];
+function ve(e) {
+	D.push(e);
+}
+function ye(e) {
+	for (let t = D.length - 1; t >= 0; --t) if (D[t] === e) {
+		D.splice(t, 1);
 		break;
 	}
 }
-function le(e) {
-	return O.length > 0 && O[O.length - 1] === e;
+function be(e) {
+	return D.length > 0 && D[D.length - 1] === e;
 }
-function ue(e) {
-	let t = O.lastIndexOf(e);
-	return t === -1 ? [] : O.slice(t + 1);
+function xe(e) {
+	let t = D.lastIndexOf(e);
+	return t === -1 ? [] : D.slice(t + 1);
 }
 // node_modules/@verbb/plugin-kit-web/dist/chunks/overlay-lifecycle-C582MGBJ.js
-var de = class extends Event {
+var Se = class extends Event {
 	constructor() {
 		super("pk-show", {
 			bubbles: !0,
@@ -31,7 +187,7 @@ var de = class extends Event {
 			composed: !0
 		});
 	}
-}, fe = class extends Event {
+}, Ce = class extends Event {
 	constructor() {
 		super("pk-after-show", {
 			bubbles: !0,
@@ -39,7 +195,7 @@ var de = class extends Event {
 			composed: !0
 		});
 	}
-}, pe = class extends Event {
+}, we = class extends Event {
 	constructor(e = "unknown") {
 		super("pk-hide", {
 			bubbles: !0,
@@ -47,7 +203,7 @@ var de = class extends Event {
 			composed: !0
 		}), this.detail = { source: e };
 	}
-}, me = class extends Event {
+}, Te = class extends Event {
 	constructor() {
 		super("pk-after-hide", {
 			bubbles: !0,
@@ -57,13 +213,13 @@ var de = class extends Event {
 	}
 };
 // node_modules/@verbb/plugin-kit-web/dist/chunks/scroll-lock-DE1pElMQ.js
-function he(e, t) {
+function Ee(e, t) {
 	return {
 		top: Math.round(e.getBoundingClientRect().top - t.getBoundingClientRect().top),
 		left: Math.round(e.getBoundingClientRect().left - t.getBoundingClientRect().left)
 	};
 }
-var ge = /* @__PURE__ */ new Set(), _e = null, ve = /* @__PURE__ */ new Set([
+var De = /* @__PURE__ */ new Set(), Oe = null, ke = /* @__PURE__ */ new Set([
 	" ",
 	"ArrowUp",
 	"ArrowDown",
@@ -74,25 +230,25 @@ var ge = /* @__PURE__ */ new Set(), _e = null, ve = /* @__PURE__ */ new Set([
 	"Home",
 	"End"
 ]);
-function ye(e) {
-	for (let t of e.composedPath()) if (t instanceof HTMLElement && ge.has(t)) return !0;
+function Ae(e) {
+	for (let t of e.composedPath()) if (t instanceof HTMLElement && De.has(t)) return !0;
 	return !1;
 }
-function be(e) {
+function je(e) {
 	if (!(e instanceof HTMLElement)) return !1;
 	if (e.isContentEditable) return !0;
 	let t = e.tagName;
 	return t === "INPUT" || t === "TEXTAREA" || t === "SELECT";
 }
-function xe() {
+function Me() {
 	let e = document.body, t = e.style.overflow;
 	e.style.setProperty("overflow", "hidden", "important");
 	let n = (e) => {
-		ye(e) || e.preventDefault();
+		Ae(e) || e.preventDefault();
 	}, r = (e) => {
-		ye(e) || e.preventDefault();
+		Ae(e) || e.preventDefault();
 	}, i = (e) => {
-		ve.has(e.key) && (ye(e) || be(e.target) || e.preventDefault());
+		ke.has(e.key) && (Ae(e) || je(e.target) || e.preventDefault());
 	};
 	return window.addEventListener("wheel", n, {
 		passive: !1,
@@ -104,14 +260,14 @@ function xe() {
 		window.removeEventListener("wheel", n, { capture: !0 }), window.removeEventListener("touchmove", r, { capture: !0 }), window.removeEventListener("keydown", i, { capture: !0 }), e.style.removeProperty("overflow"), t && (e.style.overflow = t);
 	};
 }
-function Se(e) {
-	ge.add(e), ge.size === 1 && (document.documentElement.classList.add("pk-scroll-lock"), document.documentElement.style.setProperty("--pk-scroll-lock-size", "0px"), _e = xe());
+function Ne(e) {
+	De.add(e), De.size === 1 && (document.documentElement.classList.add("pk-scroll-lock"), document.documentElement.style.setProperty("--pk-scroll-lock-size", "0px"), Oe = Me());
 }
-function Ce(e) {
-	ge.delete(e), ge.size === 0 && (_e?.(), _e = null, document.documentElement.classList.remove("pk-scroll-lock"), document.documentElement.style.removeProperty("--pk-scroll-lock-size"), document.documentElement.style.removeProperty("--pk-scroll-lock-gutter"));
+function Pe(e) {
+	De.delete(e), De.size === 0 && (Oe?.(), Oe = null, document.documentElement.classList.remove("pk-scroll-lock"), document.documentElement.style.removeProperty("--pk-scroll-lock-size"), document.documentElement.style.removeProperty("--pk-scroll-lock-gutter"));
 }
-function we(e, t, n = "vertical", r = "smooth") {
-	let i = he(e, t), a = i.top + t.scrollTop, o = i.left + t.scrollLeft, s = t.scrollLeft, c = t.scrollLeft + t.offsetWidth, l = t.scrollTop, u = t.scrollTop + t.offsetHeight;
+function Fe(e, t, n = "vertical", r = "smooth") {
+	let i = Ee(e, t), a = i.top + t.scrollTop, o = i.left + t.scrollLeft, s = t.scrollLeft, c = t.scrollLeft + t.offsetWidth, l = t.scrollTop, u = t.scrollTop + t.offsetHeight;
 	(n === "horizontal" || n === "both") && (o < s ? t.scrollTo({
 		left: o,
 		behavior: r
@@ -127,7 +283,7 @@ function we(e, t, n = "vertical", r = "smooth") {
 	}));
 }
 // node_modules/@verbb/plugin-kit-web/dist/chunks/animate-with-class-CjTZI0NU.js
-function Te(e, t, n = 500) {
+function Ie(e, t, n = 500) {
 	return new Promise((r) => {
 		let i = new AbortController(), { signal: a } = i;
 		if (e.classList.contains(t)) {
@@ -152,12 +308,12 @@ function Te(e, t, n = 500) {
 	});
 }
 // node_modules/@verbb/plugin-kit-web/dist/chunks/pk-dialog-CwDbc9sJ.js
-var Ee = ".modal-shade, .modal", De = (e) => {
+var Le = ".modal-shade, .modal", Re = (e) => {
 	let t = getComputedStyle(e);
 	return t.display !== "none" && t.visibility !== "hidden" && Number.parseFloat(t.opacity || "1") > 0;
-}, Oe = (e) => Array.from(e.querySelectorAll(Ee)).filter((e) => e instanceof HTMLElement && !e.closest("pk-dialog") && De(e));
-function ke(e, t = {}) {
-	let n = t.getDocument?.() ?? document, r = t.root ?? n.body, i = new Set(t.ignoreExisting ? Oe(n) : []), a = () => Oe(n).some((e) => !i.has(e)), o = a(), s = () => {
+}, ze = (e) => Array.from(e.querySelectorAll(Le)).filter((e) => e instanceof HTMLElement && !e.closest("pk-dialog") && Re(e));
+function Be(e, t = {}) {
+	let n = t.getDocument?.() ?? document, r = t.root ?? n.body, i = new Set(t.ignoreExisting ? ze(n) : []), a = () => ze(n).some((e) => !i.has(e)), o = a(), s = () => {
 		let t = a();
 		t !== o && (o = t, e(t));
 	}, c = new MutationObserver(() => {
@@ -178,7 +334,7 @@ function ke(e, t = {}) {
 		c.disconnect(), window.clearInterval(l);
 	} };
 }
-var Ae = u`
+var Ve = u`
     @layer pk-component {
         :host {
             /* Not display:contents — that flattens the trigger slot into flex parents
@@ -424,32 +580,32 @@ var Ae = u`
             background: #e4edf6;
         }
     }
-`, je, Me = e(a.xmark), Ne = () => {
+`, He, Ue = e(r.xmark), We = () => {
 	let e = document.activeElement;
 	for (; e?.shadowRoot?.activeElement;) e = e.shadowRoot.activeElement;
 	return e instanceof HTMLElement ? e : null;
-}, Pe = (e, t) => {
+}, Ge = (e, t) => {
 	let n = t;
 	for (; n;) {
 		if (n === e) return !0;
 		n = n.parentNode ?? (n instanceof ShadowRoot ? n.host : null);
 	}
 	return !1;
-}, k = class extends c {
+}, O = class extends c {
 	static {
-		je = this;
+		He = this;
 	}
 	constructor(...e) {
 		super(...e), this.open = !1, this.label = "", this.description = "", this.disablePointerDismissal = !1, this.withoutHeader = !1, this.withoutBodyPadding = !1, this.disableScrollLock = !1, this.size = "default", this.triggerElement = null, this.previouslyFocused = null, this.yieldingToHostModal = !1, this.hostModalObserver = null, this.yieldBox = null, this.handleDocumentKeyDown = (e) => {
-			this.yieldingToHostModal || e.key === "Escape" && this.open && le(this) && (e.preventDefault(), e.stopPropagation(), this.requestClose("escape"));
+			this.yieldingToHostModal || e.key === "Escape" && this.open && be(this) && (e.preventDefault(), e.stopPropagation(), this.requestClose("escape"));
 		}, this.onHostModalPresenceChange = (e) => {
 			e ? this.yieldToHostModal() : this.restoreFromHostModal();
 		}, this.showing = !1, this.isClosing = !1, this.transitionId = 0, this.handleDialogCancel = (e) => {
-			e.preventDefault(), !this.dialogElement.classList.contains("hide") && le(this) && this.requestClose("escape");
+			e.preventDefault(), !this.dialogElement.classList.contains("hide") && be(this) && this.requestClose("escape");
 		}, this.handleDialogClick = (e) => {
 			e.composedPath().some((e) => e instanceof Element && e.matches("[data-dialog=\"close\"], [data-dialog-close]")) && (e.stopPropagation(), this.requestClose("close-button"));
 		}, this.handleDialogPointerDown = async (e) => {
-			e.target === this.dialogElement && le(this) && (this.disablePointerDismissal ? await Te(this.dialogElement, "pulse") : this.requestClose("pointer-dismiss"));
+			e.target === this.dialogElement && be(this) && (this.disablePointerDismissal ? await Ie(this.dialogElement, "pulse") : this.requestClose("pointer-dismiss"));
 		}, this.onTriggerClick = (e) => {
 			e.preventDefault(), this.open = !0;
 		}, this.onFooterSlotChange = () => {
@@ -457,7 +613,7 @@ var Ae = u`
 		};
 	}
 	static {
-		this.styles = Ae;
+		this.styles = Ve;
 	}
 	hasCustomHeaderSlot() {
 		return this.querySelector(":scope > [slot=\"header\"]") !== null;
@@ -487,11 +643,11 @@ var Ae = u`
 	}
 	restoreFromHostModal() {
 		if (!this.yieldingToHostModal || (this.yieldingToHostModal = !1, this.clearYieldPosition(), !this.open || !this.dialogElement)) return;
-		let e = ue(this).filter((e) => e instanceof je), t = e.length ? Ne() : null;
+		let e = xe(this).filter((e) => e instanceof He), t = e.length ? We() : null;
 		try {
 			this.dialogElement.open && this.dialogElement.close(), this.dialogElement.showModal();
 		} catch {}
-		e.forEach((e) => e.reenterTopLayer()), t?.isConnected && e.some((e) => Pe(e, t)) && t.focus({ preventScroll: !0 });
+		e.forEach((e) => e.reenterTopLayer()), t?.isConnected && e.some((e) => Ge(e, t)) && t.focus({ preventScroll: !0 });
 	}
 	reenterTopLayer() {
 		if (this.open && !this.isClosing && !this.yieldingToHostModal && this.dialogElement?.matches(":modal")) try {
@@ -502,7 +658,7 @@ var Ae = u`
 		this.open && this.show();
 	}
 	disconnectedCallback() {
-		this.transitionId++, this.showing = !1, this.isClosing = !1, this.disableScrollLock || Ce(this), this.removeOpenListeners(), super.disconnectedCallback();
+		this.transitionId++, this.showing = !1, this.isClosing = !1, this.disableScrollLock || Pe(this), this.removeOpenListeners(), super.disconnectedCallback();
 	}
 	updated(e) {
 		super.updated(e), e.has("open") && this.hasUpdated && this.handleOpenChange();
@@ -515,21 +671,21 @@ var Ae = u`
 		let t = ++this.transitionId;
 		this.isClosing = !1, this.showing = !0, this.dialogElement.classList.remove("hide");
 		try {
-			let e = new de();
+			let e = new Se();
 			if (!this.dispatchEvent(e)) {
 				this.open = !1;
 				return;
 			}
-			if (this.addOpenListeners(), this.dialogElement.open || (this.previouslyFocused = document.activeElement), this.open = !0, this.dialogElement.open || this.dialogElement.showModal(), this.disableScrollLock || Se(this), requestAnimationFrame(() => {
+			if (this.addOpenListeners(), this.dialogElement.open || (this.previouslyFocused = document.activeElement), this.open = !0, this.dialogElement.open || this.dialogElement.showModal(), this.disableScrollLock || Ne(this), requestAnimationFrame(() => {
 				if (t !== this.transitionId || !this.isConnected) return;
 				let e = this.querySelector("[autofocus]");
 				e ? (e.shadowRoot?.querySelector("input, textarea, select, button") ?? e).focus({ preventScroll: !0 }) : this.dialogElement.focus({ preventScroll: !0 });
-			}), await Te(this.dialogElement, "show"), t !== this.transitionId || !this.isConnected) return;
+			}), await Ie(this.dialogElement, "show"), t !== this.transitionId || !this.isConnected) return;
 			this.dispatchEvent(new CustomEvent("pk-open-change", {
 				detail: { open: !0 },
 				bubbles: !0,
 				composed: !0
-			})), this.dispatchEvent(new fe());
+			})), this.dispatchEvent(new Ce());
 		} finally {
 			t === this.transitionId && (this.showing = !1);
 		}
@@ -542,18 +698,18 @@ var Ae = u`
 	}
 	async requestClose(e = "unknown") {
 		if (this.isClosing || !this.dialogElement?.open) return;
-		let t = new pe(typeof e == "string" ? e : "close-button");
+		let t = new we(typeof e == "string" ? e : "close-button");
 		if (!this.dispatchEvent(t)) {
-			this.open = !0, await Te(this.dialogElement, "pulse");
+			this.open = !0, await Ie(this.dialogElement, "pulse");
 			return;
 		}
 		let n = ++this.transitionId;
-		if (this.isClosing = !0, this.showing = !1, this.open = !1, this.dialogElement.classList.remove("show"), this.removeOpenListeners(), await Te(this.dialogElement, "hide"), n !== this.transitionId || !this.isConnected) return;
-		this.isClosing = !1, this.dialogElement.close(), this.disableScrollLock || Ce(this);
+		if (this.isClosing = !0, this.showing = !1, this.open = !1, this.dialogElement.classList.remove("show"), this.removeOpenListeners(), await Ie(this.dialogElement, "hide"), n !== this.transitionId || !this.isConnected) return;
+		this.isClosing = !1, this.dialogElement.close(), this.disableScrollLock || Pe(this);
 		let r = this.previouslyFocused;
 		this.previouslyFocused = null, r?.isConnected && window.setTimeout(() => {
 			n === this.transitionId && !this.open && r.focus({ preventScroll: !0 });
-		}, 0), this.dispatchEvent(new me()), this.dispatchEvent(new CustomEvent("pk-open-change", {
+		}, 0), this.dispatchEvent(new Te()), this.dispatchEvent(new CustomEvent("pk-open-change", {
 			detail: { open: !1 },
 			bubbles: !0,
 			composed: !0
@@ -563,13 +719,13 @@ var Ae = u`
 		if (this.transitionId++, this.showing = !1, this.isClosing = !1, this.open = !1, this.yieldingToHostModal = !1, this.clearYieldPosition(), this.removeOpenListeners(), this.dialogElement?.open) try {
 			this.dialogElement.close();
 		} catch {}
-		this.dialogElement?.classList.remove("hide", "show", "pulse"), this.disableScrollLock || Ce(this);
+		this.dialogElement?.classList.remove("hide", "show", "pulse"), this.disableScrollLock || Pe(this);
 	}
 	addOpenListeners() {
-		document.addEventListener("keydown", this.handleDocumentKeyDown), se(this), this.hostModalObserver?.disconnect(), this.hostModalObserver = ke(this.onHostModalPresenceChange, { ignoreExisting: !0 });
+		document.addEventListener("keydown", this.handleDocumentKeyDown), ve(this), this.hostModalObserver?.disconnect(), this.hostModalObserver = Be(this.onHostModalPresenceChange, { ignoreExisting: !0 });
 	}
 	removeOpenListeners() {
-		document.removeEventListener("keydown", this.handleDocumentKeyDown), ce(this), this.hostModalObserver?.disconnect(), this.hostModalObserver = null, this.yieldingToHostModal = !1, this.clearYieldPosition();
+		document.removeEventListener("keydown", this.handleDocumentKeyDown), ye(this), this.hostModalObserver?.disconnect(), this.hostModalObserver = null, this.yieldingToHostModal = !1, this.clearYieldPosition();
 	}
 	syncHasTriggerAttribute() {
 		this.toggleAttribute("data-has-trigger", !!this.triggerElement);
@@ -579,12 +735,12 @@ var Ae = u`
 		this.triggerElement && this.triggerElement.removeEventListener("click", this.onTriggerClick), this.triggerElement = t ?? null, this.syncHasTriggerAttribute(), this.triggerElement && this.triggerElement.addEventListener("click", this.onTriggerClick);
 	}
 	render() {
-		let e = !this.hasCustomHeaderSlot() && !this.withoutHeader && !!this.label, t = e && !this.withoutBodyPadding, r = this.querySelector(":scope > [slot=\"footer\"]") !== null;
-		return g`
+		let e = !this.hasCustomHeaderSlot() && !this.withoutHeader && !!this.label, n = e && !this.withoutBodyPadding, r = this.querySelector(":scope > [slot=\"footer\"]") !== null;
+		return _`
             <slot name="trigger" @slotchange=${this.onTriggerSlotChange}></slot>
             <dialog
                 part="panel"
-                aria-label=${this.label || y}
+                aria-label=${this.label || b}
                 class=${o({
 			dialog: !0,
 			open: this.open,
@@ -596,36 +752,36 @@ var Ae = u`
                 @pointerdown=${this.handleDialogPointerDown}
             >
                 <slot name="header">
-                    ${e ? g`
+                    ${e ? _`
                             <header part="header" class="header">
                                 <h2 part="title" class="title">
                                     <slot name="label">${this.label}</slot>
                                 </h2>
-                                ${this.description ? g`
+                                ${this.description ? _`
                                         <p part="description" class="description">
                                             <slot name="description">${this.description}</slot>
                                         </p>
-                                    ` : g`<slot name="description" hidden></slot>`}
+                                    ` : _`<slot name="description" hidden></slot>`}
                                 <button type="button" class="close" data-dialog="close" aria-label="Close">
-                                    <span class="close-icon" aria-hidden="true">${n(Me)}</span>
+                                    <span class="close-icon" aria-hidden="true">${t(Ue)}</span>
                                 </button>
                             </header>
-                        ` : y}
+                        ` : b}
                 </slot>
                 <div
                     part="body"
                     class=${o({
 			body: !0,
-			"body--padded": t
+			"body--padded": n
 		})}
                 >
                     <slot></slot>
                 </div>
-                ${r ? g`
+                ${r ? _`
                         <footer part="footer" class="footer">
                             <slot name="footer" @slotchange=${this.onFooterSlotChange}></slot>
                         </footer>
-                    ` : g`<slot name="footer" @slotchange=${this.onFooterSlotChange} hidden></slot>`}
+                    ` : _`<slot name="footer" @slotchange=${this.onFooterSlotChange} hidden></slot>`}
             </dialog>
         `;
 	}
@@ -633,25 +789,25 @@ var Ae = u`
 f([l({
 	type: Boolean,
 	reflect: !0
-})], k.prototype, "open", void 0), f([l()], k.prototype, "label", void 0), f([l()], k.prototype, "description", void 0), f([l({
+})], O.prototype, "open", void 0), f([l()], O.prototype, "label", void 0), f([l()], O.prototype, "description", void 0), f([l({
 	attribute: "disable-pointer-dismissal",
 	type: Boolean,
 	reflect: !0
-})], k.prototype, "disablePointerDismissal", void 0), f([l({
+})], O.prototype, "disablePointerDismissal", void 0), f([l({
 	attribute: "without-header",
 	type: Boolean,
 	reflect: !0
-})], k.prototype, "withoutHeader", void 0), f([l({
+})], O.prototype, "withoutHeader", void 0), f([l({
 	attribute: "without-body-padding",
 	type: Boolean,
 	reflect: !0
-})], k.prototype, "withoutBodyPadding", void 0), f([l({
+})], O.prototype, "withoutBodyPadding", void 0), f([l({
 	attribute: "disable-scroll-lock",
 	type: Boolean,
 	reflect: !0
-})], k.prototype, "disableScrollLock", void 0), f([l({ reflect: !0 })], k.prototype, "size", void 0), f([d("dialog")], k.prototype, "dialogElement", void 0), f([p()], k.prototype, "triggerElement", void 0), k = je = f([m("pk-dialog")], k);
+})], O.prototype, "disableScrollLock", void 0), f([l({ reflect: !0 })], O.prototype, "size", void 0), f([d("dialog")], O.prototype, "dialogElement", void 0), f([p()], O.prototype, "triggerElement", void 0), O = He = f([m("pk-dialog")], O);
 // node_modules/@verbb/plugin-kit-web/dist/chunks/pk-radio-DGABEd3l.js
-var Fe = u`
+var Ke = u`
     @layer pk-component {
         :host {
             display: inline-flex;
@@ -769,12 +925,12 @@ var Fe = u`
             display: none;
         }
     }
-`, A = class extends c {
+`, k = class extends c {
 	constructor(...e) {
 		super(...e), this.value = "", this.checked = !1, this.disabled = !1, this.invalid = !1, this.required = !1, this.tabIndex = -1, this.ariaLabel = null, this.forceDisabled = !1, this.hasDefaultSlotContent = !1;
 	}
 	static {
-		this.styles = Fe;
+		this.styles = Ke;
 	}
 	updated(e) {
 		this.input && e.has("checked") && (this.input.checked = this.checked), this.input && e.has("tabIndex") && (this.input.tabIndex = this.tabIndex);
@@ -797,7 +953,7 @@ var Fe = u`
 	}
 	render() {
 		let e = this.disabled || this.forceDisabled;
-		return g`
+		return _`
             <label
                 part="base"
                 class=${o({
@@ -805,9 +961,9 @@ var Fe = u`
 			"pk-radio-group__item": !0,
 			"item--with-label": this.hasDefaultSlotContent
 		})}
-                data-state=${this.checked ? "checked" : y}
+                data-state=${this.checked ? "checked" : b}
                 ?data-disabled=${e}
-                aria-disabled=${e ? "true" : y}
+                aria-disabled=${e ? "true" : b}
             >
                 <span part="control" class="control pk-radio-group__control">
                     <span part="indicator" class="indicator pk-radio-group__indicator">
@@ -823,8 +979,8 @@ var Fe = u`
                     ?required=${this.required}
                     value=${this.value}
                     tabindex=${this.tabIndex}
-                    aria-label=${this.ariaLabel ?? y}
-                    aria-invalid=${this.invalid ? "true" : y}
+                    aria-label=${this.ariaLabel ?? b}
+                    aria-invalid=${this.invalid ? "true" : b}
                     aria-checked=${this.checked ? "true" : "false"}
                     @change=${this.handleChange}
                 />
@@ -840,24 +996,24 @@ var Fe = u`
         `;
 	}
 };
-f([l()], A.prototype, "value", void 0), f([l({
+f([l()], k.prototype, "value", void 0), f([l({
 	type: Boolean,
 	reflect: !0
-})], A.prototype, "checked", void 0), f([l({
+})], k.prototype, "checked", void 0), f([l({
 	type: Boolean,
 	reflect: !0
-})], A.prototype, "disabled", void 0), f([l({
+})], k.prototype, "disabled", void 0), f([l({
 	type: Boolean,
 	reflect: !0
-})], A.prototype, "invalid", void 0), f([l({
+})], k.prototype, "invalid", void 0), f([l({
 	type: Boolean,
 	reflect: !0
-})], A.prototype, "required", void 0), f([l({ type: Number })], A.prototype, "tabIndex", void 0), f([l({ attribute: "aria-label" })], A.prototype, "ariaLabel", void 0), f([l({
+})], k.prototype, "required", void 0), f([l({ type: Number })], k.prototype, "tabIndex", void 0), f([l({ attribute: "aria-label" })], k.prototype, "ariaLabel", void 0), f([l({
 	type: Boolean,
 	attribute: !1
-})], A.prototype, "forceDisabled", void 0), f([d(".input")], A.prototype, "input", void 0), f([p()], A.prototype, "hasDefaultSlotContent", void 0), A = f([m("pk-radio")], A);
+})], k.prototype, "forceDisabled", void 0), f([d(".input")], k.prototype, "input", void 0), f([p()], k.prototype, "hasDefaultSlotContent", void 0), k = f([m("pk-radio")], k);
 // node_modules/@verbb/plugin-kit-web/dist/chunks/pk-radio-group-BAqRdR_z.js
-var Ie = u`
+var qe = u`
     @layer pk-component {
         :host {
             display: block;
@@ -877,7 +1033,7 @@ var Ie = u`
             align-items: center;
         }
     }
-`, j = class extends ee {
+`, A = class extends re {
 	constructor(...e) {
 		super(...e), this.assumeInteractionOn = ["change"], this.hasSlotController = new h(this, "instructions", "hint", "label"), this._value = null, this.defaultValue = "", this.orientation = "vertical", this.invalid = !1, this.label = "", this.instructions = "", this.ariaLabel = null, this.items = [], this.syncItems = () => {
 			this.items = this.getAllRadios(), this.applySelection();
@@ -918,7 +1074,7 @@ var Ie = u`
 		};
 	}
 	static {
-		this.styles = [T, Ie];
+		this.styles = [te, qe];
 	}
 	static get validators() {
 		return [...super.validators, w()];
@@ -942,7 +1098,7 @@ var Ie = u`
 		return this.getAllRadios().find((e) => !e.disabled) ?? this.getAllRadios()[0];
 	}
 	connectedCallback() {
-		this.instructions = re(this, this.instructions), super.connectedCallback(), this.addEventListener("keydown", this.handleKeyDown), this.addEventListener("click", this.handleRadioClick);
+		this.instructions = oe(this, this.instructions), super.connectedCallback(), this.addEventListener("keydown", this.handleKeyDown), this.addEventListener("click", this.handleRadioClick);
 	}
 	disconnectedCallback() {
 		this.removeEventListener("keydown", this.handleKeyDown), this.removeEventListener("click", this.handleRadioClick), super.disconnectedCallback();
@@ -995,21 +1151,21 @@ var Ie = u`
 		}));
 	}
 	render() {
-		let e = this.hasSlotController.test("label"), t = D((e, t) => this.hasSlotController.test(e, t), this.instructions), n = !!this.label || e;
-		return g`
+		let e = this.hasSlotController.test("label"), t = ie((e, t) => this.hasSlotController.test(e, t), this.instructions), n = !!this.label || e;
+		return _`
             <div part="form-control" class="form-control">
-                ${n ? g`
+                ${n ? _`
                         <div part="label" class="form-control__label" id="label">
                             <slot name="label">${this.label}</slot>
                         </div>
-                    ` : y}
+                    ` : b}
 
-                ${t ? g`
+                ${t ? _`
                         <div part="instructions" class="form-control__instructions" id="instructions">
                             <slot name="instructions">${this.instructions}</slot>
                             <slot name="hint"></slot>
                         </div>
-                    ` : y}
+                    ` : b}
 
                 <div
                     part="radios"
@@ -1020,11 +1176,11 @@ var Ie = u`
 			"pk-radio-group--horizontal": this.orientation === "horizontal"
 		})}
                     role="radiogroup"
-                    aria-labelledby=${n ? "label" : y}
-                    aria-label=${n ? y : this.ariaLabel ?? y}
-                    aria-describedby=${t ? "instructions" : y}
-                    aria-invalid=${this.invalid ? "true" : y}
-                    aria-required=${this.required ? "true" : y}
+                    aria-labelledby=${n ? "label" : b}
+                    aria-label=${n ? b : this.ariaLabel ?? b}
+                    aria-describedby=${t ? "instructions" : b}
+                    aria-invalid=${this.invalid ? "true" : b}
+                    aria-required=${this.required ? "true" : b}
                 >
                     <slot @slotchange=${this.syncItems}></slot>
                 </div>
@@ -1032,15 +1188,15 @@ var Ie = u`
         `;
 	}
 };
-f([p()], j.prototype, "value", null), f([l({
+f([p()], A.prototype, "value", null), f([l({
 	attribute: "value",
 	reflect: !0
-})], j.prototype, "defaultValue", void 0), f([l({ reflect: !0 })], j.prototype, "orientation", void 0), f([l({
+})], A.prototype, "defaultValue", void 0), f([l({ reflect: !0 })], A.prototype, "orientation", void 0), f([l({
 	type: Boolean,
 	reflect: !0
-})], j.prototype, "invalid", void 0), f([l()], j.prototype, "label", void 0), f([l()], j.prototype, "instructions", void 0), f([l({ attribute: "aria-label" })], j.prototype, "ariaLabel", void 0), f([d("slot:not([name])")], j.prototype, "defaultSlot", void 0), f([p()], j.prototype, "items", void 0), j = f([m("pk-radio-group")], j);
+})], A.prototype, "invalid", void 0), f([l()], A.prototype, "label", void 0), f([l()], A.prototype, "instructions", void 0), f([l({ attribute: "aria-label" })], A.prototype, "ariaLabel", void 0), f([d("slot:not([name])")], A.prototype, "defaultSlot", void 0), f([p()], A.prototype, "items", void 0), A = f([m("pk-radio-group")], A);
 // node_modules/@verbb/plugin-kit-web/dist/chunks/pk-status-CdiRBRyh.js
-var Le = u`
+var Je = u`
     @layer pk-component {
         :host {
             display: inline-block;
@@ -1098,27 +1254,150 @@ var Le = u`
             box-shadow: inset 0 0 0 2px var(--pk-status-ring, var(--pk-color-gray-500));
         }
     }
-`, Re = class extends c {
+`, Ye = class extends c {
 	constructor(...e) {
 		super(...e), this.status = "on", this.ariaLabel = null;
 	}
 	static {
-		this.styles = Le;
+		this.styles = Je;
 	}
 	render() {
-		return g`
+		return _`
             <span
                 part="base"
                 class="status"
                 role="status"
-                aria-label=${this.ariaLabel ?? y}
+                aria-label=${this.ariaLabel ?? b}
             ></span>
         `;
 	}
 };
-f([l({ reflect: !0 })], Re.prototype, "status", void 0), f([l({ attribute: "aria-label" })], Re.prototype, "ariaLabel", void 0), Re = f([m("pk-status")], Re);
-// node_modules/@verbb/plugin-kit-web/dist/chunks/pk-status-label-CopQRSZz.js
-var ze = u`
+f([l({ reflect: !0 })], Ye.prototype, "status", void 0), f([l({ attribute: "aria-label" })], Ye.prototype, "ariaLabel", void 0), Ye = f([m("pk-status")], Ye);
+// node_modules/@verbb/plugin-kit-web/dist/chunks/status-tones-BSGf7xLe.js
+var Xe = {
+	red: "red",
+	orange: "orange",
+	amber: "amber",
+	yellow: "yellow",
+	lime: "lime",
+	green: "green",
+	emerald: "emerald",
+	teal: "teal",
+	cyan: "cyan",
+	sky: "sky",
+	blue: "blue",
+	indigo: "indigo",
+	violet: "violet",
+	purple: "purple",
+	fuchsia: "fuchsia",
+	pink: "pink",
+	rose: "rose",
+	gray: "gray",
+	white: "white",
+	black: "black",
+	all: "gray",
+	on: "teal",
+	live: "teal",
+	active: "teal",
+	enabled: "teal",
+	off: "red",
+	suspended: "red",
+	expired: "red",
+	warning: "amber",
+	pending: "orange",
+	turquoise: "teal",
+	light: "gray",
+	grey: "gray",
+	disabled: "gray",
+	inactive: "gray"
+};
+function Ze(e) {
+	return Object.hasOwn(Xe, e);
+}
+function Qe(e) {
+	return Ze(e) ? Xe[e] : "gray";
+}
+var $e = u`
+    .base[data-tone='red'] {
+        --_text: var(--pk-color-red-900);
+        --_tint: var(--pk-color-red-600);
+    }
+    .base[data-tone='orange'] {
+        --_text: var(--pk-color-orange-900);
+        --_tint: var(--pk-color-orange-400);
+    }
+    .base[data-tone='amber'] {
+        --_text: var(--pk-color-amber-900);
+        --_tint: var(--pk-color-amber-500);
+    }
+    .base[data-tone='yellow'] {
+        --_text: var(--pk-color-yellow-900);
+        --_tint: var(--pk-color-yellow-500);
+    }
+    .base[data-tone='lime'] {
+        --_text: var(--pk-color-lime-900);
+        --_tint: var(--pk-color-lime-500);
+    }
+    .base[data-tone='green'] {
+        --_text: var(--pk-color-green-900);
+        --_tint: var(--pk-color-green-500);
+    }
+    .base[data-tone='emerald'] {
+        --_text: var(--pk-color-emerald-900);
+        --_tint: var(--pk-color-emerald-500);
+    }
+    .base[data-tone='teal'] {
+        --_text: var(--pk-color-teal-900);
+        --_tint: var(--pk-color-teal-550);
+    }
+    .base[data-tone='cyan'] {
+        --_text: var(--pk-color-cyan-900);
+        --_tint: var(--pk-color-cyan-500);
+    }
+    .base[data-tone='sky'] {
+        --_text: var(--pk-color-sky-900);
+        --_tint: var(--pk-color-sky-500);
+    }
+    .base[data-tone='blue'] {
+        --_text: var(--pk-color-blue-900);
+        --_tint: var(--pk-color-blue-500);
+    }
+    .base[data-tone='indigo'] {
+        --_text: var(--pk-color-indigo-900);
+        --_tint: var(--pk-color-indigo-500);
+    }
+    .base[data-tone='violet'] {
+        --_text: var(--pk-color-violet-900);
+        --_tint: var(--pk-color-violet-500);
+    }
+    .base[data-tone='purple'] {
+        --_text: var(--pk-color-purple-900);
+        --_tint: var(--pk-color-purple-500);
+    }
+    .base[data-tone='fuchsia'] {
+        --_text: var(--pk-color-fuchsia-900);
+        --_tint: var(--pk-color-fuchsia-500);
+    }
+    .base[data-tone='pink'] {
+        --_text: var(--pk-color-pink-900);
+        --_tint: var(--pk-color-pink-500);
+    }
+    .base[data-tone='rose'] {
+        --_text: var(--pk-color-rose-900);
+        --_tint: var(--pk-color-rose-500);
+    }
+    .base[data-tone='white'] {
+        --_text: var(--pk-color-black);
+        --_tint: var(--pk-color-gray-500);
+    }
+    .base[data-tone='black'] {
+        --_text: var(--pk-color-black);
+        --_tint: var(--pk-color-gray-1000);
+    }
+    .base[data-indicator='white'] pk-status::part(base) {
+        box-shadow: inset 0 0 0 1px var(--pk-color-gray-300);
+    }
+`, et = u`
     @layer pk-component {
         :host {
             display: inline-flex;
@@ -1158,135 +1437,21 @@ var ze = u`
             width: 0.75rem;
             height: 0.75rem;
         }
-        .base[data-tone='red'] {
-            --_text: var(--pk-color-red-900);
-            --_tint: var(--pk-color-red-600);
-        }
-        .base[data-tone='orange'] {
-            --_text: var(--pk-color-orange-900);
-            --_tint: var(--pk-color-orange-400);
-        }
-        .base[data-tone='amber'] {
-            --_text: var(--pk-color-amber-900);
-            --_tint: var(--pk-color-amber-500);
-        }
-        .base[data-tone='yellow'] {
-            --_text: var(--pk-color-yellow-900);
-            --_tint: var(--pk-color-yellow-500);
-        }
-        .base[data-tone='lime'] {
-            --_text: var(--pk-color-lime-900);
-            --_tint: var(--pk-color-lime-500);
-        }
-        .base[data-tone='green'] {
-            --_text: var(--pk-color-green-900);
-            --_tint: var(--pk-color-green-500);
-        }
-        .base[data-tone='emerald'] {
-            --_text: var(--pk-color-emerald-900);
-            --_tint: var(--pk-color-emerald-500);
-        }
-        .base[data-tone='teal'] {
-            --_text: var(--pk-color-teal-900);
-            --_tint: var(--pk-color-teal-550);
-        }
-        .base[data-tone='cyan'] {
-            --_text: var(--pk-color-cyan-900);
-            --_tint: var(--pk-color-cyan-500);
-        }
-        .base[data-tone='sky'] {
-            --_text: var(--pk-color-sky-900);
-            --_tint: var(--pk-color-sky-500);
-        }
-        .base[data-tone='blue'] {
-            --_text: var(--pk-color-blue-900);
-            --_tint: var(--pk-color-blue-500);
-        }
-        .base[data-tone='indigo'] {
-            --_text: var(--pk-color-indigo-900);
-            --_tint: var(--pk-color-indigo-500);
-        }
-        .base[data-tone='violet'] {
-            --_text: var(--pk-color-violet-900);
-            --_tint: var(--pk-color-violet-500);
-        }
-        .base[data-tone='purple'] {
-            --_text: var(--pk-color-purple-900);
-            --_tint: var(--pk-color-purple-500);
-        }
-        .base[data-tone='fuchsia'] {
-            --_text: var(--pk-color-fuchsia-900);
-            --_tint: var(--pk-color-fuchsia-500);
-        }
-        .base[data-tone='pink'] {
-            --_text: var(--pk-color-pink-900);
-            --_tint: var(--pk-color-pink-500);
-        }
-        .base[data-tone='rose'] {
-            --_text: var(--pk-color-rose-900);
-            --_tint: var(--pk-color-rose-500);
-        }
-        .base[data-tone='white'] {
-            --_text: var(--pk-color-black);
-            --_tint: var(--pk-color-gray-500);
-        }
-        .base[data-tone='black'] {
-            --_text: var(--pk-color-black);
-            --_tint: var(--pk-color-gray-1000);
-        }
-        .base[data-indicator='white'] pk-status::part(base) {
-            box-shadow: inset 0 0 0 1px var(--pk-color-gray-300);
-        }
+        ${$e}
     }
-`, Be = {
-	red: "red",
-	orange: "orange",
-	amber: "amber",
-	yellow: "yellow",
-	lime: "lime",
-	green: "green",
-	emerald: "emerald",
-	teal: "teal",
-	cyan: "cyan",
-	sky: "sky",
-	blue: "blue",
-	indigo: "indigo",
-	violet: "violet",
-	purple: "purple",
-	fuchsia: "fuchsia",
-	pink: "pink",
-	rose: "rose",
-	gray: "gray",
-	white: "white",
-	black: "black",
-	all: "gray",
-	on: "teal",
-	live: "teal",
-	active: "teal",
-	enabled: "teal",
-	off: "red",
-	suspended: "red",
-	expired: "red",
-	warning: "amber",
-	pending: "orange",
-	turquoise: "teal",
-	light: "gray",
-	grey: "gray",
-	disabled: "gray",
-	inactive: "gray"
-}, Ve = class extends c {
+`, tt = class extends c {
 	constructor(...e) {
 		super(...e), this.status = "gray";
 	}
 	static {
-		this.styles = ze;
+		this.styles = et;
 	}
 	render() {
-		let e = Object.hasOwn(Be, this.status);
-		return g`<span
+		let e = Ze(this.status);
+		return _`<span
             part="base"
             class="base"
-            data-tone=${e ? Be[this.status] : "gray"}
+            data-tone=${Qe(this.status)}
             data-indicator=${this.status}
         >
             <pk-status
@@ -1298,13 +1463,13 @@ var ze = u`
         </span>`;
 	}
 };
-f([l({ reflect: !0 })], Ve.prototype, "status", void 0), Ve = f([m("pk-status-label")], Ve);
+f([l({ reflect: !0 })], tt.prototype, "status", void 0), tt = f([m("pk-status-label")], tt);
 // node_modules/@verbb/plugin-kit-web/dist/chunks/active-elements-739kISON.js
-function* He(e = document.activeElement) {
-	e != null && (yield e, "shadowRoot" in e && e.shadowRoot && e.shadowRoot.mode !== "closed" && (yield* He(e.shadowRoot.activeElement)));
+function* nt(e = document.activeElement) {
+	e != null && (yield e, "shadowRoot" in e && e.shadowRoot && e.shadowRoot.mode !== "closed" && (yield* nt(e.shadowRoot.activeElement)));
 }
-// node_modules/@verbb/plugin-kit-web/dist/chunks/pk-textarea-CpAAH8YI.js
-var Ue = u`
+// node_modules/@verbb/plugin-kit-web/dist/chunks/pk-textarea-eYxR_7Yd.js
+var rt = u`
     @layer pk-component {
         :host {
             display: block;
@@ -1431,12 +1596,12 @@ var Ue = u`
             box-shadow: inset 0 0 0 1px var(--pk-color-rose-600);
         }
     }
-`, M = class extends ee {
+`, j = class extends re {
 	constructor(...e) {
-		super(...e), this.assumeInteractionOn = ["blur", "input"], this.hasSlotController = new h(this, "instructions", "hint", "label"), this.controlId = E("pk-textarea"), this.placeholder = "", this._value = null, this.defaultValue = null, this.size = "default", this.label = "", this.instructions = "", this.readonly = !1, this.invalid = !1, this.fitCell = !1, this.withLabel = !1, this.withInstructions = !1;
+		super(...e), this.assumeInteractionOn = ["blur", "input"], this.hasSlotController = new h(this, "instructions", "hint", "label"), this.controlId = ne("pk-textarea"), this.placeholder = "", this._value = null, this.defaultValue = null, this.size = "default", this.label = "", this.instructions = "", this.readonly = !1, this.invalid = !1, this.fitCell = !1, this.withLabel = !1, this.withInstructions = !1;
 	}
 	static {
-		this.styles = [T, Ue];
+		this.styles = [te, rt];
 	}
 	static get validators() {
 		return [
@@ -1453,7 +1618,7 @@ var Ue = u`
 		this._value !== t && (this.valueHasChanged = !0, this._value = t);
 	}
 	connectedCallback() {
-		this.instructions = re(this, this.instructions), this.hasAttribute("with-hint") && (this.withInstructions = !0), super.connectedCallback();
+		this.instructions = oe(this, this.instructions), this.hasAttribute("with-hint") && (this.withInstructions = !0), super.connectedCallback();
 	}
 	syncFormValue() {
 		this.setValue(this.value || "");
@@ -1473,7 +1638,7 @@ var Ue = u`
 	syncStandaloneAria() {
 		if (!this.input) return;
 		let e = this.hasLabelContent(), t = this.hasInstructionsContent();
-		ae({
+		ce({
 			control: this.input,
 			labelId: `${this.controlId}-label`,
 			instructionsId: `${this.controlId}-instructions`,
@@ -1487,7 +1652,7 @@ var Ue = u`
 		return !!this.label || this.hasSlotController.test("label", this.withLabel);
 	}
 	hasInstructionsContent() {
-		return D((e, t) => this.hasSlotController.test(e, t), this.instructions, this.withInstructions);
+		return ie((e, t) => this.hasSlotController.test(e, t), this.instructions, this.withInstructions);
 	}
 	focus(e) {
 		this.input?.focus(e);
@@ -1509,9 +1674,9 @@ var Ue = u`
 	}
 	render() {
 		let e = this.hasLabelContent(), t = this.hasInstructionsContent();
-		return g`
+		return _`
             <div part="form-control" class="form-control">
-                ${e ? g`
+                ${e ? _`
                         <label
                             part="label"
                             class="form-control__label"
@@ -1520,9 +1685,9 @@ var Ue = u`
                         >
                             <slot name="label">${this.label}</slot>
                         </label>
-                    ` : y}
+                    ` : b}
 
-                ${t ? g`
+                ${t ? _`
                         <p
                             part="instructions"
                             class="form-control__instructions"
@@ -1531,16 +1696,16 @@ var Ue = u`
                             <slot name="instructions">${this.instructions}</slot>
                             <slot name="hint"></slot>
                         </p>
-                    ` : y}
+                    ` : b}
 
                 <textarea
                     part="textarea"
                     class="textarea"
-                    id=${e ? `${this.controlId}-control` : y}
-                    rows=${te(this.fitCell ? this.rows ?? 1 : this.rows)}
-                    .value=${ne(this.value)}
-                    placeholder=${this.placeholder || y}
-                    maxlength=${te(this.maxlength)}
+                    id=${e ? `${this.controlId}-control` : b}
+                    rows=${ae(this.fitCell ? this.rows ?? 1 : this.rows)}
+                    .value=${T(this.value)}
+                    placeholder=${this.placeholder || b}
+                    maxlength=${ae(this.maxlength)}
                     ?disabled=${this.disabled}
                     ?readonly=${this.readonly}
                     ?required=${this.required}
@@ -1559,31 +1724,31 @@ var Ue = u`
         `;
 	}
 };
-f([d("textarea")], M.prototype, "input", void 0), f([l()], M.prototype, "placeholder", void 0), f([p()], M.prototype, "value", null), f([l({
+f([d("textarea")], j.prototype, "input", void 0), f([l()], j.prototype, "placeholder", void 0), f([p()], j.prototype, "value", null), f([l({
 	attribute: "value",
 	reflect: !0
-})], M.prototype, "defaultValue", void 0), f([l({ reflect: !0 })], M.prototype, "size", void 0), f([l()], M.prototype, "label", void 0), f([l()], M.prototype, "instructions", void 0), f([l({
+})], j.prototype, "defaultValue", void 0), f([l({ reflect: !0 })], j.prototype, "size", void 0), f([l()], j.prototype, "label", void 0), f([l()], j.prototype, "instructions", void 0), f([l({
 	type: Boolean,
 	reflect: !0
-})], M.prototype, "readonly", void 0), f([l({
+})], j.prototype, "readonly", void 0), f([l({
 	type: Boolean,
 	reflect: !0
-})], M.prototype, "invalid", void 0), f([l({
+})], j.prototype, "invalid", void 0), f([l({
 	type: Boolean,
 	reflect: !0,
 	attribute: "fit-cell"
-})], M.prototype, "fitCell", void 0), f([l({ type: Number })], M.prototype, "rows", void 0), f([l({
+})], j.prototype, "fitCell", void 0), f([l({ type: Number })], j.prototype, "rows", void 0), f([l({
 	type: Number,
 	attribute: "max-length"
-})], M.prototype, "maxlength", void 0), f([l({
+})], j.prototype, "maxlength", void 0), f([l({
 	attribute: "with-label",
 	type: Boolean
-})], M.prototype, "withLabel", void 0), f([l({
+})], j.prototype, "withLabel", void 0), f([l({
 	attribute: "with-instructions",
 	type: Boolean
-})], M.prototype, "withInstructions", void 0), M = f([m("pk-textarea")], M);
-// node_modules/@verbb/plugin-kit-web/dist/chunks/styles-Bz7GOec0.js
-var We = u`
+})], j.prototype, "withInstructions", void 0), j = f([m("pk-textarea")], j);
+// node_modules/@verbb/plugin-kit-web/dist/chunks/styles-DOi41VlX.js
+var it = u`
     :host {
         display: block;
         min-width: 0;
@@ -2202,6 +2367,11 @@ var We = u`
     .pager > span {
         margin-inline-start: 4px;
     }
+    .total {
+        margin-inline: 4px;
+        white-space: nowrap;
+        font-variant-numeric: tabular-nums;
+    }
     .pager pk-button::part(base) {
         width: 30px;
         height: 30px;
@@ -2352,12 +2522,12 @@ var We = u`
             padding-inline: 10px;
         }
     }
-`, Ge = class extends c {
+`, at = class extends c {
 	constructor(...e) {
 		super(...e), this.htmlFor = "";
 	}
 	static {
-		this.styles = [We, u`
+		this.styles = [it, u`
             :host {
                 display: block;
                 min-width: 0;
@@ -2390,13 +2560,13 @@ var We = u`
 		return e?.localName === "pk-data-table" ? e : null;
 	}
 	render() {
-		return g`<div class="mount"></div>`;
+		return _`<div class="mount"></div>`;
 	}
 };
-f([l({ attribute: "for" })], Ge.prototype, "htmlFor", void 0), f([d(".mount")], Ge.prototype, "mount", void 0), Ge = f([m("pk-data-table-toolbar")], Ge);
-// node_modules/@verbb/plugin-kit-web/dist/chunks/pk-checkbox-bfqcQikR.js
-function Ke() {
-	return g`
+f([l({ attribute: "for" })], at.prototype, "htmlFor", void 0), f([d(".mount")], at.prototype, "mount", void 0), at = f([m("pk-data-table-toolbar")], at);
+// node_modules/@verbb/plugin-kit-web/dist/chunks/checkbox-indicators-BYA7y3kM.js
+function ot() {
+	return _`
         <svg xmlns="http://www.w3.org/2000/svg" role="img" aria-hidden="true" viewBox="0 0 640 640">
             <path
                 fill="currentColor"
@@ -2405,14 +2575,15 @@ function Ke() {
         </svg>
     `;
 }
-function qe() {
-	return g`
+function st() {
+	return _`
         <svg xmlns="http://www.w3.org/2000/svg" role="img" aria-hidden="true" viewBox="0 0 640 640">
             <path fill="currentColor" d="M96 352V288H544V352H96z" />
         </svg>
     `;
 }
-var Je = [u`
+// node_modules/@verbb/plugin-kit-web/dist/chunks/pk-checkbox-BTDm0HfC.js
+var ct = [u`
     @layer pk-component {
         .control {
             display: inline-flex;
@@ -2582,7 +2753,7 @@ var Je = [u`
             display: none;
         }
     }
-`], N = class extends ee {
+`], M = class extends re {
 	constructor(...e) {
 		super(...e), this.assumeInteractionOn = ["change"], this.hasSlotController = new h(this, "hint"), this.checked = !1, this.indeterminate = !1, this.disabled = !1, this.invalid = !1, this.checkboxValue = "on", this.defaultChecked = !1, this.ariaLabel = null, this.hint = "", this.withHint = !1, this.hasDefaultSlotContent = !1;
 	}
@@ -2593,7 +2764,7 @@ var Je = [u`
 		};
 	}
 	static {
-		this.styles = Je;
+		this.styles = ct;
 	}
 	static get validators() {
 		return [...super.validators, w({ validationProperty: "checked" })];
@@ -2633,7 +2804,7 @@ var Je = [u`
 	}
 	render() {
 		let e = this.hasDefaultSlotContent, t = !!this.hint || this.hasSlotController.test("hint", this.withHint);
-		return g`
+		return _`
             <label
                 part="base"
                 class=${o({
@@ -2648,32 +2819,32 @@ var Je = [u`
                     .checked=${this.checked}
                     ?disabled=${this.disabled}
                     ?required=${this.required}
-                    name=${this.name ?? y}
+                    name=${this.name ?? b}
                     value=${this.checkboxValue}
-                    aria-labelledby=${e ? "label" : y}
-                    aria-describedby=${t ? "hint" : y}
-                    aria-label=${e ? y : this.ariaLabel ?? y}
-                    aria-invalid=${this.invalid ? "true" : y}
+                    aria-labelledby=${e ? "label" : b}
+                    aria-describedby=${t ? "hint" : b}
+                    aria-label=${e ? b : this.ariaLabel ?? b}
+                    aria-invalid=${this.invalid ? "true" : b}
                     @change=${this.handleChange}
                 />
                 <span part="control" class="control">
-                    <span part="checked-icon" class="icon-check">${Ke()}</span>
-                    <span part="indeterminate-icon" class="icon-indeterminate">${qe()}</span>
+                    <span part="checked-icon" class="icon-check">${ot()}</span>
+                    <span part="indeterminate-icon" class="icon-indeterminate">${st()}</span>
                 </span>
-                ${e || t ? g`
+                ${e || t ? _`
                         <span class="text">
-                            ${e ? g`
+                            ${e ? _`
                                     <span part="label" class="label" id="label">
                                         <slot @slotchange=${this.defaultSlotChanged}></slot>
                                     </span>
-                                ` : g`<slot @slotchange=${this.defaultSlotChanged} hidden></slot>`}
-                            ${t ? g`
+                                ` : _`<slot @slotchange=${this.defaultSlotChanged} hidden></slot>`}
+                            ${t ? _`
                                     <span part="hint" class="hint" id="hint">
                                         <slot name="hint">${this.hint}</slot>
                                     </span>
-                                ` : y}
+                                ` : b}
                         </span>
-                    ` : g`<slot @slotchange=${this.defaultSlotChanged} hidden></slot>`}
+                    ` : _`<slot @slotchange=${this.defaultSlotChanged} hidden></slot>`}
             </label>
         `;
 	}
@@ -2681,29 +2852,29 @@ var Je = [u`
 f([l({
 	type: Boolean,
 	reflect: !0
-})], N.prototype, "checked", void 0), f([l({
+})], M.prototype, "checked", void 0), f([l({
 	type: Boolean,
 	reflect: !0
-})], N.prototype, "indeterminate", void 0), f([l({
+})], M.prototype, "indeterminate", void 0), f([l({
 	type: Boolean,
 	reflect: !0
-})], N.prototype, "disabled", void 0), f([l({
+})], M.prototype, "disabled", void 0), f([l({
 	type: Boolean,
 	reflect: !0
-})], N.prototype, "invalid", void 0), f([l()], N.prototype, "checkboxValue", void 0), f([l({
+})], M.prototype, "invalid", void 0), f([l()], M.prototype, "checkboxValue", void 0), f([l({
 	attribute: "default-checked",
 	type: Boolean
-})], N.prototype, "defaultChecked", void 0), f([l({ attribute: "aria-label" })], N.prototype, "ariaLabel", void 0), f([l()], N.prototype, "hint", void 0), f([l({
+})], M.prototype, "defaultChecked", void 0), f([l({ attribute: "aria-label" })], M.prototype, "ariaLabel", void 0), f([l()], M.prototype, "hint", void 0), f([l({
 	type: Boolean,
 	attribute: "with-hint"
-})], N.prototype, "withHint", void 0), f([d(".input")], N.prototype, "input", void 0), f([p()], N.prototype, "hasDefaultSlotContent", void 0), N = f([m("pk-checkbox")], N);
+})], M.prototype, "withHint", void 0), f([d(".input")], M.prototype, "input", void 0), f([p()], M.prototype, "hasDefaultSlotContent", void 0), M = f([m("pk-checkbox")], M);
 // node_modules/@verbb/plugin-kit-web/dist/chunks/popup-placement-animation-ClUYI79z.js
-function Ye(e) {
+function lt(e) {
 	let t = e.split("-")[0];
 	return t === "inline-start" ? "left" : t === "inline-end" ? "right" : t === "top" || t === "bottom" || t === "left" || t === "right" ? t : "bottom";
 }
-function Xe(e, t, n, r, i) {
-	let a = Ye(e), o = t.x + t.width / 2 - n.x, s = t.y + t.height / 2 - n.y;
+function ut(e, t, n, r, i) {
+	let a = lt(e), o = t.x + t.width / 2 - n.x, s = t.y + t.height / 2 - n.y;
 	return Math.abs(i?.y ?? 0) > r && (a === "top" || a === "bottom") ? `${o}px ${t.y + t.height / 2 - n.y}px` : {
 		top: `${o}px calc(100% + ${r}px)`,
 		bottom: `${o}px ${-r}px`,
@@ -2711,10 +2882,10 @@ function Xe(e, t, n, r, i) {
 		right: `${-r}px ${s}px`
 	}[a];
 }
-function Ze(e, t) {
-	t ? e.setAttribute("data-side", Ye(t)) : e.removeAttribute("data-side");
+function dt(e, t) {
+	t ? e.setAttribute("data-side", lt(t)) : e.removeAttribute("data-side");
 }
-function Qe(e, t, n = 100, r) {
+function ft(e, t, n = 100, r) {
 	let i = () => e.getAttribute("data-current-placement") ?? t;
 	return !r?.requireEvent && e.hasAttribute("data-current-placement") ? Promise.resolve(i()) : new Promise((t) => {
 		let a = !1, o = () => {
@@ -2728,75 +2899,75 @@ function Qe(e, t, n = 100, r) {
 	});
 }
 // node_modules/@verbb/plugin-kit-web/dist/chunks/supports-popover-BCqyOPtO.js
-var $e = globalThis.HTMLElement !== void 0 && Object.prototype.hasOwnProperty.call(globalThis.HTMLElement.prototype, "popover"), P = Math.min, F = Math.max, et = Math.round, tt = Math.floor, I = (e) => ({
+var pt = globalThis.HTMLElement !== void 0 && Object.prototype.hasOwnProperty.call(globalThis.HTMLElement.prototype, "popover"), mt = Math.min, N = Math.max, ht = Math.round, gt = Math.floor, P = (e) => ({
 	x: e,
 	y: e
-}), nt = {
+}), _t = {
 	left: "right",
 	right: "left",
 	bottom: "top",
 	top: "bottom"
 };
-function rt(e, t, n) {
-	return F(e, P(t, n));
+function vt(e, t, n) {
+	return N(e, mt(t, n));
 }
-function it(e, t) {
+function yt(e, t) {
 	return typeof e == "function" ? e(t) : e;
 }
-function at(e) {
+function bt(e) {
 	return e.split("-")[0];
 }
-function ot(e) {
+function xt(e) {
 	return e.split("-")[1];
 }
-function st(e) {
+function St(e) {
 	return e === "x" ? "y" : "x";
 }
-function ct(e) {
+function Ct(e) {
 	return e === "y" ? "height" : "width";
 }
-function L(e) {
+function F(e) {
 	let t = e[0];
 	return t === "t" || t === "b" ? "y" : "x";
 }
-function lt(e) {
-	return st(L(e));
+function wt(e) {
+	return St(F(e));
 }
-function ut(e, t, n) {
+function Tt(e, t, n) {
 	n === void 0 && (n = !1);
-	let r = ot(e), i = lt(e), a = ct(i), o = i === "x" ? r === (n ? "end" : "start") ? "right" : "left" : r === "start" ? "bottom" : "top";
-	return t.reference[a] > t.floating[a] && (o = yt(o)), [o, yt(o)];
+	let r = xt(e), i = wt(e), a = Ct(i), o = i === "x" ? r === (n ? "end" : "start") ? "right" : "left" : r === "start" ? "bottom" : "top";
+	return t.reference[a] > t.floating[a] && (o = Pt(o)), [o, Pt(o)];
 }
-function dt(e) {
-	let t = yt(e);
+function Et(e) {
+	let t = Pt(e);
 	return [
-		ft(e),
+		Dt(e),
 		t,
-		ft(t)
+		Dt(t)
 	];
 }
-function ft(e) {
+function Dt(e) {
 	return e.includes("start") ? e.replace("start", "end") : e.replace("end", "start");
 }
-var pt = ["left", "right"], mt = ["right", "left"], ht = ["top", "bottom"], gt = ["bottom", "top"];
-function _t(e, t, n) {
+var Ot = ["left", "right"], kt = ["right", "left"], At = ["top", "bottom"], jt = ["bottom", "top"];
+function Mt(e, t, n) {
 	switch (e) {
 		case "top":
-		case "bottom": return n ? t ? mt : pt : t ? pt : mt;
+		case "bottom": return n ? t ? kt : Ot : t ? Ot : kt;
 		case "left":
-		case "right": return t ? ht : gt;
+		case "right": return t ? At : jt;
 		default: return [];
 	}
 }
-function vt(e, t, n, r) {
-	let i = ot(e), a = _t(at(e), n === "start", r);
-	return i && (a = a.map((e) => e + "-" + i), t && (a = a.concat(a.map(ft)))), a;
+function Nt(e, t, n, r) {
+	let i = xt(e), a = Mt(bt(e), n === "start", r);
+	return i && (a = a.map((e) => e + "-" + i), t && (a = a.concat(a.map(Dt)))), a;
 }
-function yt(e) {
-	let t = at(e);
-	return nt[t] + e.slice(t.length);
+function Pt(e) {
+	let t = bt(e);
+	return _t[t] + e.slice(t.length);
 }
-function bt(e) {
+function Ft(e) {
 	return {
 		top: e.top ?? 0,
 		right: e.right ?? 0,
@@ -2804,15 +2975,15 @@ function bt(e) {
 		left: e.left ?? 0
 	};
 }
-function xt(e) {
+function It(e) {
 	return typeof e == "number" ? {
 		top: e,
 		right: e,
 		bottom: e,
 		left: e
-	} : bt(e);
+	} : Ft(e);
 }
-function St(e) {
+function Lt(e) {
 	let { x: t, y: n, width: r, height: i } = e;
 	return {
 		width: r,
@@ -2826,8 +2997,8 @@ function St(e) {
 	};
 }
 // node_modules/@floating-ui/core/dist/floating-ui.core.mjs
-function Ct(e, t, n) {
-	let { reference: r, floating: i } = e, a = L(t), o = lt(t), s = ct(o), c = at(t), l = a === "y", u = r.x + r.width / 2 - i.width / 2, d = r.y + r.height / 2 - i.height / 2, f = r[s] / 2 - i[s] / 2, p;
+function Rt(e, t, n) {
+	let { reference: r, floating: i } = e, a = F(t), o = wt(t), s = Ct(o), c = bt(t), l = a === "y", u = r.x + r.width / 2 - i.width / 2, d = r.y + r.height / 2 - i.height / 2, f = r[s] / 2 - i[s] / 2, p;
 	switch (c) {
 		case "top":
 			p = {
@@ -2858,12 +3029,12 @@ function Ct(e, t, n) {
 			y: r.y
 		};
 	}
-	let m = ot(t);
+	let m = xt(t);
 	return m && (p[o] += f * (m === "end" ? 1 : -1) * (n && l ? -1 : 1)), p;
 }
-async function wt(e, t) {
+async function zt(e, t) {
 	t === void 0 && (t = {});
-	let { x: n, y: r, platform: i, rects: a, elements: o, strategy: s } = e, { boundary: c = "clippingAncestors", rootBoundary: l = "viewport", elementContext: u = "floating", altBoundary: d = !1, padding: f = 0 } = it(t, e), p = xt(f), m = o[d ? u === "floating" ? "reference" : "floating" : u], h = St(await i.getClippingRect({
+	let { x: n, y: r, platform: i, rects: a, elements: o, strategy: s } = e, { boundary: c = "clippingAncestors", rootBoundary: l = "viewport", elementContext: u = "floating", altBoundary: d = !1, padding: f = 0 } = yt(t, e), p = It(f), m = o[d ? u === "floating" ? "reference" : "floating" : u], h = Lt(await i.getClippingRect({
 		element: await (i.isElement == null ? void 0 : i.isElement(m)) ?? !0 ? m : m.contextElement || await (i.getDocumentElement == null ? void 0 : i.getDocumentElement(o.floating)),
 		boundary: c,
 		rootBoundary: l,
@@ -2876,7 +3047,7 @@ async function wt(e, t) {
 	} : a.reference, _ = await (i.getOffsetParent == null ? void 0 : i.getOffsetParent(o.floating)), v = await (i.isElement == null ? void 0 : i.isElement(_)) && await (i.getScale == null ? void 0 : i.getScale(_)) || {
 		x: 1,
 		y: 1
-	}, y = St(i.convertOffsetParentRelativeRectToViewportRelativeRect ? await i.convertOffsetParentRelativeRectToViewportRelativeRect({
+	}, y = Lt(i.convertOffsetParentRelativeRectToViewportRelativeRect ? await i.convertOffsetParentRelativeRectToViewportRelativeRect({
 		elements: o,
 		rect: g,
 		offsetParent: _,
@@ -2889,15 +3060,15 @@ async function wt(e, t) {
 		right: (y.right - h.right + p.right) / v.x
 	};
 }
-var Tt = 50, Et = async (e, t, n) => {
+var Bt = 50, Vt = async (e, t, n) => {
 	let { placement: r = "bottom", strategy: i = "absolute", middleware: a = [], platform: o } = n, s = o.detectOverflow ? o : {
 		...o,
-		detectOverflow: wt
+		detectOverflow: zt
 	}, c = await (o.isRTL == null ? void 0 : o.isRTL(t)), l = await o.getElementRects({
 		reference: e,
 		floating: t,
 		strategy: i
-	}), { x: u, y: d } = Ct(l, r, c), f = r, p = 0, m = {};
+	}), { x: u, y: d } = Rt(l, r, c), f = r, p = 0, m = {};
 	for (let n = 0; n < a.length; n++) {
 		let h = a[n];
 		if (!h) continue;
@@ -2918,11 +3089,11 @@ var Tt = 50, Et = async (e, t, n) => {
 		u = v ?? u, d = y ?? d, m[g] = {
 			...m[g],
 			...b
-		}, x && p < Tt && (p++, typeof x == "object" && (x.placement && (f = x.placement), x.rects && (l = x.rects === !0 ? await o.getElementRects({
+		}, x && p < Bt && (p++, typeof x == "object" && (x.placement && (f = x.placement), x.rects && (l = x.rects === !0 ? await o.getElementRects({
 			reference: e,
 			floating: t,
 			strategy: i
-		}) : x.rects), {x: u, y: d} = Ct(l, f, c)), n = -1);
+		}) : x.rects), {x: u, y: d} = Rt(l, f, c)), n = -1);
 	}
 	return {
 		x: u,
@@ -2931,61 +3102,61 @@ var Tt = 50, Et = async (e, t, n) => {
 		strategy: i,
 		middlewareData: m
 	};
-}, Dt = (e) => ({
+}, Ht = (e) => ({
 	name: "arrow",
 	options: e,
 	async fn(t) {
-		let { x: n, y: r, placement: i, rects: a, platform: o, elements: s, middlewareData: c } = t, { element: l, padding: u = 0 } = it(e, t) || {};
+		let { x: n, y: r, placement: i, rects: a, platform: o, elements: s, middlewareData: c } = t, { element: l, padding: u = 0 } = yt(e, t) || {};
 		if (l == null) return {};
-		let d = xt(u), f = {
+		let d = It(u), f = {
 			x: n,
 			y: r
-		}, p = lt(i), m = ct(p), h = await o.getDimensions(l), g = p === "y", _ = g ? "top" : "left", v = g ? "bottom" : "right", y = g ? "clientHeight" : "clientWidth", b = a.reference[m] + a.reference[p] - f[p] - a.floating[m], x = f[p] - a.reference[p], S = await (o.getOffsetParent == null ? void 0 : o.getOffsetParent(l)), C = S ? S[y] : 0;
-		C && await (o.isElement == null ? void 0 : o.isElement(S)) || (C = s.floating[y] || a.floating[m]);
-		let w = b / 2 - x / 2, T = C / 2 - h[m] / 2 - 1, E = P(d[_], T), ee = P(d[v], T), te = C - h[m] - ee, D = C / 2 - h[m] / 2 + w, ne = rt(E, D, te), re = !c.arrow && ot(i) != null && D !== ne && a.reference[m] / 2 - (D < E ? E : ee) - h[m] / 2 < 0, ie = re ? D < E ? D - E : D - te : 0;
+		}, p = wt(i), m = Ct(p), h = await o.getDimensions(l), g = p === "y", _ = g ? "top" : "left", v = g ? "bottom" : "right", y = g ? "clientHeight" : "clientWidth", b = a.reference[m] + a.reference[p] - f[p] - a.floating[m], x = f[p] - a.reference[p], ee = await (o.getOffsetParent == null ? void 0 : o.getOffsetParent(l)), S = ee ? ee[y] : 0;
+		S && await (o.isElement == null ? void 0 : o.isElement(ee)) || (S = s.floating[y] || a.floating[m]);
+		let C = b / 2 - x / 2, w = S / 2 - h[m] / 2 - 1, te = mt(d[_], w), ne = mt(d[v], w), re = S - h[m] - ne, T = S / 2 - h[m] / 2 + C, ie = vt(te, T, re), ae = !c.arrow && xt(i) != null && T !== ie && a.reference[m] / 2 - (T < te ? te : ne) - h[m] / 2 < 0, oe = ae ? T < te ? T - te : T - re : 0;
 		return {
-			[p]: f[p] + ie,
+			[p]: f[p] + oe,
 			data: {
-				[p]: ne,
-				centerOffset: D - ne - ie,
-				...re && { alignmentOffset: ie }
+				[p]: ie,
+				centerOffset: T - ie - oe,
+				...ae && { alignmentOffset: oe }
 			},
-			reset: re
+			reset: ae
 		};
 	}
-}), Ot = function(e) {
+}), Ut = function(e) {
 	return e === void 0 && (e = {}), {
 		name: "flip",
 		options: e,
 		async fn(t) {
 			var n;
-			let { placement: r, middlewareData: i, rects: a, initialPlacement: o, platform: s, elements: c } = t, { mainAxis: l = !0, crossAxis: u = !0, fallbackPlacements: d, fallbackStrategy: f = "bestFit", fallbackAxisSideDirection: p = "none", flipAlignment: m = !0, ...h } = it(e, t);
+			let { placement: r, middlewareData: i, rects: a, initialPlacement: o, platform: s, elements: c } = t, { mainAxis: l = !0, crossAxis: u = !0, fallbackPlacements: d, fallbackStrategy: f = "bestFit", fallbackAxisSideDirection: p = "none", flipAlignment: m = !0, ...h } = yt(e, t);
 			if ((n = i.arrow) != null && n.alignmentOffset) return {};
-			let g = at(r), _ = L(o), v = at(o) === o, y = await (s.isRTL == null ? void 0 : s.isRTL(c.floating)), b = d || (v || !m ? [yt(o)] : dt(o)), x = p !== "none";
-			!d && x && b.push(...vt(o, m, p, y));
-			let S = [o, ...b], C = await s.detectOverflow(t, h), w = [], T = i.flip?.overflows || [];
-			if (l && w.push(C[g]), u) {
-				let e = ut(r, a, y);
-				w.push(C[e[0]], C[e[1]]);
+			let g = bt(r), _ = F(o), v = bt(o) === o, y = await (s.isRTL == null ? void 0 : s.isRTL(c.floating)), b = d || (v || !m ? [Pt(o)] : Et(o)), x = p !== "none";
+			!d && x && b.push(...Nt(o, m, p, y));
+			let ee = [o, ...b], S = await s.detectOverflow(t, h), C = [], w = i.flip?.overflows || [];
+			if (l && C.push(S[g]), u) {
+				let e = Tt(r, a, y);
+				C.push(S[e[0]], S[e[1]]);
 			}
-			if (T = [...T, {
+			if (w = [...w, {
 				placement: r,
-				overflows: w
-			}], !w.every((e) => e <= 0)) {
-				let e = (i.flip?.index || 0) + 1, t = S[e];
-				if (t && (u !== "alignment" || _ === L(t) || T.every((e) => L(e.placement) !== _ || e.overflows[0] > 0))) return {
+				overflows: C
+			}], !C.every((e) => e <= 0)) {
+				let e = (i.flip?.index || 0) + 1, t = ee[e];
+				if (t && (u !== "alignment" || _ === F(t) || w.every((e) => F(e.placement) !== _ || e.overflows[0] > 0))) return {
 					data: {
 						index: e,
-						overflows: T
+						overflows: w
 					},
 					reset: { placement: t }
 				};
-				let n = T.filter((e) => e.overflows[0] <= 0).sort((e, t) => e.overflows[1] - t.overflows[1])[0]?.placement;
+				let n = w.filter((e) => e.overflows[0] <= 0).sort((e, t) => e.overflows[1] - t.overflows[1])[0]?.placement;
 				if (!n) switch (f) {
 					case "bestFit": {
-						let e = T.filter((e) => {
+						let e = w.filter((e) => {
 							if (x) {
-								let t = L(e.placement);
+								let t = F(e.placement);
 								return t === _ || t === "y";
 							}
 							return !0;
@@ -3000,9 +3171,9 @@ var Tt = 50, Et = async (e, t, n) => {
 			return {};
 		}
 	};
-}, kt = /*#__PURE__*/ new Set(["left", "top"]);
-async function At(e, t) {
-	let { placement: n, platform: r, elements: i } = e, a = await (r.isRTL == null ? void 0 : r.isRTL(i.floating)), o = at(n), s = ot(n), c = L(n) === "y", l = kt.has(o) ? -1 : 1, u = a && c ? -1 : 1, d = it(t, e), { mainAxis: f, crossAxis: p, alignmentAxis: m } = typeof d == "number" ? {
+}, Wt = /*#__PURE__*/ new Set(["left", "top"]);
+async function Gt(e, t) {
+	let { placement: n, platform: r, elements: i } = e, a = await (r.isRTL == null ? void 0 : r.isRTL(i.floating)), o = bt(n), s = xt(n), c = F(n) === "y", l = Wt.has(o) ? -1 : 1, u = a && c ? -1 : 1, d = yt(t, e), { mainAxis: f, crossAxis: p, alignmentAxis: m } = typeof d == "number" ? {
 		mainAxis: d,
 		crossAxis: 0,
 		alignmentAxis: null
@@ -3019,13 +3190,13 @@ async function At(e, t) {
 		y: p * u
 	};
 }
-var jt = function(e) {
+var Kt = function(e) {
 	return e === void 0 && (e = 0), {
 		name: "offset",
 		options: e,
 		async fn(t) {
 			var n;
-			let { x: r, y: i, placement: a, middlewareData: o } = t, s = await At(t, e);
+			let { x: r, y: i, placement: a, middlewareData: o } = t, s = await Gt(t, e);
 			return a === o.offset?.placement && (n = o.arrow) != null && n.alignmentOffset ? {} : {
 				x: r + s.x,
 				y: i + s.y,
@@ -3036,7 +3207,7 @@ var jt = function(e) {
 			};
 		}
 	};
-}, Mt = function(e) {
+}, qt = function(e) {
 	return e === void 0 && (e = {}), {
 		name: "shift",
 		options: e,
@@ -3047,10 +3218,10 @@ var jt = function(e) {
 					x: t,
 					y: n
 				};
-			} }, ...l } = it(e, t), u = {
+			} }, ...l } = yt(e, t), u = {
 				x: n,
 				y: r
-			}, d = await a.detectOverflow(t, l), f = L(i), p = st(f), m = u[p], h = u[f], g = (e, t) => rt(t + d[e === "y" ? "top" : "left"], t, t - d[e === "y" ? "bottom" : "right"]);
+			}, d = await a.detectOverflow(t, l), f = F(i), p = St(f), m = u[p], h = u[f], g = (e, t) => vt(t + d[e === "y" ? "top" : "left"], t, t - d[e === "y" ? "bottom" : "right"]);
 			o && (m = g(p, m)), s && (h = g(f, h));
 			let _ = c.fn({
 				...t,
@@ -3070,58 +3241,58 @@ var jt = function(e) {
 			};
 		}
 	};
-}, Nt = function(e) {
+}, Jt = function(e) {
 	return e === void 0 && (e = {}), {
 		name: "size",
 		options: e,
 		async fn(t) {
-			let { placement: n, rects: r, platform: i, elements: a } = t, { apply: o = () => {}, ...s } = it(e, t), c = await i.detectOverflow(t, s), l = at(n), u = ot(n), d = L(n) === "y", { width: f, height: p } = r.floating, m, h;
+			let { placement: n, rects: r, platform: i, elements: a } = t, { apply: o = () => {}, ...s } = yt(e, t), c = await i.detectOverflow(t, s), l = bt(n), u = xt(n), d = F(n) === "y", { width: f, height: p } = r.floating, m, h;
 			l === "top" || l === "bottom" ? (m = l, h = u === (await (i.isRTL == null ? void 0 : i.isRTL(a.floating)) ? "start" : "end") ? "left" : "right") : (h = l, m = u === "end" ? "top" : "bottom");
-			let g = p - c.top - c.bottom, _ = f - c.left - c.right, v = P(p - c[m], g), y = P(f - c[h], _), b = t.middlewareData.shift, x = !b, S = v, C = y;
-			b != null && b.enabled.x && (C = _), b != null && b.enabled.y && (S = g), x && !u && (d ? C = f - 2 * F(c.left, c.right) : S = p - 2 * F(c.top, c.bottom)), await o({
+			let g = p - c.top - c.bottom, _ = f - c.left - c.right, v = mt(p - c[m], g), y = mt(f - c[h], _), b = t.middlewareData.shift, x = !b, ee = v, S = y;
+			b != null && b.enabled.x && (S = _), b != null && b.enabled.y && (ee = g), x && !u && (d ? S = f - 2 * N(c.left, c.right) : ee = p - 2 * N(c.top, c.bottom)), await o({
 				...t,
-				availableWidth: C,
-				availableHeight: S
+				availableWidth: S,
+				availableHeight: ee
 			});
-			let w = await i.getDimensions(a.floating);
-			return f !== w.width || p !== w.height ? { reset: { rects: !0 } } : {};
+			let C = await i.getDimensions(a.floating);
+			return f !== C.width || p !== C.height ? { reset: { rects: !0 } } : {};
 		}
 	};
 };
 // node_modules/@floating-ui/utils/dist/floating-ui.utils.dom.mjs
-function Pt() {
+function Yt() {
 	return typeof window < "u";
 }
-function Ft(e) {
-	return It(e) ? (e.nodeName || "").toLowerCase() : "#document";
+function Xt(e) {
+	return Zt(e) ? (e.nodeName || "").toLowerCase() : "#document";
 }
-function R(e) {
+function I(e) {
 	var t;
 	return (e == null || (t = e.ownerDocument) == null ? void 0 : t.defaultView) || window;
 }
+function L(e) {
+	return ((Zt(e) ? e.ownerDocument : e.document) || window.document)?.documentElement;
+}
+function Zt(e) {
+	return Yt() ? e instanceof Node || e instanceof I(e).Node : !1;
+}
+function R(e) {
+	return Yt() ? e instanceof Element || e instanceof I(e).Element : !1;
+}
 function z(e) {
-	return ((It(e) ? e.ownerDocument : e.document) || window.document)?.documentElement;
+	return Yt() ? e instanceof HTMLElement || e instanceof I(e).HTMLElement : !1;
 }
-function It(e) {
-	return Pt() ? e instanceof Node || e instanceof R(e).Node : !1;
+function Qt(e) {
+	return !Yt() || typeof ShadowRoot > "u" ? !1 : e instanceof ShadowRoot || e instanceof I(e).ShadowRoot;
 }
-function B(e) {
-	return Pt() ? e instanceof Element || e instanceof R(e).Element : !1;
-}
-function Lt(e) {
-	return Pt() ? e instanceof HTMLElement || e instanceof R(e).HTMLElement : !1;
-}
-function Rt(e) {
-	return !Pt() || typeof ShadowRoot > "u" ? !1 : e instanceof ShadowRoot || e instanceof R(e).ShadowRoot;
-}
-function zt(e) {
-	let { overflow: t, overflowX: n, overflowY: r, display: i } = V(e);
+function $t(e) {
+	let { overflow: t, overflowX: n, overflowY: r, display: i } = B(e);
 	return /auto|scroll|overlay|hidden|clip/.test(t + r + n) && i !== "inline" && i !== "contents";
 }
-function Bt(e) {
-	return /^(table|td|th)$/.test(Ft(e));
+function en(e) {
+	return /^(table|td|th)$/.test(Xt(e));
 }
-function Vt(e) {
+function tn(e) {
 	try {
 		if (e.matches(":popover-open")) return !0;
 	} catch {}
@@ -3131,31 +3302,31 @@ function Vt(e) {
 		return !1;
 	}
 }
-var Ht = /transform|translate|scale|rotate|perspective|filter/, Ut = /paint|layout|strict|content/, Wt = (e) => !!e && e !== "none", Gt;
-function Kt(e) {
-	let t = B(e) ? V(e) : e;
-	return Wt(t.transform) || Wt(t.translate) || Wt(t.scale) || Wt(t.rotate) || Wt(t.perspective) || !Jt() && (Wt(t.backdropFilter) || Wt(t.filter)) || Ht.test(t.willChange || "") || Ut.test(t.contain || "");
+var nn = /transform|translate|scale|rotate|perspective|filter/, rn = /paint|layout|strict|content/, an = (e) => !!e && e !== "none", on;
+function sn(e) {
+	let t = R(e) ? B(e) : e;
+	return an(t.transform) || an(t.translate) || an(t.scale) || an(t.rotate) || an(t.perspective) || !ln() && (an(t.backdropFilter) || an(t.filter)) || nn.test(t.willChange || "") || rn.test(t.contain || "");
 }
-function qt(e) {
-	let t = Zt(e);
-	for (; Lt(t) && !Yt(t);) {
-		if (Kt(t)) return t;
-		if (Vt(t)) return null;
-		t = Zt(t);
+function cn(e) {
+	let t = fn(e);
+	for (; z(t) && !un(t);) {
+		if (sn(t)) return t;
+		if (tn(t)) return null;
+		t = fn(t);
 	}
 	return null;
 }
-function Jt() {
-	return Gt ??= typeof CSS < "u" && CSS.supports && CSS.supports("-webkit-backdrop-filter", "none"), Gt;
+function ln() {
+	return on ??= typeof CSS < "u" && CSS.supports && CSS.supports("-webkit-backdrop-filter", "none"), on;
 }
-function Yt(e) {
-	return /^(html|body|#document)$/.test(Ft(e));
+function un(e) {
+	return /^(html|body|#document)$/.test(Xt(e));
 }
-function V(e) {
-	return R(e).getComputedStyle(e);
+function B(e) {
+	return I(e).getComputedStyle(e);
 }
-function Xt(e) {
-	return B(e) ? {
+function dn(e) {
+	return R(e) ? {
 		scrollLeft: e.scrollLeft,
 		scrollTop: e.scrollTop
 	} : {
@@ -3163,101 +3334,101 @@ function Xt(e) {
 		scrollTop: e.scrollY
 	};
 }
-function Zt(e) {
-	if (Ft(e) === "html") return e;
-	let t = e.assignedSlot || e.parentNode || Rt(e) && e.host || z(e);
-	return Rt(t) ? t.host : t;
+function fn(e) {
+	if (Xt(e) === "html") return e;
+	let t = e.assignedSlot || e.parentNode || Qt(e) && e.host || L(e);
+	return Qt(t) ? t.host : t;
 }
-function Qt(e) {
-	let t = Zt(e);
-	return Yt(t) ? (e.ownerDocument || e).body : Lt(t) && zt(t) ? t : Qt(t);
+function pn(e) {
+	let t = fn(e);
+	return un(t) ? (e.ownerDocument || e).body : z(t) && $t(t) ? t : pn(t);
 }
-function $t(e, t, n) {
+function mn(e, t, n) {
 	t === void 0 && (t = []), n === void 0 && (n = !0);
-	let r = Qt(e), i = r === e.ownerDocument?.body, a = R(r);
+	let r = pn(e), i = r === e.ownerDocument?.body, a = I(r);
 	if (i) {
-		let e = en(a);
-		return t.concat(a, a.visualViewport || [], zt(r) ? r : [], e && n ? $t(e) : []);
+		let e = hn(a);
+		return t.concat(a, a.visualViewport || [], $t(r) ? r : [], e && n ? mn(e) : []);
 	}
-	return t.concat(r, $t(r, [], n));
+	return t.concat(r, mn(r, [], n));
 }
-function en(e) {
+function hn(e) {
 	return e.parent && Object.getPrototypeOf(e.parent) ? e.frameElement : null;
 }
 // node_modules/@floating-ui/dom/dist/floating-ui.dom.mjs
-function tn(e) {
-	let t = V(e), n = parseFloat(t.width) || 0, r = parseFloat(t.height) || 0, i = Lt(e), a = i ? e.offsetWidth : n, o = i ? e.offsetHeight : r, s = et(n) !== a || et(r) !== o;
+function gn(e) {
+	let t = B(e), n = parseFloat(t.width) || 0, r = parseFloat(t.height) || 0, i = z(e), a = i ? e.offsetWidth : n, o = i ? e.offsetHeight : r, s = ht(n) !== a || ht(r) !== o;
 	return s && (n = a, r = o), {
 		width: n,
 		height: r,
 		$: s
 	};
 }
-function nn(e) {
-	return B(e) ? e : e.contextElement;
+function _n(e) {
+	return R(e) ? e : e.contextElement;
 }
-function rn(e) {
-	let t = nn(e);
-	if (!Lt(t)) return I(1);
-	let n = t.getBoundingClientRect(), { width: r, height: i, $: a } = tn(t), o = (a ? et(n.width) : n.width) / r, s = (a ? et(n.height) : n.height) / i;
+function vn(e) {
+	let t = _n(e);
+	if (!z(t)) return P(1);
+	let n = t.getBoundingClientRect(), { width: r, height: i, $: a } = gn(t), o = (a ? ht(n.width) : n.width) / r, s = (a ? ht(n.height) : n.height) / i;
 	return o && Number.isFinite(o) || (o = 1), s && Number.isFinite(s) || (s = 1), {
 		x: o,
 		y: s
 	};
 }
-var an = /*#__PURE__*/ I(0);
-function on(e) {
-	let t = R(e);
-	return !Jt() || !t.visualViewport ? an : {
+var yn = /*#__PURE__*/ P(0);
+function bn(e) {
+	let t = I(e);
+	return !ln() || !t.visualViewport ? yn : {
 		x: t.visualViewport.offsetLeft,
 		y: t.visualViewport.offsetTop
 	};
 }
-function sn(e, t, n) {
-	return t === void 0 && (t = !1), !!n && t && n === R(e);
+function xn(e, t, n) {
+	return t === void 0 && (t = !1), !!n && t && n === I(e);
 }
-function cn(e, t, n, r) {
+function Sn(e, t, n, r) {
 	t === void 0 && (t = !1), n === void 0 && (n = !1);
-	let i = e.getBoundingClientRect(), a = nn(e), o = I(1);
-	t && (r ? B(r) && (o = rn(r)) : o = rn(e));
-	let s = sn(a, n, r) ? on(a) : I(0), c = (i.left + s.x) / o.x, l = (i.top + s.y) / o.y, u = i.width / o.x, d = i.height / o.y;
+	let i = e.getBoundingClientRect(), a = _n(e), o = P(1);
+	t && (r ? R(r) && (o = vn(r)) : o = vn(e));
+	let s = xn(a, n, r) ? bn(a) : P(0), c = (i.left + s.x) / o.x, l = (i.top + s.y) / o.y, u = i.width / o.x, d = i.height / o.y;
 	if (a && r) {
-		let e = R(a), t = B(r) ? R(r) : r, n = e, i = en(n);
+		let e = I(a), t = R(r) ? I(r) : r, n = e, i = hn(n);
 		for (; i && t !== n;) {
-			let e = rn(i), t = i.getBoundingClientRect(), r = V(i), a = t.left + (i.clientLeft + parseFloat(r.paddingLeft)) * e.x, o = t.top + (i.clientTop + parseFloat(r.paddingTop)) * e.y;
-			c *= e.x, l *= e.y, u *= e.x, d *= e.y, c += a, l += o, n = R(i), i = en(n);
+			let e = vn(i), t = i.getBoundingClientRect(), r = B(i), a = t.left + (i.clientLeft + parseFloat(r.paddingLeft)) * e.x, o = t.top + (i.clientTop + parseFloat(r.paddingTop)) * e.y;
+			c *= e.x, l *= e.y, u *= e.x, d *= e.y, c += a, l += o, n = I(i), i = hn(n);
 		}
 	}
-	return St({
+	return Lt({
 		width: u,
 		height: d,
 		x: c,
 		y: l
 	});
 }
-function ln(e, t) {
-	let n = Xt(e).scrollLeft;
-	return t ? t.left + n : cn(z(e)).left + n;
+function Cn(e, t) {
+	let n = dn(e).scrollLeft;
+	return t ? t.left + n : Sn(L(e)).left + n;
 }
-function un(e, t) {
+function wn(e, t) {
 	let n = e.getBoundingClientRect();
 	return {
-		x: n.left + t.scrollLeft - ln(e, n),
+		x: n.left + t.scrollLeft - Cn(e, n),
 		y: n.top + t.scrollTop
 	};
 }
-function dn(e) {
-	let { elements: t, rect: n, offsetParent: r, strategy: i } = e, a = i === "fixed", o = z(r), s = t ? Vt(t.floating) : !1;
+function Tn(e) {
+	let { elements: t, rect: n, offsetParent: r, strategy: i } = e, a = i === "fixed", o = L(r), s = t ? tn(t.floating) : !1;
 	if (r === o || s && a) return n;
 	let c = {
 		scrollLeft: 0,
 		scrollTop: 0
-	}, l = I(1), u = I(0), d = Lt(r);
-	if ((d || !a) && ((Ft(r) !== "body" || zt(o)) && (c = Xt(r)), d)) {
-		let e = cn(r);
-		l = rn(r), u.x = e.x + r.clientLeft, u.y = e.y + r.clientTop;
+	}, l = P(1), u = P(0), d = z(r);
+	if ((d || !a) && ((Xt(r) !== "body" || $t(o)) && (c = dn(r)), d)) {
+		let e = Sn(r);
+		l = vn(r), u.x = e.x + r.clientLeft, u.y = e.y + r.clientTop;
 	}
-	let f = o && !d && !a ? un(o, c) : I(0);
+	let f = o && !d && !a ? wn(o, c) : P(0);
 	return {
 		width: n.width * l.x,
 		height: n.height * l.y,
@@ -3265,29 +3436,29 @@ function dn(e) {
 		y: n.y * l.y - c.scrollTop * l.y + u.y + f.y
 	};
 }
-function fn(e) {
+function En(e) {
 	return e.getClientRects ? Array.from(e.getClientRects()) : [];
 }
-function pn(e) {
-	let t = Xt(e), n = e.ownerDocument.body, r = F(e.scrollWidth, e.clientWidth, n.scrollWidth, n.clientWidth), i = F(e.scrollHeight, e.clientHeight, n.scrollHeight, n.clientHeight), a = -t.scrollLeft + ln(e), o = -t.scrollTop;
-	return V(n).direction === "rtl" && (a += F(e.clientWidth, n.clientWidth) - r), {
+function Dn(e) {
+	let t = dn(e), n = e.ownerDocument.body, r = N(e.scrollWidth, e.clientWidth, n.scrollWidth, n.clientWidth), i = N(e.scrollHeight, e.clientHeight, n.scrollHeight, n.clientHeight), a = -t.scrollLeft + Cn(e), o = -t.scrollTop;
+	return B(n).direction === "rtl" && (a += N(e.clientWidth, n.clientWidth) - r), {
 		width: r,
 		height: i,
 		x: a,
 		y: o
 	};
 }
-var mn = 25;
-function hn(e, t, n) {
+var On = 25;
+function kn(e, t, n) {
 	n === void 0 && (n = "viewport");
-	let r = n === "layoutViewport", i = R(e), a = z(e), o = i.visualViewport, s = a.clientWidth, c = a.clientHeight, l = 0, u = 0;
+	let r = n === "layoutViewport", i = I(e), a = L(e), o = i.visualViewport, s = a.clientWidth, c = a.clientHeight, l = 0, u = 0;
 	if (o) {
-		let e = !Jt() || t === "fixed";
+		let e = !ln() || t === "fixed";
 		r ? e || (l = -o.offsetLeft, u = -o.offsetTop) : (s = o.width, c = o.height, e && (l = o.offsetLeft, u = o.offsetTop));
 	}
-	if (ln(a) <= 0) {
+	if (Cn(a) <= 0) {
 		let e = a.ownerDocument, t = e.body, n = getComputedStyle(t), r = e.compatMode === "CSS1Compat" && parseFloat(n.marginLeft) + parseFloat(n.marginRight) || 0, i = Math.abs(a.clientWidth - t.clientWidth - r), o = getComputedStyle(a).scrollbarGutter === "stable both-edges" ? i / 2 : i;
-		o <= mn && (s -= o);
+		o <= On && (s -= o);
 	}
 	return {
 		width: s,
@@ -3296,8 +3467,8 @@ function hn(e, t, n) {
 		y: u
 	};
 }
-function gn(e, t) {
-	let n = cn(e, !0, t === "fixed"), r = n.top + e.clientTop, i = n.left + e.clientLeft, a = rn(e);
+function An(e, t) {
+	let n = Sn(e, !0, t === "fixed"), r = n.top + e.clientTop, i = n.left + e.clientLeft, a = vn(e);
 	return {
 		width: e.clientWidth * a.x,
 		height: e.clientHeight * a.y,
@@ -3305,13 +3476,13 @@ function gn(e, t) {
 		y: r * a.y
 	};
 }
-function _n(e, t, n) {
+function jn(e, t, n) {
 	let r;
-	if (t === "viewport" || t === "layoutViewport") r = hn(e, n, t);
-	else if (t === "document") r = pn(z(e));
-	else if (B(t)) r = gn(t, n);
+	if (t === "viewport" || t === "layoutViewport") r = kn(e, n, t);
+	else if (t === "document") r = Dn(L(e));
+	else if (R(t)) r = An(t, n);
 	else {
-		let n = on(e);
+		let n = bn(e);
 		r = {
 			x: t.x - n.x,
 			y: t.y - n.y,
@@ -3319,23 +3490,23 @@ function _n(e, t, n) {
 			height: t.height
 		};
 	}
-	return St(r);
+	return Lt(r);
 }
-function vn(e, t) {
+function Mn(e, t) {
 	let n = t.get(e);
 	if (n) return n;
-	let r = $t(e, [], !1).filter((e) => B(e) && Ft(e) !== "body"), i = null, a = V(e).position === "fixed", o = a ? Zt(e) : e;
-	for (; B(o) && !Yt(o);) {
-		let e = V(o), t = Kt(o), n = i ? i.position : a ? "fixed" : "";
-		!t && (n === "fixed" || n === "absolute" && e.position === "static") ? r = r.filter((e) => e !== o) : i = e, o = Zt(o);
+	let r = mn(e, [], !1).filter((e) => R(e) && Xt(e) !== "body"), i = null, a = B(e).position === "fixed", o = a ? fn(e) : e;
+	for (; R(o) && !un(o);) {
+		let e = B(o), t = sn(o), n = i ? i.position : a ? "fixed" : "";
+		!t && (n === "fixed" || n === "absolute" && e.position === "static") ? r = r.filter((e) => e !== o) : i = e, o = fn(o);
 	}
 	return t.set(e, r), r;
 }
-function yn(e) {
-	let { element: t, boundary: n, rootBoundary: r, strategy: i } = e, a = [...n === "clippingAncestors" ? Vt(t) ? [] : vn(t, this._c) : [].concat(n), r], o = _n(t, a[0], i), s = o.top, c = o.right, l = o.bottom, u = o.left;
+function Nn(e) {
+	let { element: t, boundary: n, rootBoundary: r, strategy: i } = e, a = [...n === "clippingAncestors" ? tn(t) ? [] : Mn(t, this._c) : [].concat(n), r], o = jn(t, a[0], i), s = o.top, c = o.right, l = o.bottom, u = o.left;
 	for (let e = 1; e < a.length; e++) {
-		let n = _n(t, a[e], i);
-		s = F(n.top, s), c = P(n.right, c), l = P(n.bottom, l), u = F(n.left, u);
+		let n = jn(t, a[e], i);
+		s = N(n.top, s), c = mt(n.right, c), l = mt(n.bottom, l), u = N(n.left, u);
 	}
 	return {
 		width: c - u,
@@ -3344,24 +3515,24 @@ function yn(e) {
 		y: s
 	};
 }
-function bn(e) {
-	let { width: t, height: n } = tn(e);
+function Pn(e) {
+	let { width: t, height: n } = gn(e);
 	return {
 		width: t,
 		height: n
 	};
 }
-function xn(e, t, n) {
-	let r = Lt(t), i = z(t), a = n === "fixed", o = cn(e, !0, a, t), s = {
+function Fn(e, t, n) {
+	let r = z(t), i = L(t), a = n === "fixed", o = Sn(e, !0, a, t), s = {
 		scrollLeft: 0,
 		scrollTop: 0
-	}, c = I(0);
-	if ((r || !a) && ((Ft(t) !== "body" || zt(i)) && (s = Xt(t)), r)) {
-		let e = cn(t, !0, a, t);
+	}, c = P(0);
+	if ((r || !a) && ((Xt(t) !== "body" || $t(i)) && (s = dn(t)), r)) {
+		let e = Sn(t, !0, a, t);
 		c.x = e.x + t.clientLeft, c.y = e.y + t.clientTop;
 	}
-	!r && i && (c.x = ln(i));
-	let l = i && !r && !a ? un(i, s) : I(0);
+	!r && i && (c.x = Cn(i));
+	let l = i && !r && !a ? wn(i, s) : P(0);
 	return {
 		x: o.left + s.scrollLeft - c.x - l.x,
 		y: o.top + s.scrollTop - c.y - l.y,
@@ -3369,34 +3540,34 @@ function xn(e, t, n) {
 		height: o.height
 	};
 }
-function Sn(e) {
-	return V(e).position === "static";
+function In(e) {
+	return B(e).position === "static";
 }
-function Cn(e, t) {
-	if (!Lt(e) || V(e).position === "fixed") return null;
+function Ln(e, t) {
+	if (!z(e) || B(e).position === "fixed") return null;
 	if (t) return t(e);
 	let n = e.offsetParent;
-	return z(e) === n && (n = n.ownerDocument.body), n;
+	return L(e) === n && (n = n.ownerDocument.body), n;
 }
-function wn(e, t) {
-	let n = R(e);
-	if (Vt(e)) return n;
-	if (!Lt(e)) {
-		let t = Zt(e);
-		for (; t && !Yt(t);) {
-			if (B(t) && !Sn(t)) return t;
-			t = Zt(t);
+function Rn(e, t) {
+	let n = I(e);
+	if (tn(e)) return n;
+	if (!z(e)) {
+		let t = fn(e);
+		for (; t && !un(t);) {
+			if (R(t) && !In(t)) return t;
+			t = fn(t);
 		}
 		return n;
 	}
-	let r = Cn(e, t);
-	for (; r && Bt(r) && Sn(r);) r = Cn(r, t);
-	return r && Yt(r) && Sn(r) && !Kt(r) ? n : r || qt(e) || n;
+	let r = Ln(e, t);
+	for (; r && en(r) && In(r);) r = Ln(r, t);
+	return r && un(r) && In(r) && !sn(r) ? n : r || cn(e) || n;
 }
-var Tn = async function(e) {
-	let t = this.getOffsetParent || wn, n = this.getDimensions, r = await n(e.floating);
+var zn = async function(e) {
+	let t = this.getOffsetParent || Rn, n = this.getDimensions, r = await n(e.floating);
 	return {
-		reference: xn(e.reference, await t(e.floating), e.strategy),
+		reference: Fn(e.reference, await t(e.floating), e.strategy),
 		floating: {
 			x: 0,
 			y: 0,
@@ -3405,26 +3576,26 @@ var Tn = async function(e) {
 		}
 	};
 };
-function En(e) {
-	return V(e).direction === "rtl";
+function Bn(e) {
+	return B(e).direction === "rtl";
 }
-var Dn = {
-	convertOffsetParentRelativeRectToViewportRelativeRect: dn,
-	getDocumentElement: z,
-	getClippingRect: yn,
-	getOffsetParent: wn,
-	getElementRects: Tn,
-	getClientRects: fn,
-	getDimensions: bn,
-	getScale: rn,
-	isElement: B,
-	isRTL: En
+var Vn = {
+	convertOffsetParentRelativeRectToViewportRelativeRect: Tn,
+	getDocumentElement: L,
+	getClippingRect: Nn,
+	getOffsetParent: Rn,
+	getElementRects: zn,
+	getClientRects: En,
+	getDimensions: Pn,
+	getScale: vn,
+	isElement: R,
+	isRTL: Bn
 };
-function On(e, t) {
+function Hn(e, t) {
 	return e.x === t.x && e.y === t.y && e.width === t.width && e.height === t.height;
 }
-function kn(e, t, n) {
-	let r = null, i, a = z(e);
+function Un(e, t, n) {
+	let r = null, i, a = L(e);
 	function o() {
 		var e;
 		clearTimeout(i), (e = r) == null || e.disconnect(), r = null;
@@ -3433,13 +3604,13 @@ function kn(e, t, n) {
 		n === void 0 && (n = !1), c === void 0 && (c = 1), o();
 		let l = e.getBoundingClientRect(), { left: u, top: d, width: f, height: p } = l;
 		if (n || t(), !f || !p) return;
-		let m = tt(d), h = tt(a.clientWidth - (u + f)), g = tt(a.clientHeight - (d + p)), _ = tt(u), v = {
+		let m = gt(d), h = gt(a.clientWidth - (u + f)), g = gt(a.clientHeight - (d + p)), _ = gt(u), v = {
 			rootMargin: -m + "px " + -h + "px " + -g + "px " + -_ + "px",
-			threshold: F(0, P(1, c)) || 1
+			threshold: N(0, mt(1, c)) || 1
 		}, y = !0;
 		function b(t) {
 			let n = t[0].intersectionRatio;
-			if (!On(l, e.getBoundingClientRect())) return s();
+			if (!Hn(l, e.getBoundingClientRect())) return s();
 			if (n !== c) {
 				if (!y) return s();
 				n ? s(!1, n) : i = setTimeout(() => {
@@ -3458,18 +3629,18 @@ function kn(e, t, n) {
 		}
 		r.observe(e);
 	}
-	let c = R(e), l = () => s(n);
+	let c = I(e), l = () => s(n);
 	return c.addEventListener("resize", l), s(!0), () => {
 		c.removeEventListener("resize", l), o();
 	};
 }
-function An(e, t, n, r) {
+function Wn(e, t, n, r) {
 	r === void 0 && (r = {});
-	let { ancestorScroll: i = !0, ancestorResize: a = !0, elementResize: o = typeof ResizeObserver == "function", layoutShift: s = typeof IntersectionObserver == "function", animationFrame: c = !1 } = r, l = nn(e), u = i || a ? [...l ? $t(l) : [], ...t ? $t(t) : []] : [];
+	let { ancestorScroll: i = !0, ancestorResize: a = !0, elementResize: o = typeof ResizeObserver == "function", layoutShift: s = typeof IntersectionObserver == "function", animationFrame: c = !1 } = r, l = _n(e), u = i || a ? [...l ? mn(l) : [], ...t ? mn(t) : []] : [];
 	u.forEach((e) => {
 		i && e.addEventListener("scroll", n), a && e.addEventListener("resize", n);
 	});
-	let d = l && s ? kn(l, n, a) : null, f = -1, p = null;
+	let d = l && s ? Un(l, n, a) : null, f = -1, p = null;
 	o && (p = new ResizeObserver((e) => {
 		let [r] = e;
 		r && r.target === l && p && t && (p.unobserve(t), cancelAnimationFrame(f), f = requestAnimationFrame(() => {
@@ -3477,11 +3648,11 @@ function An(e, t, n, r) {
 			(e = p) == null || e.observe(t);
 		})), n();
 	}), l && !c && p.observe(l), t && p.observe(t));
-	let m, h = c ? cn(e) : null;
+	let m, h = c ? Sn(e) : null;
 	c && g();
 	function g() {
-		let t = cn(e);
-		h && !On(h, t) && n(), h = t, m = requestAnimationFrame(g);
+		let t = Sn(e);
+		h && !Hn(h, t) && n(), h = t, m = requestAnimationFrame(g);
 	}
 	return n(), () => {
 		var e;
@@ -3490,35 +3661,35 @@ function An(e, t, n, r) {
 		}), d?.(), (e = p) == null || e.disconnect(), p = null, c && cancelAnimationFrame(m);
 	};
 }
-var jn = jt, Mn = Mt, Nn = Ot, Pn = Nt, Fn = Dt, In = (e, t, n) => {
+var Gn = Kt, Kn = qt, qn = Ut, Jn = Jt, Yn = Ht, Xn = (e, t, n) => {
 	let r = /* @__PURE__ */ new Map(), i = n ?? {}, a = {
-		...Dn,
+		...Vn,
 		...i.platform,
 		_c: r
 	};
-	return Et(e, t, {
+	return Vt(e, t, {
 		...i,
 		platform: a
 	});
 };
 // node_modules/composed-offset-position/dist/composed-offset-position.browser.min.mjs
-function Ln(e) {
-	return zn(e);
+function Zn(e) {
+	return $n(e);
 }
-function Rn(e) {
+function Qn(e) {
 	return e.assignedSlot ? e.assignedSlot : e.parentNode instanceof ShadowRoot ? e.parentNode.host : e.parentNode;
 }
-function zn(e) {
-	for (let t = e; t; t = Rn(t)) if (t instanceof Element && getComputedStyle(t).display === "none") return null;
-	for (let t = Rn(e); t; t = Rn(t)) {
+function $n(e) {
+	for (let t = e; t; t = Qn(t)) if (t instanceof Element && getComputedStyle(t).display === "none") return null;
+	for (let t = Qn(e); t; t = Qn(t)) {
 		if (!(t instanceof Element)) continue;
 		let e = getComputedStyle(t);
-		if (e.display !== "contents" && (e.position !== "static" || Kt(e) || t.tagName === "BODY")) return t;
+		if (e.display !== "contents" && (e.position !== "static" || sn(e) || t.tagName === "BODY")) return t;
 	}
 	return null;
 }
 // node_modules/@verbb/plugin-kit-web/dist/chunks/pk-popup-BhAQq8-2.js
-function Bn(e, t) {
+function er(e, t) {
 	if (!t) return null;
 	let n = e.getRootNode();
 	if (n instanceof Document || n instanceof ShadowRoot) {
@@ -3527,7 +3698,7 @@ function Bn(e, t) {
 	}
 	return e.ownerDocument.getElementById(t);
 }
-var Vn = class extends Event {
+var tr = class extends Event {
 	constructor() {
 		super("pk-reposition", {
 			bubbles: !0,
@@ -3535,7 +3706,7 @@ var Vn = class extends Event {
 			composed: !0
 		});
 	}
-}, Hn = u`
+}, nr = u`
     @layer pk-component {
         :host {
             display: contents;
@@ -3635,21 +3806,21 @@ var Vn = class extends Event {
         }
     }
 `;
-function Un(e) {
+function rr(e) {
 	return typeof e == "object" && !!e && "getBoundingClientRect" in e;
 }
-function Wn(e) {
-	return e || ($e ? "absolute" : "fixed");
+function ir(e) {
+	return e || (pt ? "absolute" : "fixed");
 }
-function Gn(e, t) {
-	if ($e && !Un(e) && t === "scroll") return $t(e).filter((e) => e instanceof Element);
+function ar(e, t) {
+	if (pt && !rr(e) && t === "scroll") return mn(e).filter((e) => e instanceof Element);
 }
-var H = class extends c {
+var V = class extends c {
 	constructor(...e) {
 		super(...e), this.anchor = "", this.active = !1, this.boundary = "viewport", this.placement = "bottom-start", this.distance = 4, this.skidding = 0, this.flip = !0, this.flipFallbackPlacements = "", this.flipFallbackStrategy = "best-fit", this.flipPadding = 8, this.shift = !0, this.shiftPadding = 8, this.arrow = !1, this.arrowPlacement = "anchor", this.arrowPadding = 10, this.autoSizePadding = 8, this.anchorTracking = !0, this.hoverBridge = !1, this.anchorElement = null, this.settlingInitialPosition = !1, this.settleGeneration = 0;
 	}
 	static {
-		this.styles = Hn;
+		this.styles = nr;
 	}
 	disconnectedCallback() {
 		this.stop(), super.disconnectedCallback();
@@ -3663,40 +3834,40 @@ var H = class extends c {
 	async repositionAsync(e = !0) {
 		let t = this.popupElement, n = this.arrow ? this.arrowElement : null;
 		if (!this.active || !this.anchorElement || !t) return !1;
-		let r = Gn(this.anchorElement, this.boundary), i = [jn({
+		let r = ar(this.anchorElement, this.boundary), i = [Gn({
 			mainAxis: this.distance,
 			crossAxis: this.skidding
 		})];
-		this.sync ? i.push(Pn({ apply: ({ rects: e }) => {
+		this.sync ? i.push(Jn({ apply: ({ rects: e }) => {
 			let n = this.sync === "width" || this.sync === "both", r = this.sync === "height" || this.sync === "both";
 			t.style.width = n ? `${e.reference.width}px` : "", t.style.height = r ? `${e.reference.height}px` : "";
-		} })) : (t.style.width = "", t.style.height = ""), this.flip && i.push(Nn({
+		} })) : (t.style.width = "", t.style.height = ""), this.flip && i.push(qn({
 			boundary: r,
 			fallbackPlacements: this.flipFallbackPlacements ? this.flipFallbackPlacements.split(" ").map((e) => e.trim()).filter(Boolean) : void 0,
 			fallbackStrategy: this.flipFallbackStrategy === "best-fit" ? "bestFit" : "initialPlacement",
 			padding: this.flipPadding
-		})), this.shift && i.push(Mn({
+		})), this.shift && i.push(Kn({
 			boundary: r,
 			padding: this.shiftPadding
-		})), this.autoSize ? i.push(Pn({
+		})), this.autoSize ? i.push(Jn({
 			boundary: r,
 			padding: this.autoSizePadding,
 			apply: ({ availableHeight: e, availableWidth: n }) => {
 				let r = this.autoSize === "horizontal" || this.autoSize === "both", i = this.autoSize === "vertical" || this.autoSize === "both";
 				r ? t.style.setProperty("--pk-popup-available-width", `${Math.max(0, Math.floor(n))}px`) : t.style.removeProperty("--pk-popup-available-width"), i ? t.style.setProperty("--pk-popup-available-height", `${Math.max(0, Math.floor(e))}px`) : t.style.removeProperty("--pk-popup-available-height");
 			}
-		})) : (t.style.removeProperty("--pk-popup-available-width"), t.style.removeProperty("--pk-popup-available-height")), this.arrow && n && i.push(Fn({
+		})) : (t.style.removeProperty("--pk-popup-available-width"), t.style.removeProperty("--pk-popup-available-height")), this.arrow && n && i.push(Yn({
 			element: n,
 			padding: this.arrowPadding
 		}));
-		let a = Wn(this.positionMethod), o = a === "fixed";
+		let a = ir(this.positionMethod), o = a === "fixed";
 		t.classList.toggle("popup-fixed", o);
-		let s = $e ? (e) => Dn.getOffsetParent(e, Ln) : Dn.getOffsetParent, { x: c, y: l, middlewareData: u, placement: d } = await In(this.anchorElement, t, {
+		let s = pt ? (e) => Vn.getOffsetParent(e, Zn) : Vn.getOffsetParent, { x: c, y: l, middlewareData: u, placement: d } = await Xn(this.anchorElement, t, {
 			placement: this.placement,
 			middleware: i,
 			strategy: a,
 			platform: {
-				...Dn,
+				...Vn,
 				getOffsetParent: s
 			}
 		});
@@ -3714,7 +3885,7 @@ var H = class extends c {
 		}), this.anchorElement) {
 			let e = this.anchorElement.getBoundingClientRect(), n = t.getBoundingClientRect();
 			t.style.setProperty("--pk-anchor-width", `${e.width}px`), t.style.setProperty("--pk-anchor-height", `${e.height}px`);
-			let r = Xe(d, e, n, this.distance, u.shift);
+			let r = ut(d, e, n, this.distance, u.shift);
 			t.style.setProperty("--pk-transform-origin", r);
 		}
 		if (this.arrow && n) {
@@ -3732,7 +3903,7 @@ var H = class extends c {
 				[f]: "calc(-1 * var(--pk-popup-arrow-size, 6px) / 2)"
 			});
 		}
-		return requestAnimationFrame(() => this.updateHoverBridge()), e && this.dispatchEvent(new Vn()), !0;
+		return requestAnimationFrame(() => this.updateHoverBridge()), e && this.dispatchEvent(new tr()), !0;
 	}
 	frames(e) {
 		return new Promise((t) => {
@@ -3744,14 +3915,14 @@ var H = class extends c {
 	}
 	async settleInitialPosition() {
 		let e = ++this.settleGeneration, t = this.popupElement;
-		t ? (await this.frames(2), this.active && e === this.settleGeneration && (await this.repositionAsync(!1), t.offsetHeight, await this.frames(1), this.active && e === this.settleGeneration && (await this.repositionAsync(!1), this.active && e === this.settleGeneration && (t.classList.add("positioned"), this.settlingInitialPosition = !1, requestAnimationFrame(() => this.updateHoverBridge()), this.dispatchEvent(new Vn()))))) : this.settlingInitialPosition = !1;
+		t ? (await this.frames(2), this.active && e === this.settleGeneration && (await this.repositionAsync(!1), t.offsetHeight, await this.frames(1), this.active && e === this.settleGeneration && (await this.repositionAsync(!1), this.active && e === this.settleGeneration && (t.classList.add("positioned"), this.settlingInitialPosition = !1, requestAnimationFrame(() => this.updateHoverBridge()), this.dispatchEvent(new tr()))))) : this.settlingInitialPosition = !1;
 	}
 	resolveAnchor() {
 		if (typeof this.anchor == "string" && this.anchor) {
-			this.anchorElement = Bn(this, this.anchor);
+			this.anchorElement = er(this, this.anchor);
 			return;
 		}
-		if (this.anchor instanceof Element || Un(this.anchor)) {
+		if (this.anchor instanceof Element || rr(this.anchor)) {
 			this.anchorElement = this.anchor;
 			return;
 		}
@@ -3762,7 +3933,7 @@ var H = class extends c {
 		await this.stop(), this.resolveAnchor(), this.anchorElement && this.active && this.start();
 	}
 	usesPopoverTopLayer() {
-		return $e && this.positionMethod !== "fixed";
+		return pt && this.positionMethod !== "fixed";
 	}
 	stop() {
 		return new Promise((e) => {
@@ -3777,7 +3948,7 @@ var H = class extends c {
 		await this.stop();
 	}
 	start() {
-		this.anchorElement && this.active && this.isConnected && this.popupElement && (this.popupElement.classList.remove("positioned"), this.settlingInitialPosition = !0, this.usesPopoverTopLayer() && this.popupElement.showPopover?.(), this.anchorTracking && (this.cleanup = An(this.anchorElement, this.popupElement, () => {
+		this.anchorElement && this.active && this.isConnected && this.popupElement && (this.popupElement.classList.remove("positioned"), this.settlingInitialPosition = !0, this.usesPopoverTopLayer() && this.popupElement.showPopover?.(), this.anchorTracking && (this.cleanup = Wn(this.anchorElement, this.popupElement, () => {
 			this.settlingInitialPosition || (this.trackingFrame !== void 0 && cancelAnimationFrame(this.trackingFrame), this.trackingFrame = requestAnimationFrame(() => {
 				this.trackingFrame = void 0, this.reposition();
 			}));
@@ -3796,12 +3967,12 @@ var H = class extends c {
 		r ? t.top < n.top ? (i = t.left, a = t.bottom, o = t.right, s = t.bottom, c = n.left, l = n.top, u = n.right, d = n.top) : (i = n.left, a = n.bottom, o = n.right, s = n.bottom, c = t.left, l = t.top, u = t.right, d = t.top) : t.left < n.left ? (i = t.right, a = t.top, o = n.left, s = n.top, c = t.right, l = t.bottom, u = n.left, d = n.bottom) : (i = n.right, a = n.top, o = t.left, s = t.top, c = n.right, l = n.bottom, u = t.left, d = t.bottom), this.style.setProperty("--pk-hover-bridge-top-left-x", `${i}px`), this.style.setProperty("--pk-hover-bridge-top-left-y", `${a}px`), this.style.setProperty("--pk-hover-bridge-top-right-x", `${o}px`), this.style.setProperty("--pk-hover-bridge-top-right-y", `${s}px`), this.style.setProperty("--pk-hover-bridge-bottom-left-x", `${c}px`), this.style.setProperty("--pk-hover-bridge-bottom-left-y", `${l}px`), this.style.setProperty("--pk-hover-bridge-bottom-right-x", `${u}px`), this.style.setProperty("--pk-hover-bridge-bottom-right-y", `${d}px`);
 	}
 	render() {
-		let e = !$e || this.positionMethod === "fixed", t = this.usesPopoverTopLayer();
-		return g`
+		let e = !pt || this.positionMethod === "fixed", t = this.usesPopoverTopLayer();
+		return _`
             <slot name="anchor" @slotchange=${() => {
 			this.handleAnchorChange();
 		}}></slot>
-            ${this.hoverBridge ? g`
+            ${this.hoverBridge ? _`
                 <div
                     part="hover-bridge"
                     class=${o({
@@ -3810,9 +3981,9 @@ var H = class extends c {
 		})}
                     aria-hidden="true"
                 ></div>
-            ` : y}
+            ` : b}
             <div
-                popover=${t ? "manual" : y}
+                popover=${t ? "manual" : b}
                 part="popup"
                 class=${o({
 			popup: !0,
@@ -3820,36 +3991,36 @@ var H = class extends c {
 			"popup-fixed": e
 		})}
             >
-                ${this.arrow ? g`<div part="arrow" class="arrow"></div>` : y}
+                ${this.arrow ? _`<div part="arrow" class="arrow"></div>` : b}
                 <slot></slot>
             </div>
         `;
 	}
 };
-f([l()], H.prototype, "anchor", void 0), f([l({
+f([l()], V.prototype, "anchor", void 0), f([l({
 	type: Boolean,
 	reflect: !0
-})], H.prototype, "active", void 0), f([l({ attribute: "position-method" })], H.prototype, "positionMethod", void 0), f([l({ reflect: !0 })], H.prototype, "boundary", void 0), f([l({ reflect: !0 })], H.prototype, "placement", void 0), f([l({ type: Number })], H.prototype, "distance", void 0), f([l({ type: Number })], H.prototype, "skidding", void 0), f([l({ type: Boolean })], H.prototype, "flip", void 0), f([l({ attribute: "flip-fallback-placements" })], H.prototype, "flipFallbackPlacements", void 0), f([l({ attribute: "flip-fallback-strategy" })], H.prototype, "flipFallbackStrategy", void 0), f([l({
+})], V.prototype, "active", void 0), f([l({ attribute: "position-method" })], V.prototype, "positionMethod", void 0), f([l({ reflect: !0 })], V.prototype, "boundary", void 0), f([l({ reflect: !0 })], V.prototype, "placement", void 0), f([l({ type: Number })], V.prototype, "distance", void 0), f([l({ type: Number })], V.prototype, "skidding", void 0), f([l({ type: Boolean })], V.prototype, "flip", void 0), f([l({ attribute: "flip-fallback-placements" })], V.prototype, "flipFallbackPlacements", void 0), f([l({ attribute: "flip-fallback-strategy" })], V.prototype, "flipFallbackStrategy", void 0), f([l({
 	attribute: "flip-padding",
 	type: Number
-})], H.prototype, "flipPadding", void 0), f([l({ type: Boolean })], H.prototype, "shift", void 0), f([l({
+})], V.prototype, "flipPadding", void 0), f([l({ type: Boolean })], V.prototype, "shift", void 0), f([l({
 	attribute: "shift-padding",
 	type: Number
-})], H.prototype, "shiftPadding", void 0), f([l({ type: Boolean })], H.prototype, "arrow", void 0), f([l({ attribute: "arrow-placement" })], H.prototype, "arrowPlacement", void 0), f([l({
+})], V.prototype, "shiftPadding", void 0), f([l({ type: Boolean })], V.prototype, "arrow", void 0), f([l({ attribute: "arrow-placement" })], V.prototype, "arrowPlacement", void 0), f([l({
 	attribute: "arrow-padding",
 	type: Number
-})], H.prototype, "arrowPadding", void 0), f([l()], H.prototype, "sync", void 0), f([l({ attribute: "auto-size" })], H.prototype, "autoSize", void 0), f([l({
+})], V.prototype, "arrowPadding", void 0), f([l()], V.prototype, "sync", void 0), f([l({ attribute: "auto-size" })], V.prototype, "autoSize", void 0), f([l({
 	attribute: "auto-size-padding",
 	type: Number
-})], H.prototype, "autoSizePadding", void 0), f([l({
+})], V.prototype, "autoSizePadding", void 0), f([l({
 	attribute: "anchor-tracking",
 	type: Boolean
-})], H.prototype, "anchorTracking", void 0), f([l({
+})], V.prototype, "anchorTracking", void 0), f([l({
 	attribute: "hover-bridge",
 	type: Boolean
-})], H.prototype, "hoverBridge", void 0), f([d(".popup")], H.prototype, "popupElement", void 0), f([d(".arrow")], H.prototype, "arrowElement", void 0), H = f([m("pk-popup")], H);
+})], V.prototype, "hoverBridge", void 0), f([d(".popup")], V.prototype, "popupElement", void 0), f([d(".arrow")], V.prototype, "arrowElement", void 0), V = f([m("pk-popup")], V);
 // node_modules/@verbb/plugin-kit-web/dist/chunks/popup-pointer-Bh_d205v.js
-function Kn(e) {
+function or(e) {
 	if (e.panel instanceof Element) {
 		let t = e.panel.closest("pk-popup");
 		if (t) return t;
@@ -3858,17 +4029,17 @@ function Kn(e) {
 	}
 	return e.host instanceof HTMLElement ? e.host.shadowRoot?.querySelector("pk-popup") ?? e.host.querySelector(":scope > pk-popup") ?? e.host.querySelector("pk-popup") : null;
 }
-function qn(e, t = {}) {
+function sr(e, t = {}) {
 	let n = e.composedPath();
 	if (t.host && n.includes(t.host) || t.anchor && n.includes(t.anchor) || t.panel && n.includes(t.panel)) return !0;
-	let r = Kn(t);
+	let r = or(t);
 	return r && n.includes(r) ? !0 : n.some((e) => e instanceof HTMLElement ? r && e.classList.contains("popup") && (e === r || r.contains(e)) ? !0 : t.extraMatches?.(e) ?? !1 : !1);
 }
-function Jn(e, t = {}) {
-	return qn(e, t);
+function cr(e, t = {}) {
+	return sr(e, t);
 }
 // node_modules/@verbb/plugin-kit-web/dist/chunks/popup-content-animation.styles-CJ8zGJz-.js
-var Yn = u`
+var lr = u`
     @layer pk-component {
         .pk-popup-content {
             transform-origin: var(--pk-transform-origin, top);
@@ -3971,9 +4142,9 @@ var Yn = u`
             transform: scale(1) translateX(0);
         }
     }
-`, Xn = [
+`, ur = [
 	i(),
-	Yn,
+	lr,
 	u`
         @layer pk-component {
             :host {
@@ -4048,18 +4219,18 @@ var Yn = u`
             }
         }
     `
-], U = class extends c {
+], H = class extends c {
 	constructor(...e) {
-		super(...e), this.open = !1, this.label = "", this.placement = "bottom", this.sideOffset = 4, this.flush = !1, this.withArrow = !1, this.for = "", this.anchor = null, this.triggerElement = null, this.closing = !1, this.panelAnimated = !1, this.triggerId = E("pk-popover-trigger"), this.dismissRegistered = !1, this.syncingOpenSideEffects = !1, this.exitAnimationPromise = null, this.handleToggleClick = (e) => {
+		super(...e), this.open = !1, this.label = "", this.placement = "bottom", this.sideOffset = 4, this.flush = !1, this.withArrow = !1, this.for = "", this.anchor = null, this.triggerElement = null, this.closing = !1, this.panelAnimated = !1, this.triggerId = ne("pk-popover-trigger"), this.dismissRegistered = !1, this.syncingOpenSideEffects = !1, this.exitAnimationPromise = null, this.handleToggleClick = (e) => {
 			e.preventDefault(), e.stopPropagation(), !this.closing && (this.open = !this.open);
 		}, this.onDocumentPointerDown = (e) => {
 			this.isPointerInside(e) || this.closing || this.closePopover("light-dismiss");
 		}, this.onDocumentKeyDown = (e) => {
-			e.key === "Escape" && le(this) && !this.closing && (e.preventDefault(), e.stopPropagation(), this.closePopover("escape"));
+			e.key === "Escape" && be(this) && !this.closing && (e.preventDefault(), e.stopPropagation(), this.closePopover("escape"));
 		};
 	}
 	static {
-		this.styles = Xn;
+		this.styles = ur;
 	}
 	get panelElement() {
 		return this.popupElement?.getContentElement() ?? null;
@@ -4091,13 +4262,13 @@ var Yn = u`
 			this.panelElement && (this.panelElement.hidden = !1), this.syncExpanded();
 			return;
 		}
-		if (!this.dispatchEvent(new de())) {
+		if (!this.dispatchEvent(new Se())) {
 			this.syncingOpenSideEffects = !0, this.open = !1, this.syncingOpenSideEffects = !1;
 			return;
 		}
-		this.syncingOpenSideEffects = !0, this.open = !0, this.syncingOpenSideEffects = !1, this.closing = !1, this.panelAnimated = !1, this.panelElement && (this.panelElement.hidden = !1, Ze(this.panelElement, this.placement)), this.syncExpanded(), this.registerDismissHandlers(), await this.updateComplete;
-		let e = await Qe(this.popupElement, this.placement, 300, { requireEvent: !0 });
-		this.panelElement && Ze(this.panelElement, e), this.panelAnimated = !0, this.dispatchEvent(new fe()), this.dispatchEvent(new CustomEvent("pk-open-change", {
+		this.syncingOpenSideEffects = !0, this.open = !0, this.syncingOpenSideEffects = !1, this.closing = !1, this.panelAnimated = !1, this.panelElement && (this.panelElement.hidden = !1, dt(this.panelElement, this.placement)), this.syncExpanded(), this.registerDismissHandlers(), await this.updateComplete;
+		let e = await ft(this.popupElement, this.placement, 300, { requireEvent: !0 });
+		this.panelElement && dt(this.panelElement, e), this.panelAnimated = !0, this.dispatchEvent(new Ce()), this.dispatchEvent(new CustomEvent("pk-open-change", {
 			detail: { open: !0 },
 			bubbles: !0,
 			composed: !0
@@ -4106,7 +4277,7 @@ var Yn = u`
 	async closePopover(e = "unknown", t = !1) {
 		if (this.exitAnimationPromise) return this.exitAnimationPromise;
 		if (!this.dismissRegistered && !this.closing && !this.open) return;
-		let n = new pe(e);
+		let n = new we(e);
 		if (!this.dispatchEvent(n)) {
 			this.syncingOpenSideEffects = !0, this.open = !0, this.syncingOpenSideEffects = !1, this.closing = !1, this.panelAnimated = !0;
 			return;
@@ -4114,8 +4285,8 @@ var Yn = u`
 		this.unregisterDismissHandlers(), this.closing = !0, this.panelAnimated = !1, this.open && (this.syncingOpenSideEffects = !0, this.open = !1, this.syncingOpenSideEffects = !1);
 		let r = async () => {
 			t || (await this.updateComplete, await this.waitForExitAnimation());
-			let n = !t && e !== "light-dismiss" && this.isConnected && ([...He()].some((e) => this.contains(e) || this.panelElement?.contains(e)) || (e === "close-button" || e === "escape") && document.activeElement === document.body);
-			this.closing = !1, this.panelAnimated = !1, this.panelElement && (this.panelElement.hidden = !0, this.panelElement.removeAttribute("data-side")), this.syncExpanded(), n && this.getAnchorElement()?.focus({ preventScroll: !0 }), this.dispatchEvent(new me()), this.dispatchEvent(new CustomEvent("pk-open-change", {
+			let n = !t && e !== "light-dismiss" && this.isConnected && ([...nt()].some((e) => this.contains(e) || this.panelElement?.contains(e)) || (e === "close-button" || e === "escape") && document.activeElement === document.body);
+			this.closing = !1, this.panelAnimated = !1, this.panelElement && (this.panelElement.hidden = !0, this.panelElement.removeAttribute("data-side")), this.syncExpanded(), n && this.getAnchorElement()?.focus({ preventScroll: !0 }), this.dispatchEvent(new Te()), this.dispatchEvent(new CustomEvent("pk-open-change", {
 				detail: { open: !1 },
 				bubbles: !0,
 				composed: !0
@@ -4138,30 +4309,30 @@ var Yn = u`
 		}) : Promise.resolve();
 	}
 	getAnchor() {
-		return this.anchor ? this.anchor : this.for ? Bn(this, this.for) : this.triggerElement ? this.triggerElement : null;
+		return this.anchor ? this.anchor : this.for ? er(this, this.for) : this.triggerElement ? this.triggerElement : null;
 	}
 	registerDismissHandlers() {
-		this.dismissRegistered || (se(this), this.dismissRegistered = !0, document.addEventListener("pointerdown", this.onDocumentPointerDown, !0), document.addEventListener("keydown", this.onDocumentKeyDown, !0));
+		this.dismissRegistered || (ve(this), this.dismissRegistered = !0, document.addEventListener("pointerdown", this.onDocumentPointerDown, !0), document.addEventListener("keydown", this.onDocumentKeyDown, !0));
 	}
 	unregisterDismissHandlers() {
-		this.dismissRegistered &&= (ce(this), !1), document.removeEventListener("pointerdown", this.onDocumentPointerDown, !0), document.removeEventListener("keydown", this.onDocumentKeyDown, !0);
+		this.dismissRegistered &&= (ye(this), !1), document.removeEventListener("pointerdown", this.onDocumentPointerDown, !0), document.removeEventListener("keydown", this.onDocumentKeyDown, !0);
 	}
 	isPointerInside(e) {
-		return Jn(e, {
+		return cr(e, {
 			host: this,
 			anchor: this.getAnchorElement(),
 			panel: this.panelElement
 		});
 	}
 	getAnchorElement() {
-		return this.anchor instanceof HTMLElement ? this.anchor : this.triggerElement ? this.triggerElement : this.for ? Bn(this, this.for) : null;
+		return this.anchor instanceof HTMLElement ? this.anchor : this.triggerElement ? this.triggerElement : this.for ? er(this, this.for) : null;
 	}
 	syncExpanded() {
 		this.triggerElement?.setAttribute("aria-expanded", this.open ? "true" : "false");
 	}
 	render() {
 		let e = this.getAnchor();
-		return g`
+		return _`
             <slot name="trigger" @slotchange=${this.onTriggerSlotChange}></slot>
             <pk-popup
                 .active=${this.open || this.closing}
@@ -4175,15 +4346,15 @@ var Yn = u`
                 <div
                     part="panel"
                     role="dialog"
-                    aria-label=${this.label || this.triggerElement?.getAttribute("aria-label") || this.triggerElement?.textContent?.trim() || y}
+                    aria-label=${this.label || this.triggerElement?.getAttribute("aria-label") || this.triggerElement?.textContent?.trim() || b}
                     class=${o({
 			panel: !0,
 			"pk-popup-content": !0,
 			closing: this.closing
 		})}
                     ?hidden=${!this.open && !this.closing}
-                    data-open=${this.panelAnimated && !this.closing ? "" : y}
-                    tabindex=${this.open ? "-1" : y}
+                    data-open=${this.panelAnimated && !this.closing ? "" : b}
+                    tabindex=${this.open ? "-1" : b}
                 >
                     <slot></slot>
                 </div>
@@ -4194,19 +4365,19 @@ var Yn = u`
 f([l({
 	type: Boolean,
 	reflect: !0
-})], U.prototype, "open", void 0), f([l()], U.prototype, "label", void 0), f([l({ reflect: !0 })], U.prototype, "placement", void 0), f([l({
+})], H.prototype, "open", void 0), f([l()], H.prototype, "label", void 0), f([l({ reflect: !0 })], H.prototype, "placement", void 0), f([l({
 	attribute: "side-offset",
 	type: Number
-})], U.prototype, "sideOffset", void 0), f([l({
+})], H.prototype, "sideOffset", void 0), f([l({
 	type: Boolean,
 	reflect: !0
-})], U.prototype, "flush", void 0), f([l({
+})], H.prototype, "flush", void 0), f([l({
 	attribute: "with-arrow",
 	type: Boolean,
 	reflect: !0
-})], U.prototype, "withArrow", void 0), f([l({ reflect: !0 })], U.prototype, "for", void 0), f([l({ attribute: !1 })], U.prototype, "anchor", void 0), f([d("pk-popup")], U.prototype, "popupElement", void 0), f([p()], U.prototype, "triggerElement", void 0), f([p()], U.prototype, "closing", void 0), f([p()], U.prototype, "panelAnimated", void 0), U = f([m("pk-popover")], U);
-// node_modules/@verbb/plugin-kit-web/dist/chunks/sync-listbox-separators-saLEtPpJ.js
-var Zn = /* @__PURE__ */ new Set([
+})], H.prototype, "withArrow", void 0), f([l({ reflect: !0 })], H.prototype, "for", void 0), f([l({ attribute: !1 })], H.prototype, "anchor", void 0), f([d("pk-popup")], H.prototype, "popupElement", void 0), f([p()], H.prototype, "triggerElement", void 0), f([p()], H.prototype, "closing", void 0), f([p()], H.prototype, "panelAnimated", void 0), H = f([m("pk-popover")], H);
+// node_modules/@verbb/plugin-kit-web/dist/chunks/sync-listbox-separators-vHqPAH8c.js
+var dr = /* @__PURE__ */ new Set([
 	"ArrowDown",
 	"ArrowUp",
 	"ArrowLeft",
@@ -4217,13 +4388,13 @@ var Zn = /* @__PURE__ */ new Set([
 	" ",
 	"Escape"
 ]);
-function Qn(e) {
+function fr(e) {
 	return e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey;
 }
-function $n(e) {
+function pr(e) {
 	return e.filter((e) => !e.hasAttribute("disabled") && !e.hasAttribute("hidden") && e.getAttribute("aria-disabled") !== "true" && e.getAttribute("aria-hidden") !== "true");
 }
-function er(e, t, n) {
+function mr(e, t, n) {
 	if (n) {
 		n(t);
 		return;
@@ -4231,29 +4402,27 @@ function er(e, t, n) {
 	let r = e[t];
 	r instanceof HTMLElement && "focusControl" in r && typeof r.focusControl == "function" ? r.focusControl() : r?.focus();
 }
-function tr(e) {
-	if (!e) return;
-	let t = e.shadowRoot?.querySelector(".option");
-	t instanceof HTMLButtonElement ? t.click() : e.click();
+function hr(e) {
+	e?.click();
 }
-function nr(e, t) {
-	let n = $n(t.items), r = t.loop === !0;
+function gr(e, t) {
+	let n = pr(t.items), r = t.loop === !0;
 	if (n.length === 0) return t.currentIndex;
 	let i = Math.max(0, t.currentIndex), a = n[i] ?? n[0];
 	switch (i = n.indexOf(a), i < 0 && (i = 0), e.key) {
 		case "ArrowDown":
-		case "ArrowRight": return e.preventDefault(), i = r && i >= n.length - 1 ? 0 : Math.min(i + 1, n.length - 1), er(n, i, t.focusItem), t.onSelect(i), i;
+		case "ArrowRight": return e.preventDefault(), i = r && i >= n.length - 1 ? 0 : Math.min(i + 1, n.length - 1), mr(n, i, t.focusItem), t.onSelect(i), i;
 		case "ArrowUp":
-		case "ArrowLeft": return e.preventDefault(), i = r && i <= 0 ? n.length - 1 : Math.max(i - 1, 0), er(n, i, t.focusItem), t.onSelect(i), i;
-		case "Home": return e.preventDefault(), i = 0, er(n, i, t.focusItem), t.onSelect(i), i;
-		case "End": return e.preventDefault(), i = n.length - 1, er(n, i, t.focusItem), t.onSelect(i), i;
+		case "ArrowLeft": return e.preventDefault(), i = r && i <= 0 ? n.length - 1 : Math.max(i - 1, 0), mr(n, i, t.focusItem), t.onSelect(i), i;
+		case "Home": return e.preventDefault(), i = 0, mr(n, i, t.focusItem), t.onSelect(i), i;
+		case "End": return e.preventDefault(), i = n.length - 1, mr(n, i, t.focusItem), t.onSelect(i), i;
 		case "Enter":
-		case " ": return t.multiselect || (e.preventDefault(), tr(n[i])), i;
+		case " ": return t.multiselect || (e.preventDefault(), hr(n[i])), i;
 		case "Escape": return e.preventDefault(), t.onClose?.(), i;
 		default: return i;
 	}
 }
-function rr(e, t) {
+function _r(e, t) {
 	let n = "", r = 0, i = () => {
 		n = "", window.clearTimeout(r);
 	};
@@ -4261,7 +4430,7 @@ function rr(e, t) {
 		handleKey: (a) => {
 			if (a.key.length !== 1 || a.ctrlKey || a.metaKey || a.altKey) return;
 			n += a.key.toLowerCase(), window.clearTimeout(r), r = window.setTimeout(i, 750);
-			let o = $n(e);
+			let o = pr(e);
 			for (let e = 0; e < o.length; e += 1) if ((o[e]?.textContent ?? "").trim().toLowerCase().startsWith(n)) {
 				t(e), a.preventDefault();
 				return;
@@ -4270,7 +4439,7 @@ function rr(e, t) {
 		reset: i
 	};
 }
-var ir = (e) => e.hidden || e.hasAttribute("data-pk-filter-empty"), ar = (e) => {
+var vr = (e) => e.hidden || e.hasAttribute("data-pk-filter-empty"), yr = (e) => {
 	let t = [...e.querySelectorAll(":scope > pk-option, :scope > pk-option-group, :scope > pk-separator")], n = (e, n) => {
 		for (let r = e + n; n < 0 ? r >= 0 : r < t.length; r += n) {
 			let e = t[r];
@@ -4282,10 +4451,10 @@ var ir = (e) => e.hidden || e.hasAttribute("data-pk-filter-empty"), ar = (e) => 
 		let r = t[e];
 		if (!r || r.localName !== "pk-separator") continue;
 		let i = n(e, -1), a = n(e, 1);
-		r.hidden = !i || !a || ir(i) || ir(a);
+		r.hidden = !i || !a || vr(i) || vr(a);
 	}
-}, or = [Yn, u`
-    ${r}
+}, br = [lr, u`
+    ${s}
     @layer pk-component {
         :host {
             display: inline-block;
@@ -4738,9 +4907,9 @@ var ir = (e) => e.hidden || e.hasAttribute("data-pk-filter-empty"), ar = (e) => 
             height: 0.875rem;
         }
     }
-`], sr = e(a.chevronDown), W = class extends ee {
+`], xr = e(r.chevronDown), U = class extends re {
 	constructor(...e) {
-		super(...e), this.assumeInteractionOn = ["blur", "input"], this.open = !1, this.multiple = !1, this.placement = "bottom-start", this.sideOffset = 4, this.clearable = !1, this.withClear = !1, this.invalid = !1, this.size = "default", this.placeholder = "", this.value = "", this.defaultValue = "", this.values = [], this.defaultValues = [], this.ariaLabel = null, this.loopFocus = !1, this.hasSlotController = new h(this, "start", "end"), this.listboxId = E("pk-select-listbox"), this.triggerId = E("pk-select-trigger"), this.options = [], this.highlightedIndex = 0, this.dismissRegistered = !1, this.panelEventTarget = null, this.typeToSelect = rr([], () => {}), this.closing = !1, this.panelAnimated = !1, this.handleOptionsMutation = (e = {}) => {
+		super(...e), this.assumeInteractionOn = ["blur", "input"], this.open = !1, this.multiple = !1, this.placement = "bottom-start", this.sideOffset = 4, this.clearable = !1, this.withClear = !1, this.invalid = !1, this.size = "default", this.placeholder = "", this.value = "", this.defaultValue = "", this.values = [], this.defaultValues = [], this.ariaLabel = null, this.loopFocus = !1, this.hasSlotController = new h(this, "start", "end"), this.listboxId = ne("pk-select-listbox"), this.triggerId = ne("pk-select-trigger"), this.options = [], this.highlightedIndex = 0, this.dismissRegistered = !1, this.panelEventTarget = null, this.typeToSelect = _r([], () => {}), this.closing = !1, this.panelAnimated = !1, this.handleOptionsMutation = (e = {}) => {
 			let t = this.getOptionElements(), n = t.length !== this.options.length || t.some((e, t) => e !== this.options[t]);
 			this.options = t, n && this.open && this.observeOptionSizes(), this.applySelection(), this.updateTypeToSelect(), e.render !== !1 && n && this.requestUpdate();
 		}, this.syncOptions = () => {
@@ -4754,9 +4923,9 @@ var ir = (e) => e.hidden || e.hasAttribute("data-pk-filter-empty"), ar = (e) => 
 		}, this.onDocumentKeyDown = (e) => {
 			if (this.open) {
 				if (e.key === "Escape") {
-					if (!le(this)) return;
+					if (!be(this)) return;
 					e.preventDefault(), e.stopPropagation(), this.closePanel("escape");
-				} else (Zn.has(e.key) || Qn(e)) && qn(e, {
+				} else (dr.has(e.key) || fr(e)) && sr(e, {
 					anchor: this.getPopupAnchor(),
 					panel: this.panelElement
 				}) && (e.preventDefault(), e.stopPropagation(), this.onListboxKeyDown(e));
@@ -4775,7 +4944,7 @@ var ir = (e) => e.hidden || e.hasAttribute("data-pk-filter-empty"), ar = (e) => 
 		};
 	}
 	static {
-		this.styles = or;
+		this.styles = br;
 	}
 	static get validators() {
 		return [
@@ -4864,7 +5033,7 @@ var ir = (e) => e.hidden || e.hasAttribute("data-pk-filter-empty"), ar = (e) => 
 			let t = [...e.querySelectorAll("pk-option")];
 			e.hidden = t.length > 0 && t.every((e) => e.hidden);
 		}
-		ar(this), this.syncValueInput(), this.syncTriggerDecorations(), this.open && this.syncHighlight();
+		yr(this), this.syncValueInput(), this.syncTriggerDecorations(), this.open && this.syncHighlight();
 	}
 	syncValueInput() {
 		this.input && (this.multiple ? (this.input.value = this.values.join(","), this.input.required = this.required) : (this.input.value = this.value, this.input.required = this.required));
@@ -4949,10 +5118,10 @@ var ir = (e) => e.hidden || e.hasAttribute("data-pk-filter-empty"), ar = (e) => 
 		}
 		this.highlightedIndex >= t.length && (this.highlightedIndex = 0);
 		let n = t[this.highlightedIndex];
-		n && this.panelElement && (n.highlighted = !0, n.focusIndex = 0, e && we(n, this.panelElement, "vertical", "auto"));
+		n && this.panelElement && (n.highlighted = !0, n.focusIndex = 0, e && Fe(n, this.panelElement, "vertical", "auto"));
 	}
 	updateTypeToSelect() {
-		this.typeToSelect = rr(this.getEnabledVisibleOptions(), (e) => {
+		this.typeToSelect = _r(this.getEnabledVisibleOptions(), (e) => {
 			this.highlightedIndex = e, this.syncHighlight(), this.getEnabledVisibleOptions()[e]?.focusControl();
 		});
 	}
@@ -4971,11 +5140,11 @@ var ir = (e) => e.hidden || e.hasAttribute("data-pk-filter-empty"), ar = (e) => 
 	openPanel() {
 		let e = this.getPopupAnchor();
 		if (!e || this.closing) return Promise.resolve();
-		this.dispatchEvent(new de()), this.closing = !1, this.panelAnimated = !1, this.open = !0, this.popupElement.active = !0, this.applySelection(), this.syncHighlightedIndexToSelection(), this.panelElement && (this.panelElement.style.removeProperty("height"), this.panelElement.hidden = !1, Ze(this.panelElement, this.placement));
+		this.dispatchEvent(new Se()), this.closing = !1, this.panelAnimated = !1, this.open = !0, this.popupElement.active = !0, this.applySelection(), this.syncHighlightedIndexToSelection(), this.panelElement && (this.panelElement.style.removeProperty("height"), this.panelElement.hidden = !1, dt(this.panelElement, this.placement));
 		let t = e.getBoundingClientRect().width;
 		return this.style.setProperty("--pk-select-anchor-width", `${t}px`), this.registerDismissHandlers(), this.syncHighlight(), this.updateTypeToSelect(), this.updateComplete.then(async () => {
-			let e = await Qe(this.popupElement, this.placement, 300, { requireEvent: !0 });
-			this.panelElement && Ze(this.panelElement, e), this.fitPanelToOptions(!0), this.observeOptionSizes(), this.panelAnimated = !0, this.bindPanelEvents(), this.refreshOptions(), this.getEnabledVisibleOptions()[this.highlightedIndex]?.focusControl(), this.dispatchEvent(new fe()), this.dispatchEvent(new CustomEvent("pk-open-change", {
+			let e = await ft(this.popupElement, this.placement, 300, { requireEvent: !0 });
+			this.panelElement && dt(this.panelElement, e), this.fitPanelToOptions(!0), this.observeOptionSizes(), this.panelAnimated = !0, this.bindPanelEvents(), this.refreshOptions(), this.getEnabledVisibleOptions()[this.highlightedIndex]?.focusControl(), this.dispatchEvent(new Ce()), this.dispatchEvent(new CustomEvent("pk-open-change", {
 				detail: { open: !0 },
 				bubbles: !0,
 				composed: !0
@@ -4984,8 +5153,8 @@ var ir = (e) => e.hidden || e.hasAttribute("data-pk-filter-empty"), ar = (e) => 
 	}
 	async closePanel(e = "unknown") {
 		if (!this.open || this.closing) return;
-		let t = new pe(e);
-		this.dispatchEvent(t) && (this.typeToSelect.reset(), this.optionResizeObserver?.disconnect(), cancelAnimationFrame(this.optionResizeFrame ?? 0), this.optionResizeFrame = void 0, this.unbindPanelEvents(), this.unregisterDismissHandlers(), this.closing = !0, this.panelAnimated = !1, await this.waitForExitAnimation(), this.open = !1, this.closing = !1, this.panelAnimated = !1, this.panelElement && (this.panelElement.hidden = !0, this.panelElement.removeAttribute("data-side")), this.popupElement.active = !1, this.dispatchEvent(new me()), this.dispatchEvent(new CustomEvent("pk-open-change", {
+		let t = new we(e);
+		this.dispatchEvent(t) && (this.typeToSelect.reset(), this.optionResizeObserver?.disconnect(), cancelAnimationFrame(this.optionResizeFrame ?? 0), this.optionResizeFrame = void 0, this.unbindPanelEvents(), this.unregisterDismissHandlers(), this.closing = !0, this.panelAnimated = !1, await this.waitForExitAnimation(), this.open = !1, this.closing = !1, this.panelAnimated = !1, this.panelElement && (this.panelElement.hidden = !0, this.panelElement.removeAttribute("data-side")), this.popupElement.active = !1, this.dispatchEvent(new Te()), this.dispatchEvent(new CustomEvent("pk-open-change", {
 			detail: { open: !1 },
 			bubbles: !0,
 			composed: !0
@@ -5007,13 +5176,13 @@ var ir = (e) => e.hidden || e.hasAttribute("data-pk-filter-empty"), ar = (e) => 
 		return e !== "light-dismiss" && e !== "pointer-dismiss";
 	}
 	registerDismissHandlers() {
-		se(this), this.dismissRegistered = !0, document.addEventListener("pointerdown", this.onDocumentPointerDown, !0), document.addEventListener("keydown", this.onDocumentKeyDown, !0);
+		ve(this), this.dismissRegistered = !0, document.addEventListener("pointerdown", this.onDocumentPointerDown, !0), document.addEventListener("keydown", this.onDocumentKeyDown, !0);
 	}
 	unregisterDismissHandlers() {
-		this.dismissRegistered &&= (ce(this), !1), document.removeEventListener("pointerdown", this.onDocumentPointerDown, !0), document.removeEventListener("keydown", this.onDocumentKeyDown, !0);
+		this.dismissRegistered &&= (ye(this), !1), document.removeEventListener("pointerdown", this.onDocumentPointerDown, !0), document.removeEventListener("keydown", this.onDocumentKeyDown, !0);
 	}
 	isPointerInside(e) {
-		return Jn(e, {
+		return cr(e, {
 			anchor: this.getPopupAnchor(),
 			panel: this.panelElement
 		});
@@ -5022,7 +5191,7 @@ var ir = (e) => e.hidden || e.hasAttribute("data-pk-filter-empty"), ar = (e) => 
 		t.preventDefault(), t.stopPropagation(), this.values = this.values.filter((t) => t !== e), this.applySelection(), this.emitValueChange();
 	}
 	handleClear(e) {
-		e.preventDefault(), e.stopPropagation(), this.multiple ? this.values = [] : this.value = "", this.applySelection(), this.dispatchEvent(new ie()), this.emitValueChange(), this.triggerButton?.focus();
+		e.preventDefault(), e.stopPropagation(), this.multiple ? this.values = [] : this.value = "", this.applySelection(), this.dispatchEvent(new se()), this.emitValueChange(), this.triggerButton?.focus();
 	}
 	emitValueChange() {
 		this.dispatchEvent(new CustomEvent("pk-change", {
@@ -5039,7 +5208,7 @@ var ir = (e) => e.hidden || e.hasAttribute("data-pk-filter-empty"), ar = (e) => 
 	}
 	onListboxKeyDown(e) {
 		let t = this.getEnabledVisibleOptions();
-		this.highlightedIndex = nr(e, {
+		this.highlightedIndex = gr(e, {
 			items: t,
 			currentIndex: this.highlightedIndex,
 			multiselect: this.multiple,
@@ -5056,7 +5225,7 @@ var ir = (e) => e.hidden || e.hasAttribute("data-pk-filter-empty"), ar = (e) => 
 		}), e.key.length !== 1 || e.ctrlKey || e.metaKey || e.altKey || this.typeToSelect.handleKey(e);
 	}
 	renderTags() {
-		return this.getSelectedOptions().map((e) => g`
+		return this.getSelectedOptions().map((e) => _`
             <span class="tag" part="tag">
                 <span class="tag-label">${e.getLabel()}</span>
                 <button
@@ -5072,20 +5241,20 @@ var ir = (e) => e.hidden || e.hasAttribute("data-pk-filter-empty"), ar = (e) => 
         `);
 	}
 	renderChevronIcon() {
-		return g`
-            <span class="icon" aria-hidden="true">${n(sr)}</span>
+		return _`
+            <span class="icon" aria-hidden="true">${t(xr)}</span>
         `;
 	}
 	renderHostDecorationSlot(e) {
-		return this.hasSlotController.test(e) ? g`
+		return this.hasSlotController.test(e) ? _`
             <span part=${e} class=${e === "start" ? "control-start" : "control-end"}>
                 <slot name=${e}></slot>
             </span>
-        ` : g`<slot name=${e} hidden></slot>`;
+        ` : _`<slot name=${e} hidden></slot>`;
 	}
 	render() {
 		let e = this.getDisplayValue(), t = !this.hasSelection(), n = (this.clearable || this.withClear) && this.hasSelection() && !this.disabled;
-		return g`
+		return _`
             <input
                 class="value-input"
                 part="value-input"
@@ -5095,7 +5264,7 @@ var ir = (e) => e.hidden || e.hasAttribute("data-pk-filter-empty"), ar = (e) => 
                 ?required=${this.required}
                 @input=${() => this.updateValidity()}
             />
-            ${this.multiple ? g`
+            ${this.multiple ? _`
                     <div
                         part="control"
                         class=${o({
@@ -5104,9 +5273,9 @@ var ir = (e) => e.hidden || e.hasAttribute("data-pk-filter-empty"), ar = (e) => 
 		})}
                     >
                         ${this.renderHostDecorationSlot("start")}
-                        ${this.hasSelection() ? g`
+                        ${this.hasSelection() ? _`
                                 <div class="tags" part="tags">${this.renderTags()}</div>
-                                ${n ? g`
+                                ${n ? _`
                                         <button
                                             type="button"
                                             class="clear-button"
@@ -5116,15 +5285,15 @@ var ir = (e) => e.hidden || e.hasAttribute("data-pk-filter-empty"), ar = (e) => 
                                         >
                                             ×
                                         </button>
-                                    ` : y}
-                            ` : g`
+                                    ` : b}
+                            ` : _`
                                 <button
                                     part="trigger"
                                     type="button"
                                     class="trigger"
                                     id=${this.triggerId}
                                     ?disabled=${this.disabled}
-                                    aria-label=${this.ariaLabel ?? y}
+                                    aria-label=${this.ariaLabel ?? b}
                                     aria-haspopup="listbox"
                                     aria-expanded=${this.open ? "true" : "false"}
                                     aria-controls=${this.listboxId}
@@ -5145,7 +5314,7 @@ var ir = (e) => e.hidden || e.hasAttribute("data-pk-filter-empty"), ar = (e) => 
                             ${this.renderChevronIcon()}
                         </button>
                     </div>
-                ` : g`
+                ` : _`
                     <button
                         part="control"
                         type="button"
@@ -5155,7 +5324,7 @@ var ir = (e) => e.hidden || e.hasAttribute("data-pk-filter-empty"), ar = (e) => 
 		})}
                         id=${this.triggerId}
                         ?disabled=${this.disabled}
-                        aria-label=${this.ariaLabel ?? y}
+                        aria-label=${this.ariaLabel ?? b}
                         aria-haspopup="listbox"
                         aria-expanded=${this.open ? "true" : "false"}
                         aria-controls=${this.listboxId}
@@ -5169,7 +5338,7 @@ var ir = (e) => e.hidden || e.hasAttribute("data-pk-filter-empty"), ar = (e) => 
 			"is-placeholder": t
 		})}
                         >${e}</span>
-                        ${n ? g`
+                        ${n ? _`
                                 <span
                                     class="clear-button"
                                     part="clear-button"
@@ -5180,7 +5349,7 @@ var ir = (e) => e.hidden || e.hasAttribute("data-pk-filter-empty"), ar = (e) => 
                                 >
                                     ×
                                 </span>
-                            ` : y}
+                            ` : b}
                         ${this.renderHostDecorationSlot("end")}
                         ${this.renderChevronIcon()}
                     </button>
@@ -5207,7 +5376,7 @@ var ir = (e) => e.hidden || e.hasAttribute("data-pk-filter-empty"), ar = (e) => 
                     aria-multiselectable=${this.multiple ? "true" : "false"}
                     tabindex="-1"
                     ?hidden=${!this.open && !this.closing}
-                    data-open=${this.panelAnimated && !this.closing ? "" : y}
+                    data-open=${this.panelAnimated && !this.closing ? "" : b}
                     @slotchange=${this.syncOptions}
                 >
                     <slot></slot>
@@ -5219,30 +5388,30 @@ var ir = (e) => e.hidden || e.hasAttribute("data-pk-filter-empty"), ar = (e) => 
 f([l({
 	type: Boolean,
 	reflect: !0
-})], W.prototype, "open", void 0), f([l({
+})], U.prototype, "open", void 0), f([l({
 	type: Boolean,
 	reflect: !0
-})], W.prototype, "multiple", void 0), f([l({ reflect: !0 })], W.prototype, "placement", void 0), f([l({
+})], U.prototype, "multiple", void 0), f([l({ reflect: !0 })], U.prototype, "placement", void 0), f([l({
 	attribute: "side-offset",
 	type: Number
-})], W.prototype, "sideOffset", void 0), f([l({
+})], U.prototype, "sideOffset", void 0), f([l({
 	type: Boolean,
 	reflect: !0
-})], W.prototype, "clearable", void 0), f([l({
+})], U.prototype, "clearable", void 0), f([l({
 	attribute: "with-clear",
 	type: Boolean
-})], W.prototype, "withClear", void 0), f([l({
+})], U.prototype, "withClear", void 0), f([l({
 	type: Boolean,
 	reflect: !0
-})], W.prototype, "invalid", void 0), f([l({ reflect: !0 })], W.prototype, "size", void 0), f([l({ reflect: !0 })], W.prototype, "width", void 0), f([l()], W.prototype, "placeholder", void 0), f([l()], W.prototype, "value", void 0), f([l({ attribute: "default-value" })], W.prototype, "defaultValue", void 0), f([l({
+})], U.prototype, "invalid", void 0), f([l({ reflect: !0 })], U.prototype, "size", void 0), f([l({ reflect: !0 })], U.prototype, "width", void 0), f([l()], U.prototype, "placeholder", void 0), f([l()], U.prototype, "value", void 0), f([l({ attribute: "default-value" })], U.prototype, "defaultValue", void 0), f([l({
 	type: Array,
 	attribute: !1
-})], W.prototype, "values", void 0), f([l({ attribute: !1 })], W.prototype, "defaultValues", void 0), f([l({ attribute: "aria-label" })], W.prototype, "ariaLabel", void 0), f([l({
+})], U.prototype, "values", void 0), f([l({ attribute: !1 })], U.prototype, "defaultValues", void 0), f([l({ attribute: "aria-label" })], U.prototype, "ariaLabel", void 0), f([l({
 	attribute: "loop-focus",
 	type: Boolean
-})], W.prototype, "loopFocus", void 0), f([d(".trigger-start")], W.prototype, "triggerStartElement", void 0), f([d("pk-popup")], W.prototype, "popupElement", void 0), f([d(".control")], W.prototype, "controlElement", void 0), f([d("button.control, .control > button.trigger")], W.prototype, "triggerButton", void 0), f([d(".value-input")], W.prototype, "input", void 0), f([p()], W.prototype, "highlightedIndex", void 0), f([p()], W.prototype, "closing", void 0), f([p()], W.prototype, "panelAnimated", void 0), W = f([m("pk-select")], W);
-// node_modules/@verbb/plugin-kit-web/dist/chunks/pk-option-Br87xU6D.js
-function cr(e, t) {
+})], U.prototype, "loopFocus", void 0), f([d(".trigger-start")], U.prototype, "triggerStartElement", void 0), f([d("pk-popup")], U.prototype, "popupElement", void 0), f([d(".control")], U.prototype, "controlElement", void 0), f([d("button.control, .control > button.trigger")], U.prototype, "triggerButton", void 0), f([d(".value-input")], U.prototype, "input", void 0), f([p()], U.prototype, "highlightedIndex", void 0), f([p()], U.prototype, "closing", void 0), f([p()], U.prototype, "panelAnimated", void 0), U = f([m("pk-select")], U);
+// node_modules/@verbb/plugin-kit-web/dist/chunks/pk-option-BsBliBXW.js
+function Sr(e, t) {
 	let n = String(e ?? ""), r = String(t ?? "").trim();
 	if (!r) return [{
 		text: n,
@@ -5264,7 +5433,7 @@ function cr(e, t) {
 		match: !1
 	}];
 }
-var lr = u`
+var Cr = u`
     @layer pk-component {
         :host {
             display: block;
@@ -5277,6 +5446,7 @@ var lr = u`
             font-size: var(--pk-select-item-font-size, var(--pk-font-size-base));
             line-height: var(--pk-select-item-line-height, 1.4);
             color: var(--pk-color-gray-700);
+            outline: none;
         }
 
         .option {
@@ -5321,14 +5491,16 @@ var lr = u`
             display: none !important;
         }
 
-        .option:focus-visible,
+        :host(:focus-visible) .option,
         :host([highlighted]) .option {
             background: var(--pk-color-slate-100);
         }
 
-        :host([disabled]) .option,
-        .option[aria-disabled='true'] {
+        :host([disabled]) {
             pointer-events: none;
+        }
+
+        :host([disabled]) .option {
             opacity: 0.5;
         }
 
@@ -5375,15 +5547,55 @@ var lr = u`
             color: inherit;
         }
     }
-`, ur = e(a.check), G = class extends c {
-	constructor(...e) {
-		super(...e), this.value = "", this.label = "", this.disabled = !1, this.selected = !1, this.highlighted = !1, this.hidden = !1, this.focusIndex = -1, this.optionId = "", this.matchQuery = "";
+`, wr = e(r.check), W = class extends c {
+	static {
+		this.shadowRootOptions = {
+			mode: "open",
+			delegatesFocus: !1
+		};
 	}
 	static {
-		this.styles = lr;
+		this.styles = Cr;
+	}
+	constructor() {
+		super(), this.value = "", this.label = "", this.disabled = !1, this.selected = !1, this.highlighted = !1, this.hidden = !1, this.focusIndex = -1, this.optionId = "", this.matchQuery = "", this.handleClick = () => {
+			this.disabled || this.dispatchEvent(new CustomEvent("pk-option-select", {
+				detail: { value: this.value },
+				bubbles: !0,
+				composed: !0
+			}));
+		}, this.handleMouseDown = (e) => {
+			this.focusIndex < 0 && e.preventDefault();
+		}, this.handleMouseEnter = () => {
+			this.disabled || this.hidden || this.dispatchEvent(new CustomEvent("pk-option-highlight", {
+				detail: { value: this.value },
+				bubbles: !0,
+				composed: !0
+			}));
+		}, this.handleKeyDown = (e) => {
+			if (!(/* @__PURE__ */ new Set([
+				"ArrowDown",
+				"ArrowUp",
+				"ArrowLeft",
+				"ArrowRight",
+				"Home",
+				"End",
+				"Enter",
+				" ",
+				"Escape"
+			])).has(e.key)) return;
+			let t = this.closest("pk-select, pk-combobox, pk-autocomplete"), n = t ? null : this.closest("[role=\"listbox\"]");
+			if (!t && !n) return;
+			e.preventDefault(), e.stopPropagation();
+			let r = new CustomEvent("pk-listbox-keydown", {
+				detail: { keyboardEvent: e },
+				bubbles: !0
+			});
+			t ? t.dispatchEvent(r) : n.dispatchEvent(r);
+		}, this.addEventListener("click", this.handleClick), this.addEventListener("mousedown", this.handleMouseDown), this.addEventListener("mouseenter", this.handleMouseEnter), this.addEventListener("keydown", this.handleKeyDown);
 	}
 	focusControl(e = !0) {
-		this.shadowRoot?.querySelector(".option")?.focus({ preventScroll: e });
+		this.tabIndex = this.focusIndex, this.focus({ preventScroll: e });
 	}
 	getLabel() {
 		return this.label.trim() ? this.label.trim() : this.getDefaultSlotText();
@@ -5400,104 +5612,62 @@ var lr = u`
 	getStartElements() {
 		return [...this.querySelectorAll(":scope > [slot=\"start\"]")].filter((e) => e instanceof HTMLElement);
 	}
+	connectedCallback() {
+		super.connectedCallback(), this.setAttribute("role", "option");
+	}
+	willUpdate(e) {
+		e.has("focusIndex") && (this.tabIndex = this.focusIndex), e.has("selected") && this.setAttribute("aria-selected", this.selected ? "true" : "false"), e.has("disabled") && (this.disabled ? this.setAttribute("aria-disabled", "true") : this.removeAttribute("aria-disabled"));
+	}
 	firstUpdated() {
 		(this.shadowRoot?.querySelector("slot[name=\"start\"]"))?.addEventListener("slotchange", () => this.syncStartDecoration()), this.syncStartDecoration();
 	}
 	syncStartDecoration() {
 		this.toggleAttribute("data-has-start", this.getStartElements().length > 0);
 	}
-	handleClick() {
-		this.disabled || this.dispatchEvent(new CustomEvent("pk-option-select", {
-			detail: { value: this.value },
-			bubbles: !0,
-			composed: !0
-		}));
-	}
-	handleMouseEnter() {
-		this.disabled || this.hidden || this.dispatchEvent(new CustomEvent("pk-option-highlight", {
-			detail: { value: this.value },
-			bubbles: !0,
-			composed: !0
-		}));
-	}
-	handleKeyDown(e) {
-		if (!(/* @__PURE__ */ new Set([
-			"ArrowDown",
-			"ArrowUp",
-			"ArrowLeft",
-			"ArrowRight",
-			"Home",
-			"End",
-			"Enter",
-			" ",
-			"Escape"
-		])).has(e.key)) return;
-		let t = this.closest("pk-select, pk-combobox, pk-autocomplete"), n = t ? null : this.closest("[role=\"listbox\"]");
-		if (!t && !n) return;
-		e.preventDefault(), e.stopPropagation();
-		let r = new CustomEvent("pk-listbox-keydown", {
-			detail: { keyboardEvent: e },
-			bubbles: !0
-		});
-		t ? t.dispatchEvent(r) : n.dispatchEvent(r);
-	}
 	renderLabel() {
 		let e = this.matchQuery.trim();
-		if (!e || this.hasRichLabelContent()) return g`
+		if (!e || this.hasRichLabelContent()) return _`
                 <span part="label" class="label">
                     <slot></slot>
                 </span>
             `;
-		let t = cr(this.getLabel(), e);
-		return g`
+		let t = Sr(this.getLabel(), e);
+		return _`
             <span part="label" class="label">
-                ${t.map((e) => e.match ? g`<mark class="match">${e.text}</mark>` : g`<span>${e.text}</span>`)}
+                ${t.map((e) => e.match ? _`<mark class="match">${e.text}</mark>` : _`<span>${e.text}</span>`)}
             </span>
         `;
 	}
 	render() {
-		return g`
-            <button
-                part="option"
-                type="button"
-                class="option"
-                role="option"
-                id=${this.optionId || y}
-                ?disabled=${this.disabled}
-                aria-disabled=${this.disabled ? "true" : y}
-                aria-selected=${this.selected ? "true" : "false"}
-                tabindex=${this.focusIndex}
-                @click=${this.handleClick}
-                @mouseenter=${this.handleMouseEnter}
-                @keydown=${this.handleKeyDown}
-            >
+		return _`
+            <div part="option" class="option" id=${this.optionId || b}>
                 <span part="start" class="start">
                     <slot name="start"></slot>
                 </span>
                 ${this.renderLabel()}
-                <span part="check" class="check" aria-hidden="true">${n(ur)}</span>
-            </button>
+                <span part="check" class="check" aria-hidden="true">${t(wr)}</span>
+            </div>
         `;
 	}
 };
-f([l()], G.prototype, "value", void 0), f([l()], G.prototype, "label", void 0), f([l({
+f([l()], W.prototype, "value", void 0), f([l()], W.prototype, "label", void 0), f([l({
 	type: Boolean,
 	reflect: !0
-})], G.prototype, "disabled", void 0), f([l({
+})], W.prototype, "disabled", void 0), f([l({
 	type: Boolean,
 	reflect: !0
-})], G.prototype, "selected", void 0), f([l({
+})], W.prototype, "selected", void 0), f([l({
 	type: Boolean,
 	reflect: !0
-})], G.prototype, "highlighted", void 0), f([l({
+})], W.prototype, "highlighted", void 0), f([l({
 	type: Boolean,
 	reflect: !0
-})], G.prototype, "hidden", void 0), f([l({
+})], W.prototype, "hidden", void 0), f([l({
 	type: Number,
 	attribute: "focus-index"
-})], G.prototype, "focusIndex", void 0), f([l()], G.prototype, "optionId", void 0), f([l({ attribute: !1 })], G.prototype, "matchQuery", void 0), G = f([m("pk-option")], G);
+})], W.prototype, "focusIndex", void 0), f([l()], W.prototype, "optionId", void 0), f([l({ attribute: !1 })], W.prototype, "matchQuery", void 0), W = f([m("pk-option")], W);
 // node_modules/@verbb/plugin-kit-web/dist/chunks/pk-button-group-B17QRNSi.js
-var dr = u`
+var Tr = u`
     @layer pk-component {
         :host {
             display: inline-flex;
@@ -5751,7 +5921,7 @@ var dr = u`
             border-bottom-width: 0;
         }
     }
-`, fr = "data-pk-group-join", pr = "data-pk-group-divider", mr = "data-pk-group-item-first", hr = "data-pk-group-item-last", gr = "data-pk-group-internal-trail", _r = "data-pk-group-btn-last", vr = "data-pk-group-orientation", yr = /* @__PURE__ */ new Set(["PK-SEPARATOR", "PK-BUTTON-GROUP-SEPARATOR"]), br = /* @__PURE__ */ new Set(["PK-POPOVER", "PK-DROPDOWN-MENU"]), xr = {
+`, Er = "data-pk-group-join", Dr = "data-pk-group-divider", Or = "data-pk-group-item-first", kr = "data-pk-group-item-last", Ar = "data-pk-group-internal-trail", jr = "data-pk-group-btn-last", Mr = "data-pk-group-orientation", Nr = /* @__PURE__ */ new Set(["PK-SEPARATOR", "PK-BUTTON-GROUP-SEPARATOR"]), Pr = /* @__PURE__ */ new Set(["PK-POPOVER", "PK-DROPDOWN-MENU"]), Fr = {
 	fromAttribute(e) {
 		return e === null || e !== "false";
 	},
@@ -5759,43 +5929,43 @@ var dr = u`
 		return e ? "" : "false";
 	}
 };
-function Sr(e) {
-	return yr.has(e.tagName);
+function Ir(e) {
+	return Nr.has(e.tagName);
 }
-function Cr(e) {
-	return br.has(e.tagName) ? e.querySelector("[slot=\"trigger\"]") ?? e : e;
+function Lr(e) {
+	return Pr.has(e.tagName) ? e.querySelector("[slot=\"trigger\"]") ?? e : e;
 }
-function wr(e) {
-	if (br.has(e.tagName)) {
-		let t = Cr(e);
+function Rr(e) {
+	if (Pr.has(e.tagName)) {
+		let t = Lr(e);
 		return t === e ? [e] : [e, t];
 	}
 	return [e];
 }
-function Tr(e, t) {
+function zr(e, t) {
 	return e === t ? [e] : [e, t];
 }
-function Er(e) {
-	let t = Cr(e);
-	return [.../* @__PURE__ */ new Set([...wr(e), ...Tr(e, t)])];
+function Br(e) {
+	let t = Lr(e);
+	return [.../* @__PURE__ */ new Set([...Rr(e), ...zr(e, t)])];
 }
-function Dr(e) {
-	for (let t of Er(e)) t.removeAttribute(fr), t.removeAttribute(pr), t.removeAttribute(mr), t.removeAttribute(hr), t.removeAttribute(gr), t.removeAttribute(_r), t.removeAttribute(vr);
+function Vr(e) {
+	for (let t of Br(e)) t.removeAttribute(Er), t.removeAttribute(Dr), t.removeAttribute(Or), t.removeAttribute(kr), t.removeAttribute(Ar), t.removeAttribute(jr), t.removeAttribute(Mr);
 }
-function Or(e) {
-	return Cr(e).hasAttribute("group-trigger") || e.hasAttribute("group-trigger");
+function Hr(e) {
+	return Lr(e).hasAttribute("group-trigger") || e.hasAttribute("group-trigger");
 }
-function kr(e) {
+function Ur(e) {
 	let t = [], n = [];
-	for (let r of e) Sr(r) ? (n.length && t.push(n), n = []) : n.push(r);
+	for (let r of e) Ir(r) ? (n.length && t.push(n), n = []) : n.push(r);
 	return n.length && t.push(n), t;
 }
-var Ar = class extends c {
+var Wr = class extends c {
 	constructor(...e) {
 		super(...e), this.orientation = "horizontal", this.separators = !0, this.exclusive = !1, this.label = "";
 	}
 	static {
-		this.styles = dr;
+		this.styles = Tr;
 	}
 	firstUpdated() {
 		this.scheduleSyncGroupLayout();
@@ -5810,43 +5980,43 @@ var Ar = class extends c {
 		this.scheduleSyncGroupLayout();
 	}
 	syncGroupLayout() {
-		let e = this.defaultSlot?.assignedElements({ flatten: !0 }) ?? [], t = kr(e);
+		let e = this.defaultSlot?.assignedElements({ flatten: !0 }) ?? [], t = Ur(e);
 		this.toggleAttribute("data-has-separator", e.some((e) => e.localName === "pk-button-group-separator"));
-		for (let t of e) Dr(t);
-		for (let t of e) for (let e of Er(t)) e.setAttribute(vr, this.orientation);
+		for (let t of e) Vr(t);
+		for (let t of e) for (let e of Br(t)) e.setAttribute(Mr, this.orientation);
 		for (let e = 0; e < t.length; e++) {
 			let n = t[e], r = e === 0, i = e === t.length - 1;
 			for (let e = 0; e < n.length; e++) {
-				let t = n[e], a = Cr(t), o = Tr(t, a), s = n.length === 1, c = e === 0, l = e === n.length - 1;
-				for (let e of o) s ? (r && e.setAttribute(mr, ""), i && e.setAttribute(hr, "")) : (c && e.setAttribute(mr, ""), l && e.setAttribute(hr, ""));
+				let t = n[e], a = Lr(t), o = zr(t, a), s = n.length === 1, c = e === 0, l = e === n.length - 1;
+				for (let e of o) s ? (r && e.setAttribute(Or, ""), i && e.setAttribute(kr, "")) : (c && e.setAttribute(Or, ""), l && e.setAttribute(kr, ""));
 				if (c) {
-					if (this.separators && !l) for (let e of wr(t)) e.setAttribute(gr, "");
+					if (this.separators && !l) for (let e of Rr(t)) e.setAttribute(Ar, "");
 				} else {
-					for (let e of wr(t)) e.setAttribute(fr, ""), this.separators && e.setAttribute(pr, "");
-					if (this.separators && !l) for (let e of wr(t)) e.setAttribute(gr, "");
-					Or(t) && a.setAttribute(_r, "");
+					for (let e of Rr(t)) e.setAttribute(Er, ""), this.separators && e.setAttribute(Dr, "");
+					if (this.separators && !l) for (let e of Rr(t)) e.setAttribute(Ar, "");
+					Hr(t) && a.setAttribute(jr, "");
 				}
 			}
 		}
 	}
 	render() {
-		return g`
-            <div part="base" class="group" role="group" aria-label=${this.label || y}>
+		return _`
+            <div part="base" class="group" role="group" aria-label=${this.label || b}>
                 <slot @slotchange=${this.handleSlotChange}></slot>
             </div>
         `;
 	}
 };
-f([l({ reflect: !0 })], Ar.prototype, "orientation", void 0), f([l({
+f([l({ reflect: !0 })], Wr.prototype, "orientation", void 0), f([l({
 	type: Boolean,
 	reflect: !0,
-	converter: xr
-})], Ar.prototype, "separators", void 0), f([l({
+	converter: Fr
+})], Wr.prototype, "separators", void 0), f([l({
 	type: Boolean,
 	reflect: !0
-})], Ar.prototype, "exclusive", void 0), f([l()], Ar.prototype, "label", void 0), f([d("slot:not([name])")], Ar.prototype, "defaultSlot", void 0), Ar = f([m("pk-button-group")], Ar);
+})], Wr.prototype, "exclusive", void 0), f([l()], Wr.prototype, "label", void 0), f([d("slot:not([name])")], Wr.prototype, "defaultSlot", void 0), Wr = f([m("pk-button-group")], Wr);
 // node_modules/@verbb/plugin-kit-web/dist/chunks/pk-dropdown-item-DPM5KJ--.js
-var K = {
+var G = {
 	default: u`
         --pk-dropdown-item-padding-block: 8px;
         --pk-dropdown-item-padding-inline: 12px;
@@ -5902,63 +6072,63 @@ var K = {
         --pk-dropdown-label-font-size: 15px;
         --pk-dropdown-details-font-size: var(--pk-font-size-base);
     `
-}, jr = u`
+}, Gr = u`
     @layer pk-component {
         :host {
-            ${K.default}
+            ${G.default}
         }
 
         :host([size='xs']) {
-            ${K.xs}
+            ${G.xs}
         }
 
         :host([size='sm']) {
-            ${K.sm}
+            ${G.sm}
         }
 
         :host([size='lg']) {
-            ${K.lg}
+            ${G.lg}
         }
 
         :host([size='xl']) {
-            ${K.xl}
+            ${G.xl}
         }
     }
-`, Mr = u`
+`, Kr = u`
     @layer pk-component {
         .panel[data-size='default'],
         .submenu-panel[data-size='default'] {
-            ${K.default}
+            ${G.default}
         }
 
         .panel[data-size='xs'],
         .submenu-panel[data-size='xs'] {
-            ${K.xs}
+            ${G.xs}
         }
 
         .panel[data-size='sm'],
         .submenu-panel[data-size='sm'] {
-            ${K.sm}
+            ${G.sm}
         }
 
         .panel[data-size='lg'],
         .submenu-panel[data-size='lg'] {
-            ${K.lg}
+            ${G.lg}
         }
 
         .panel[data-size='xl'],
         .submenu-panel[data-size='xl'] {
-            ${K.xl}
+            ${G.xl}
         }
     }
 `;
 u`
-    ${jr}
-    ${Mr}
+    ${Gr}
+    ${Kr}
 `;
-var Nr = [
-	Yn,
-	Mr,
+var qr = [
+	lr,
+	Kr,
 	u`
     @layer pk-component {
         :host {
@@ -6158,9 +6328,9 @@ var Nr = [
         }
     }
 `
-], Pr, Fr = e(s), Ir = e(t), q = class extends c {
+], Jr, Yr = e(a), Xr = e(n), K = class extends c {
 	static {
-		Pr = this;
+		Jr = this;
 	}
 	constructor(...e) {
 		super(...e), this.value = "", this.type = "normal", this.radioGroup = "", this.disabled = !1, this.destructive = !1, this.checked = !1, this.submenuOpen = !1, this.active = !1, this.submenuAnimated = !1, this.hasSlotController = new h(this, "submenu", "details", "start", "prefix"), this.handleMouseEnter = () => {
@@ -6170,7 +6340,7 @@ var Nr = [
 		};
 	}
 	static {
-		this.styles = Nr;
+		this.styles = qr;
 	}
 	connectedCallback() {
 		super.connectedCallback(), this.syncRole(), this.syncSubmenuAria(), this.addEventListener("click", this.handleHostClick), this.addEventListener("mouseenter", this.handleMouseEnter);
@@ -6211,12 +6381,12 @@ var Nr = [
 			detail: { item: this }
 		}));
 		let e = this.parentElement;
-		if (e) for (let t of e.children) t !== this && t instanceof Pr && t.getAttribute("slot") === this.getAttribute("slot") && t.submenuOpen && (t.submenuOpen = !1);
+		if (e) for (let t of e.children) t !== this && t instanceof Jr && t.getAttribute("slot") === this.getAttribute("slot") && t.submenuOpen && (t.submenuOpen = !1);
 	}
 	ensureSubmenuSurface() {
 		this.hasSubmenu() && !this.disabled && (this.submenuAnimated = !0, this.updateComplete.then(() => {
-			this.submenuOpen && this.submenuPanelElement && (this.submenuPanelElement.hidden = !1, Ze(this.submenuPanelElement, "right-start"), Qe(this.submenuPopupElement, "right-start").then((e) => {
-				Ze(this.submenuPanelElement, e);
+			this.submenuOpen && this.submenuPanelElement && (this.submenuPanelElement.hidden = !1, dt(this.submenuPanelElement, "right-start"), ft(this.submenuPopupElement, "right-start").then((e) => {
+				dt(this.submenuPanelElement, e);
 			}));
 		}));
 	}
@@ -6227,14 +6397,14 @@ var Nr = [
 		this.disabled ? (e.preventDefault(), e.stopImmediatePropagation()) : this.hasSubmenu() && (e.preventDefault(), this.openSubmenu());
 	}
 	render() {
-		let e = this.hasSubmenu(), t = this.type === "checkbox" || this.type === "radio", r = this.hasSlotController.test("start") || this.hasSlotController.test("prefix");
-		return g`
+		let e = this.hasSubmenu(), n = this.type === "checkbox" || this.type === "radio", r = this.hasSlotController.test("start") || this.hasSlotController.test("prefix");
+		return _`
             <button
                 part="item"
                 type="button"
                 class="item"
                 ?disabled=${this.disabled}
-                aria-disabled=${this.disabled ? "true" : y}
+                aria-disabled=${this.disabled ? "true" : b}
                 @click=${this.handleClick}
             >
                 <span
@@ -6246,10 +6416,10 @@ var Nr = [
                 </span>
                 <span part="label" class="label"><slot></slot></span>
                 <span class="details"><slot name="details"></slot></span>
-                ${t ? g`<span part="check" class="check" aria-hidden="true">${n(Fr)}</span>` : y}
-                ${e ? g`<span class="submenu-icon" aria-hidden="true">${n(Ir)}</span>` : y}
+                ${n ? _`<span part="check" class="check" aria-hidden="true">${t(Yr)}</span>` : b}
+                ${e ? _`<span class="submenu-icon" aria-hidden="true">${t(Xr)}</span>` : b}
             </button>
-            ${e ? g`
+            ${e ? _`
                 <pk-popup
                     .active=${this.submenuOpen}
                     .anchor=${this}
@@ -6267,43 +6437,43 @@ var Nr = [
                         part="submenu"
                         class="submenu-panel pk-popup-content"
                         role="menu"
-                        data-size=${Lr(this)}
+                        data-size=${Zr(this)}
                         ?hidden=${!this.submenuOpen}
-                        data-open=${this.submenuAnimated ? "" : y}
+                        data-open=${this.submenuAnimated ? "" : b}
                         aria-orientation="vertical"
                     >
                         <slot name="submenu"></slot>
                     </div>
                 </pk-popup>
-            ` : y}
+            ` : b}
         `;
 	}
 };
-f([l()], q.prototype, "value", void 0), f([l({ reflect: !0 })], q.prototype, "type", void 0), f([l({ attribute: "radio-group" })], q.prototype, "radioGroup", void 0), f([l({
+f([l()], K.prototype, "value", void 0), f([l({ reflect: !0 })], K.prototype, "type", void 0), f([l({ attribute: "radio-group" })], K.prototype, "radioGroup", void 0), f([l({
 	type: Boolean,
 	reflect: !0
-})], q.prototype, "disabled", void 0), f([l({
+})], K.prototype, "disabled", void 0), f([l({
 	type: Boolean,
 	reflect: !0
-})], q.prototype, "destructive", void 0), f([l({
+})], K.prototype, "destructive", void 0), f([l({
 	type: Boolean,
 	reflect: !0
-})], q.prototype, "checked", void 0), f([l({
+})], K.prototype, "checked", void 0), f([l({
 	attribute: "submenu-open",
 	type: Boolean,
 	reflect: !0
-})], q.prototype, "submenuOpen", void 0), f([l({ type: Boolean })], q.prototype, "active", void 0), f([p()], q.prototype, "submenuAnimated", void 0), f([d(".submenu-panel")], q.prototype, "submenuPanelElement", void 0), f([d("pk-popup")], q.prototype, "submenuPopupElement", void 0), q = Pr = f([m("pk-dropdown-item")], q);
-function Lr(e) {
+})], K.prototype, "submenuOpen", void 0), f([l({ type: Boolean })], K.prototype, "active", void 0), f([p()], K.prototype, "submenuAnimated", void 0), f([d(".submenu-panel")], K.prototype, "submenuPanelElement", void 0), f([d("pk-popup")], K.prototype, "submenuPopupElement", void 0), K = Jr = f([m("pk-dropdown-item")], K);
+function Zr(e) {
 	let t = e.parentElement?.getAttribute("data-size");
 	if (t === "xs" || t === "sm" || t === "default" || t === "lg" || t === "xl") return t;
 	let n = e.closest("pk-dropdown-menu")?.getAttribute("size");
 	return n === "xs" || n === "sm" || n === "lg" || n === "xl" ? n : "default";
 }
 // node_modules/@verbb/plugin-kit-web/dist/chunks/pk-dropdown-menu-CxPvOe32.js
-var Rr = [
+var Qr = [
 	i(),
-	jr,
-	Mr,
+	Gr,
+	Kr,
 	u`
         @layer pk-component {
             /* Standalone: keep a real box so the trigger is not a flex-stretched
@@ -6470,14 +6640,14 @@ var Rr = [
             }
         }
     `
-], zr = /* @__PURE__ */ new Set(), J = class extends c {
+], $r = /* @__PURE__ */ new Set(), q = class extends c {
 	constructor(...e) {
 		super(...e), this.open = !1, this.size = "default", this.placement = "bottom-start", this.sideOffset = 4, this.distance = 4, this.skidding = 0, this.for = "", this.userTypedQuery = "", this.userTypedTimeout = 0, this.openSubmenuStack = [], this.openedByKeyboard = !1, this.triggerElement = null, this.handleMenuClick = (e) => {
 			let t = this.resolveMenuItem(e);
 			t && !t.disabled && (t.hasSubmenu() ? (t.submenuOpen || (this.closeSiblingSubmenus(t), this.addToSubmenuStack(t), t.openSubmenu()), e.stopPropagation()) : this.makeSelection(t));
 		}, this.handleSubmenuOpening = (e) => {
 			let t = e.detail?.item;
-			t instanceof q && (this.closeSiblingSubmenus(t), this.addToSubmenuStack(t));
+			t instanceof K && (this.closeSiblingSubmenus(t), this.addToSubmenuStack(t));
 		}, this.handleGlobalMouseMove = (e) => {
 			let t = this.getCurrentSubmenuItem();
 			if (!t?.submenuOpen || !t.submenuElement) return;
@@ -6495,12 +6665,12 @@ var Rr = [
 			t && e.composedPath().includes(t) && (this.open || (e.key === "ArrowDown" || e.key === "ArrowUp") && (e.preventDefault(), e.stopPropagation(), this.openedByKeyboard = !0, this.open = !0));
 		}, this.handleDocumentKeyDown = (e) => {
 			let t = this.isRtl();
-			if (e.key === "Escape" && this.open && le(this)) {
+			if (e.key === "Escape" && this.open && be(this)) {
 				e.preventDefault(), e.stopPropagation(), this.open = !1, this.getTrigger()?.focus({ preventScroll: !0 });
 				return;
 			}
 			if (!this.open) return;
-			let n = [...He()].find((e) => e.localName === "pk-dropdown-item"), r = n?.localName === "pk-dropdown-item", i = this.getCurrentSubmenuItem(), a = !!i, o, s, c;
+			let n = [...nt()].find((e) => e.localName === "pk-dropdown-item"), r = n?.localName === "pk-dropdown-item", i = this.getCurrentSubmenuItem(), a = !!i, o, s, c;
 			a && i ? (o = this.getSubmenuItems(i), s = o.find((e) => e.active || e === n), c = s ? o.indexOf(s) : -1) : (o = this.getItems(), s = o.find((e) => e.active || e === n), c = s ? o.indexOf(s) : -1);
 			let l;
 			if (e.key === "ArrowUp" && (e.preventDefault(), e.stopPropagation(), l = c > 0 ? o[c - 1] : o[o.length - 1]), e.key === "ArrowDown" && (e.preventDefault(), e.stopPropagation(), l = c !== -1 && c < o.length - 1 ? o[c + 1] : o[0]), e.key === (t ? "ArrowLeft" : "ArrowRight") && r && s && s.hasSubmenu()) e.preventDefault(), e.stopPropagation(), this.closeSiblingSubmenus(s), s.openSubmenu(), this.addToSubmenuStack(s), window.setTimeout(() => {
@@ -6511,7 +6681,7 @@ var Rr = [
 				e.preventDefault(), e.stopPropagation();
 				let t = this.removeFromSubmenuStack();
 				t && (t.submenuOpen = !1, window.setTimeout(() => {
-					t.focus({ preventScroll: !0 }), t.active = !0, (t.slot === "submenu" && t.parentElement instanceof q ? this.getSubmenuItems(t.parentElement) : this.getItems()).forEach((e) => {
+					t.focus({ preventScroll: !0 }), t.active = !0, (t.slot === "submenu" && t.parentElement instanceof K ? this.getSubmenuItems(t.parentElement) : this.getItems()).forEach((e) => {
 						e !== t && (e.active = !1);
 					});
 				}, 0));
@@ -6535,7 +6705,7 @@ var Rr = [
 		};
 	}
 	static {
-		this.styles = Rr;
+		this.styles = Qr;
 	}
 	get panelElement() {
 		return this.menuElement ?? null;
@@ -6553,7 +6723,7 @@ var Rr = [
 		queueMicrotask(e), requestAnimationFrame(e);
 	}
 	disconnectedCallback() {
-		window.clearTimeout(this.userTypedTimeout), this.removeEventListener("click", this.handleTriggerClick, !0), this.removeEventListener("keydown", this.handleTriggerKeyDown), this.unbindTrigger(this.triggerElement), this.triggerElement = null, this.closeAllSubmenus(), this.popupElement && (this.popupElement.active = !1), this.menuElement?.classList.remove("show", "hide"), document.removeEventListener("keydown", this.handleDocumentKeyDown), document.removeEventListener("pointerdown", this.handleDocumentPointerDown, !0), document.removeEventListener("mousemove", this.handleGlobalMouseMove), ce(this), zr.delete(this), super.disconnectedCallback();
+		window.clearTimeout(this.userTypedTimeout), this.removeEventListener("click", this.handleTriggerClick, !0), this.removeEventListener("keydown", this.handleTriggerKeyDown), this.unbindTrigger(this.triggerElement), this.triggerElement = null, this.closeAllSubmenus(), this.popupElement && (this.popupElement.active = !1), this.menuElement?.classList.remove("show", "hide"), document.removeEventListener("keydown", this.handleDocumentKeyDown), document.removeEventListener("pointerdown", this.handleDocumentPointerDown, !0), document.removeEventListener("mousemove", this.handleGlobalMouseMove), ye(this), $r.delete(this), super.disconnectedCallback();
 	}
 	async updated(e) {
 		if (super.updated(e), e.has("for") && this.resolveExternalTrigger(), e.has("open") && this.syncTriggerExpanded(), !e.has("open")) return;
@@ -6569,13 +6739,13 @@ var Rr = [
 		return t ? n : n.filter((e) => !e.disabled);
 	}
 	getTrigger() {
-		return this.for ? Bn(this, this.for) ?? this.triggerElement : this.querySelector("[slot=\"trigger\"]") ?? this.triggerElement;
+		return this.for ? er(this, this.for) ?? this.triggerElement : this.querySelector("[slot=\"trigger\"]") ?? this.triggerElement;
 	}
 	getAnchor() {
 		return this.getTrigger() ?? "";
 	}
 	resolveExternalTrigger() {
-		this.unbindTrigger(this.triggerElement), this.triggerElement = this.for ? Bn(this, this.for) : null, this.bindTrigger(this.triggerElement), this.requestUpdate();
+		this.unbindTrigger(this.triggerElement), this.triggerElement = this.for ? er(this, this.for) : null, this.bindTrigger(this.triggerElement), this.requestUpdate();
 	}
 	onTriggerSlotChange(e) {
 		if (this.for) return;
@@ -6624,12 +6794,12 @@ var Rr = [
 	}
 	resolveMenuItem(e) {
 		let t = e.target;
-		if (t instanceof q) return t;
+		if (t instanceof K) return t;
 		if (t instanceof Element) {
 			let e = t.closest("pk-dropdown-item");
-			if (e instanceof q) return e;
+			if (e instanceof K) return e;
 		}
-		return e.composedPath().find((e) => e instanceof q) ?? null;
+		return e.composedPath().find((e) => e instanceof K) ?? null;
 	}
 	whenClosed() {
 		return this.open ? new Promise((e) => {
@@ -6639,7 +6809,7 @@ var Rr = [
 		}) : this.popupElement?.active ? this.popupElement.stop() : Promise.resolve();
 	}
 	forceDismissCleanup() {
-		this.open = !1, this.popupElement.active = !1, this.menuElement?.classList.remove("show", "hide"), this.closeAllSubmenus(), document.removeEventListener("keydown", this.handleDocumentKeyDown), document.removeEventListener("pointerdown", this.handleDocumentPointerDown, !0), document.removeEventListener("mousemove", this.handleGlobalMouseMove), ce(this), zr.delete(this);
+		this.open = !1, this.popupElement.active = !1, this.menuElement?.classList.remove("show", "hide"), this.closeAllSubmenus(), document.removeEventListener("keydown", this.handleDocumentKeyDown), document.removeEventListener("pointerdown", this.handleDocumentPointerDown, !0), document.removeEventListener("mousemove", this.handleGlobalMouseMove), ye(this), $r.delete(this);
 	}
 	isRtl() {
 		return getComputedStyle(this).direction === "rtl";
@@ -6661,7 +6831,7 @@ var Rr = [
 	}
 	closeSiblingSubmenus(e) {
 		let t = e.closest("pk-dropdown-item:not([slot=\"submenu\"])");
-		(t instanceof q ? this.getSubmenuItems(t, !0) : this.getItems(!0)).forEach((t) => {
+		(t instanceof K ? this.getSubmenuItems(t, !0) : this.getItems(!0)).forEach((t) => {
 			t !== e && t.submenuOpen && (t.submenuOpen = !1);
 		}), this.openSubmenuStack.includes(e) || this.openSubmenuStack.push(e);
 	}
@@ -6673,22 +6843,22 @@ var Rr = [
 	async showMenu() {
 		if (!this.popupElement || !this.menuElement) return;
 		this.for && !this.triggerElement?.isConnected && this.resolveExternalTrigger();
-		let e = new de();
+		let e = new Se();
 		if (!this.dispatchEvent(e)) {
 			this.open = !1;
 			return;
 		}
-		if (this.popupElement.active && (this.popupElement.active = !1, this.menuElement.classList.remove("show", "hide"), await this.updateComplete), zr.forEach((e) => {
+		if (this.popupElement.active && (this.popupElement.active = !1, this.menuElement.classList.remove("show", "hide"), await this.updateComplete), $r.forEach((e) => {
 			e !== this && (e.open = !1);
-		}), this.popupElement.active = !0, this.open = !0, zr.add(this), se(this), document.addEventListener("keydown", this.handleDocumentKeyDown), document.addEventListener("pointerdown", this.handleDocumentPointerDown, !0), document.addEventListener("mousemove", this.handleGlobalMouseMove), await this.updateComplete, await Qe(this.popupElement, this.placement, 100, { requireEvent: !0 }), !this.open) {
-			this.popupElement.active = !1, zr.delete(this), ce(this), document.removeEventListener("keydown", this.handleDocumentKeyDown), document.removeEventListener("pointerdown", this.handleDocumentPointerDown, !0), document.removeEventListener("mousemove", this.handleGlobalMouseMove);
+		}), this.popupElement.active = !0, this.open = !0, $r.add(this), ve(this), document.addEventListener("keydown", this.handleDocumentKeyDown), document.addEventListener("pointerdown", this.handleDocumentPointerDown, !0), document.addEventListener("mousemove", this.handleGlobalMouseMove), await this.updateComplete, await ft(this.popupElement, this.placement, 100, { requireEvent: !0 }), !this.open) {
+			this.popupElement.active = !1, $r.delete(this), ye(this), document.removeEventListener("keydown", this.handleDocumentKeyDown), document.removeEventListener("pointerdown", this.handleDocumentPointerDown, !0), document.removeEventListener("mousemove", this.handleGlobalMouseMove);
 			return;
 		}
-		this.menuElement.classList.remove("hide"), await Te(this.menuElement, "show");
+		this.menuElement.classList.remove("hide"), await Ie(this.menuElement, "show");
 		let t = this.getItems();
 		t.length > 0 && (this.openedByKeyboard ? this.setActiveItem(t, t[0]) : (t.forEach((e) => {
 			e.active = !1, e.removeAttribute("data-highlighted");
-		}), this.menuElement.focus({ preventScroll: !0 }))), this.openedByKeyboard = !1, this.dispatchEvent(new fe()), this.dispatchEvent(new CustomEvent("pk-open-change", {
+		}), this.menuElement.focus({ preventScroll: !0 }))), this.openedByKeyboard = !1, this.dispatchEvent(new Ce()), this.dispatchEvent(new CustomEvent("pk-open-change", {
 			detail: { open: !0 },
 			bubbles: !0,
 			composed: !0
@@ -6696,10 +6866,10 @@ var Rr = [
 	}
 	async hideMenu(e) {
 		if (!this.popupElement || !this.menuElement) return;
-		let t = new pe(e);
-		this.dispatchEvent(t) ? (this.open = !1, zr.delete(this), ce(this), document.removeEventListener("keydown", this.handleDocumentKeyDown), document.removeEventListener("pointerdown", this.handleDocumentPointerDown, !0), document.removeEventListener("mousemove", this.handleGlobalMouseMove), this.userTypedQuery = "", window.clearTimeout(this.userTypedTimeout), this.getItems(!0).forEach((e) => {
+		let t = new we(e);
+		this.dispatchEvent(t) ? (this.open = !1, $r.delete(this), ye(this), document.removeEventListener("keydown", this.handleDocumentKeyDown), document.removeEventListener("pointerdown", this.handleDocumentPointerDown, !0), document.removeEventListener("mousemove", this.handleGlobalMouseMove), this.userTypedQuery = "", window.clearTimeout(this.userTypedTimeout), this.getItems(!0).forEach((e) => {
 			e.active = !1, e.removeAttribute("data-highlighted");
-		}), this.menuElement.classList.remove("show"), await Te(this.menuElement, "hide"), this.popupElement.active = !1, this.dispatchEvent(new me()), this.dispatchEvent(new CustomEvent("pk-open-change", {
+		}), this.menuElement.classList.remove("show"), await Ie(this.menuElement, "hide"), this.popupElement.active = !1, this.dispatchEvent(new Te()), this.dispatchEvent(new CustomEvent("pk-open-change", {
 			detail: { open: !1 },
 			bubbles: !0,
 			composed: !0
@@ -6707,7 +6877,7 @@ var Rr = [
 	}
 	render() {
 		let e = this.hasUpdated ? this.popupElement?.active : this.open, t = this.for ? this.getAnchor() : "";
-		return g`
+		return _`
             <pk-popup
                 .anchor=${t}
                 placement=${this.placement}
@@ -6746,22 +6916,159 @@ var Rr = [
 f([l({
 	type: Boolean,
 	reflect: !0
-})], J.prototype, "open", void 0), f([l({ reflect: !0 })], J.prototype, "size", void 0), f([l({ reflect: !0 })], J.prototype, "placement", void 0), f([l({
+})], q.prototype, "open", void 0), f([l({ reflect: !0 })], q.prototype, "size", void 0), f([l({ reflect: !0 })], q.prototype, "placement", void 0), f([l({
 	attribute: "side-offset",
 	type: Number
-})], J.prototype, "sideOffset", void 0), f([l({ type: Number })], J.prototype, "distance", void 0), f([l({ type: Number })], J.prototype, "skidding", void 0), f([l({ reflect: !0 })], J.prototype, "for", void 0), f([d("slot:not([name])")], J.prototype, "defaultSlot", void 0), f([d("#menu")], J.prototype, "menuElement", void 0), f([d("pk-popup")], J.prototype, "popupElement", void 0), J = f([m("pk-dropdown-menu")], J);
+})], q.prototype, "sideOffset", void 0), f([l({ type: Number })], q.prototype, "distance", void 0), f([l({ type: Number })], q.prototype, "skidding", void 0), f([l({ reflect: !0 })], q.prototype, "for", void 0), f([d("slot:not([name])")], q.prototype, "defaultSlot", void 0), f([d("#menu")], q.prototype, "menuElement", void 0), f([d("pk-popup")], q.prototype, "popupElement", void 0), q = f([m("pk-dropdown-menu")], q);
 // node_modules/@verbb/plugin-kit-web/dist/chunks/translate-DrB3jtbL.js
-var Br = "plugin-kit";
-function Vr(e) {
+var ei = "plugin-kit";
+function ti(e) {
 	let t = globalThis.Craft;
 	if (typeof t?.t != "function") return e;
-	let n = t.t(Br, e);
+	let n = t.t(ei, e);
 	return typeof n == "string" && n !== "" ? n : e;
 }
+// node_modules/@verbb/plugin-kit-web/dist/chunks/host-date-C8JR9M6w.js
+var ni = {
+	justNow: "Just now",
+	minuteAgo: "1 minute ago",
+	minutesAgo: "{count} minutes ago",
+	hourAgo: "1 hour ago",
+	hoursAgo: "{count} hours ago",
+	yesterday: "Yesterday",
+	daysAgo: "{count} days ago"
+};
+function ri() {
+	return globalThis.Craft;
+}
+function ii() {
+	return ri()?.locale || document.documentElement.lang || "en-US";
+}
+var ai = 864e5;
+function oi() {
+	return globalThis.Craft;
+}
+function si(e, t) {
+	let n = new Intl.DateTimeFormat("en-US", {
+		timeZone: t,
+		hourCycle: "h23",
+		year: "numeric",
+		month: "numeric",
+		day: "numeric",
+		hour: "numeric",
+		minute: "numeric",
+		second: "numeric"
+	}).formatToParts(e), r = (e) => Number(n.find((t) => t.type === e)?.value ?? 0), i = r("year"), a = r("month"), o = r("day");
+	return {
+		year: i,
+		month: a,
+		day: o,
+		hour: r("hour") % 24,
+		minute: r("minute"),
+		second: r("second"),
+		weekday: new Date(Date.UTC(i, a - 1, o)).getUTCDay()
+	};
+}
+function ci(e) {
+	return Date.UTC(e.year, e.month - 1, e.day) / ai;
+}
+function li(e) {
+	if (e == null || e === "") return null;
+	let t;
+	if (e instanceof Date) t = e;
+	else if (typeof e == "number") t = /* @__PURE__ */ new Date(e * 1e3);
+	else {
+		let n = String(e).trim(), r = /^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}(:\d{2}(\.\d+)?)?$/.test(n);
+		t = new Date(r ? `${n.replace(" ", "T")}Z` : n);
+	}
+	return Number.isFinite(t.getTime()) ? t : null;
+}
+function ui(e, t, n) {
+	let r = t?.timepickerOptions?.timeFormat;
+	if (!r) return new Intl.DateTimeFormat(n, {
+		hour: "numeric",
+		minute: "2-digit",
+		timeZone: "UTC"
+	}).format(new Date(Date.UTC(2e3, 0, 1, e.hour, e.minute)));
+	let i = (e) => String(e).padStart(2, "0"), a = e.hour % 12 || 12, o = e.hour >= 12, s = t?.timepickerOptions?.lang ?? {}, c = "";
+	for (let t = 0; t < r.length; t++) {
+		let n = r[t];
+		switch (n) {
+			case "g":
+				c += a;
+				break;
+			case "h":
+				c += i(a);
+				break;
+			case "G":
+				c += e.hour;
+				break;
+			case "H":
+				c += i(e.hour);
+				break;
+			case "i":
+				c += i(e.minute);
+				break;
+			case "s":
+				c += i(e.second);
+				break;
+			case "A":
+				c += o ? s.PM ?? "PM" : s.AM ?? "AM";
+				break;
+			case "a":
+				c += o ? s.pm ?? "pm" : s.am ?? "am";
+				break;
+			case "\\":
+				c += r[++t] ?? "";
+				break;
+			default: c += n;
+		}
+	}
+	return c;
+}
+function di(e, t, n) {
+	let r = new Date(e.year, e.month - 1, e.day, 12);
+	if (typeof t?.formatDate == "function") try {
+		return t.formatDate(r);
+	} catch {}
+	return new Intl.DateTimeFormat(n, {
+		year: "numeric",
+		month: "numeric",
+		day: "numeric"
+	}).format(r);
+}
+function fi(e, t, n) {
+	return new Intl.DateTimeFormat(n, {
+		timeZone: t,
+		timeZoneName: "short"
+	}).formatToParts(e).find((e) => e.type === "timeZoneName")?.value ?? "";
+}
+function J(e, t = {}) {
+	return ti(ni[e]).replace(/\{(\w+)\}/g, (e, n) => String(t[n] ?? e));
+}
+function pi(e, t = "list", n = /* @__PURE__ */ new Date()) {
+	let r = li(e);
+	if (!r) return null;
+	let i = oi(), a = i?.timezone || void 0, o = i?.language || ii(), s = si(r, a), c = si(n, a), l = di(s, i, o), u = ui(s, i, o), d = fi(r, a, o), f = `${l}, ${u}${d ? ` ${d}` : ""}`, p = ci(c) - ci(s), m = n.getTime() - r.getTime(), h = () => i?.datepickerOptions?.dayNames?.[s.weekday] ?? new Intl.DateTimeFormat(o, {
+		weekday: "long",
+		timeZone: "UTC"
+	}).format(new Date(Date.UTC(s.year, s.month - 1, s.day))), g;
+	if (t === "full") g = f;
+	else if (t === "day") g = l;
+	else if (t === "elapsed" && m >= 0) {
+		let e = Math.floor(m / 6e4);
+		g = e < 1 ? J("justNow") : e === 1 ? J("minuteAgo") : e < 60 ? J("minutesAgo", { count: e }) : p === 0 && e < 120 ? J("hourAgo") : p === 0 ? J("hoursAgo", { count: Math.floor(e / 60) }) : p === 1 ? J("yesterday") : p < 7 ? J("daysAgo", { count: p }) : l;
+	} else g = p === 0 ? u : p === 1 ? J("yesterday") : m >= 0 && m <= 7 * ai ? h() : l;
+	return {
+		text: g,
+		title: f,
+		datetime: r.toISOString()
+	};
+}
 // node_modules/lit-html/directives/style-map.js
-var Hr = "important", Ur = " !" + Hr, Wr = S(class extends b {
+var mi = "important", hi = " !" + mi, gi = S(class extends x {
 	constructor(e) {
-		if (super(e), e.type !== x.ATTRIBUTE || e.name !== "style" || e.strings?.length > 2) throw Error("The `styleMap` directive must be used in the `style` attribute and must be the only part in the attribute.");
+		if (super(e), e.type !== ee.ATTRIBUTE || e.name !== "style" || e.strings?.length > 2) throw Error("The `styleMap` directive must be used in the `style` attribute and must be the only part in the attribute.");
 	}
 	render(e) {
 		return Object.keys(e).reduce((t, n) => {
@@ -6777,15 +7084,15 @@ var Hr = "important", Ur = " !" + Hr, Wr = S(class extends b {
 			let r = t[e];
 			if (r != null) {
 				this.ft.add(e);
-				let t = typeof r == "string" && r.endsWith(Ur);
-				e.includes("-") || t ? n.setProperty(e, t ? r.slice(0, -11) : r, t ? Hr : "") : n[e] = r;
+				let t = typeof r == "string" && r.endsWith(hi);
+				e.includes("-") || t ? n.setProperty(e, t ? r.slice(0, -11) : r, t ? mi : "") : n[e] = r;
 			}
 		}
-		return v;
+		return y;
 	}
 });
-// node_modules/@verbb/plugin-kit-web/dist/chunks/pk-data-table-BINSj5GM.js
-function Gr(e) {
+// node_modules/@verbb/plugin-kit-web/dist/chunks/pk-data-table-C2jKKfIG.js
+function _i(e) {
 	let t;
 	switch (e.type) {
 		case "text":
@@ -6839,16 +7146,16 @@ function Gr(e) {
 	let n = e.operators?.filter((e) => t.includes(e));
 	return n?.length ? n : t;
 }
-function Kr(e, t) {
-	let n = Gr(e);
+function vi(e, t) {
+	let n = _i(e);
 	return t && n.includes(t) ? t : n[0];
 }
-var qr = (e) => e !== "empty" && e !== "not-empty", Jr = (e) => Array.isArray(e) ? e.every((e) => !e.trim()) : !e.trim();
-function Yr(e, t, n, r, i) {
-	let a = Kr(e, r), o = t == null || t === "" || Array.isArray(t) && !t.length;
+var yi = (e) => e !== "empty" && e !== "not-empty", bi = (e) => Array.isArray(e) ? e.every((e) => !e.trim()) : !e.trim();
+function xi(e, t, n, r, i) {
+	let a = vi(e, r), o = t == null || t === "" || Array.isArray(t) && !t.length;
 	if (a === "empty") return o;
 	if (a === "not-empty") return !o;
-	if (Jr(n)) return !0;
+	if (bi(n)) return !0;
 	if (e.type === "number-range" || e.type === "date-range") {
 		if (o) return !1;
 		let r = e.type === "date-range", i = r ? Date.parse(String(t)) : Number(t), [s = "", c = ""] = Array.isArray(n) ? n : [n], l = r ? Date.parse(s) : Number(s), u = r ? Date.parse(c) + 864e5 - 1 : Number(c);
@@ -6873,7 +7180,7 @@ function Yr(e, t, n, r, i) {
 		default: return l.includes(u);
 	}
 }
-var Xr = {
+var Si = {
 	search: "Search",
 	clearSearch: "Clear search",
 	pagination: "{label} pagination",
@@ -6942,6 +7249,8 @@ var Xr = {
 	selected: "{count} selected",
 	range: "{start}–{end} of {total}",
 	unknownRange: "{start}–{end}",
+	total: "{total} records",
+	totalOne: "{total} record",
 	actions: "Actions for {id}",
 	editAction: "Edit",
 	moveAction: "Move",
@@ -6958,41 +7267,45 @@ var Xr = {
 	moveUp: "Move {label} earlier",
 	moveDown: "Move {label} later",
 	sort: "Sort by {label}"
-}, Zr = () => ({
+}, Ci = () => ({
 	search: "",
 	sort: [],
 	filters: {},
 	pageIndex: 0,
 	pageSize: 25
-}), Qr = (e, t) => `cell-${typeof e}-${encodeURIComponent(String(e))}-${encodeURIComponent(t)}`, $r = (e, t) => t.value ? t.value(e) : e[t.id];
+}), wi = (e, t) => `cell-${typeof e}-${encodeURIComponent(String(e))}-${encodeURIComponent(t)}`, Ti = (e, t) => t.value ? t.value(e) : e[t.id];
 function Y(e) {
 	return e == null ? "" : Array.isArray(e) ? e.join(", ") : String(e);
 }
-function ei(e, t, n, r, i) {
-	let a = r.search.trim().toLocaleLowerCase(i), o = e.filter((e) => a && !t.some((t) => t.searchable !== !1 && Y($r(e, t)).toLocaleLowerCase(i).includes(a)) ? !1 : n.every((t) => {
+function Ei(e, t, n, r, i, a = {}) {
+	let o = r.search.trim().toLocaleLowerCase(i), s = e.filter((e) => o && !t.some((t) => t.searchable !== !1 && Y(Ti(e, t)).toLocaleLowerCase(i).includes(o)) ? !1 : n.every((t) => {
 		let n = r.filters[t.id];
-		return n == null || Yr(t, t.value ? t.value(e) : e[t.id], n, r.filterOperators?.[t.id], i);
-	})), s = new Intl.Collator(i, {
+		return n == null || xi(t, t.value ? t.value(e) : e[t.id], n, r.filterOperators?.[t.id], i);
+	})), c = new Intl.Collator(i, {
 		numeric: !0,
 		sensitivity: "base"
 	});
-	o.sort((e, n) => {
+	if (s.sort((e, n) => {
 		for (let i of r.sort) {
 			let r = t.find((e) => e.id === i.id && e.sortable);
 			if (!r) continue;
-			let a = $r(e, r), o = $r(n, r), c = r.type === "date" ? (Date.parse(Y(a)) || 0) - (Date.parse(Y(o)) || 0) : r.type === "number" && Number.isFinite(Number(a)) && Number.isFinite(Number(o)) ? Number(a) - Number(o) : typeof a == "number" && typeof o == "number" ? a - o : s.compare(Y(a), Y(o));
-			if (c) return i.direction === "asc" ? c : -c;
+			let a = Ti(e, r), o = Ti(n, r), s = r.type === "date" ? (Date.parse(Y(a)) || 0) - (Date.parse(Y(o)) || 0) : r.type === "number" && Number.isFinite(Number(a)) && Number.isFinite(Number(o)) ? Number(a) - Number(o) : typeof a == "number" && typeof o == "number" ? a - o : c.compare(Y(a), Y(o));
+			if (s) return i.direction === "asc" ? s : -s;
 		}
 		return 0;
-	});
-	let c = r.pageIndex * r.pageSize;
+	}), a.paginate === !1) return {
+		rows: s,
+		total: s.length,
+		hasNext: !1
+	};
+	let l = r.pageIndex * r.pageSize;
 	return {
-		rows: o.slice(c, c + r.pageSize),
-		total: o.length,
-		hasNext: c + r.pageSize < o.length
+		rows: s.slice(l, l + r.pageSize),
+		total: s.length,
+		hasNext: l + r.pageSize < s.length
 	};
 }
-var ti = class {
+var Di = class {
 	constructor() {
 		this.generation = 0;
 	}
@@ -7010,7 +7323,7 @@ var ti = class {
 			return;
 		}
 	}
-}, ni = {
+}, Oi = {
 	contains: "filterContains",
 	"not-contains": "filterNotContains",
 	equals: "filterEquals",
@@ -7026,7 +7339,7 @@ var ti = class {
 	"at-most": "filterAtMost",
 	empty: "filterEmpty",
 	"not-empty": "filterNotEmpty"
-}, ri = class {
+}, ki = class {
 	constructor(e) {
 		this.host = e, this.rules = [], this.error = "", this.opened = !1, this.closing = !1, this.preserveUnknown = !0, this.signature = "", this.position = () => {
 			let e = this.host.toolbarRoot.querySelector(".search") ?? this.host.toolbarRoot.querySelector(".toolbar"), t = this.dialog;
@@ -7036,7 +7349,7 @@ var ti = class {
 		}, e.addController(this);
 	}
 	text(e, t = {}) {
-		return (this.host.labels[e] ?? Vr(Xr[e])).replace(/\{(\w+)\}/g, (e, n) => String(t[n] ?? e));
+		return (this.host.labels[e] ?? ti(Si[e])).replace(/\{(\w+)\}/g, (e, n) => String(t[n] ?? e));
 	}
 	get dialog() {
 		return this.host.renderRoot.querySelector(".filter-dialog");
@@ -7063,7 +7376,7 @@ var ti = class {
 	resetDraft() {
 		this.rules = this.host.filters.filter((e) => Object.hasOwn(this.host.query.filters, e.id)).map((e) => ({
 			id: e.id,
-			operator: Kr(e, this.host.query.filterOperators?.[e.id]),
+			operator: vi(e, this.host.query.filterOperators?.[e.id]),
 			value: structuredClone(this.host.query.filters[e.id])
 		})), this.error = "", this.preserveUnknown = !0, this.signature = this.querySignature;
 	}
@@ -7106,7 +7419,7 @@ var ti = class {
 		let t = this.available.find((t) => t.id === e);
 		t && (this.rules = [...this.rules, {
 			id: e,
-			operator: Kr(t),
+			operator: vi(t),
 			value: ""
 		}], this.host.requestUpdate(), await this.host.updateComplete, this.focusRule(e));
 	}
@@ -7127,7 +7440,7 @@ var ti = class {
 			};
 			if (e[t]) return this.text(e[t]);
 		}
-		return this.text(ni[t]);
+		return this.text(Oi[t]);
 	}
 	async apply() {
 		if (this.closing) return;
@@ -7135,15 +7448,15 @@ var ti = class {
 		for (let n of this.host.filters) delete e[n.id], delete t[n.id];
 		for (let n of this.rules) {
 			let r = this.host.filters.find((e) => e.id === n.id);
-			if (r && !(qr(n.operator) && Jr(n.value))) {
-				if (qr(n.operator) && (r.type === "number-range" || r.type === "date-range")) {
+			if (r && !(yi(n.operator) && bi(n.value))) {
+				if (yi(n.operator) && (r.type === "number-range" || r.type === "date-range")) {
 					let e = (Array.isArray(n.value) ? n.value : [n.value]).map((e) => e ? r.type === "date-range" ? Date.parse(e) : Number(e) : void 0);
 					if (e.some((e) => e !== void 0 && !Number.isFinite(e)) ? this.error = this.text("filterValueError", { label: r.label }) : n.operator === "between" && e[0] != null && e[1] != null && e[0] > e[1] && (this.error = this.text("filterRangeError", { label: r.label })), this.error) {
 						this.host.requestUpdate(), await this.host.updateComplete, this.focusRule(n.id);
 						return;
 					}
 				}
-				e[n.id] = qr(n.operator) ? structuredClone(n.value) : "", n.operator !== Kr(r) && (t[n.id] = n.operator);
+				e[n.id] = yi(n.operator) ? structuredClone(n.value) : "", n.operator !== vi(r) && (t[n.id] = n.operator);
 			}
 		}
 		let n = JSON.stringify([e, t]) !== JSON.stringify([this.host.query.filters, this.host.query.filterOperators ?? {}]);
@@ -7153,7 +7466,7 @@ var ti = class {
 		}), await this.dialog?.hide();
 	}
 	renderValue(e, t) {
-		if (!qr(t.operator)) return y;
+		if (!yi(t.operator)) return b;
 		if (e.type === "select" || e.type === "multi-select" || e.type === "boolean") {
 			let n = e.type === "boolean" ? [{
 				value: "true",
@@ -7162,7 +7475,7 @@ var ti = class {
 				value: "false",
 				label: this.text("no")
 			}] : e.options ?? [];
-			return g`<pk-select
+			return _`<pk-select
                 class="filter-value"
                 width="full"
                 aria-label=${e.label}
@@ -7174,12 +7487,12 @@ var ti = class {
 				let r = n.currentTarget;
 				this.change(t.id, { value: e.type === "multi-select" ? [...r.values] : r.value });
 			}}
-                >${n.map((e) => g`<pk-option .value=${e.value}>${e.label}</pk-option>`)}</pk-select
+                >${n.map((e) => _`<pk-option .value=${e.value}>${e.label}</pk-option>`)}</pk-select
             >`;
 		}
 		let n = t.operator === "between", r = n ? Array.isArray(t.value) ? t.value : [t.value, ""] : [Array.isArray(t.value) ? t.value[0] ?? "" : t.value];
-		return g`<div class="filter-values">
-            ${r.map((i, a) => g`<pk-input
+		return _`<div class="filter-values">
+            ${r.map((i, a) => _`<pk-input
                         class="filter-input"
                         type=${e.type === "date-range" ? "date" : e.type === "number-range" ? "number" : "text"}
                         .label=${n ? `${e.label}: ${this.text(a ? "to" : "from")}` : e.label}
@@ -7193,11 +7506,11 @@ var ti = class {
         </div>`;
 	}
 	renderTrigger(e) {
-		if (!this.host.filters.length && !this.host.showFilters) return y;
+		if (!this.host.filters.length && !this.host.showFilters) return b;
 		let t = Object.keys(this.host.query.filters).length + (this.host.query.criteria && Object.keys(this.host.query.criteria).length ? 1 : 0);
-		return g`<pk-button
+		return _`<pk-button
             class="filter-trigger"
-            slot=${e ?? y}
+            slot=${e ?? b}
             variant="transparent"
             size="sm"
             ?data-active=${this.opened || t > 0}
@@ -7214,11 +7527,11 @@ var ti = class {
                 <path
                     d="M3 4h18a1 1 0 0 1 .8 1.6L15 14v6a1 1 0 0 1-1.5.86l-4-2.4A1 1 0 0 1 9 17.6V14L2.2 5.6A1 1 0 0 1 3 4Z"
                 /></svg
-            >${t ? g`<span>${t}</span>` : y}</pk-button
+            >${t ? _`<span>${t}</span>` : b}</pk-button
         >`;
 	}
 	renderDialog() {
-		return g`<pk-dialog
+		return _`<pk-dialog
             class="filter-dialog"
             .label=${this.text("filterResults")}
             without-header
@@ -7227,70 +7540,70 @@ var ti = class {
 			e.key === "Enter" && e.composedPath().some((e) => e.localName === "pk-input") && !e.composedPath().some((e) => e.localName === "pk-select") && (e.preventDefault(), this.apply());
 		}}
             ><div class="filter-builder" part="filter-builder">
-                ${this.rules.length ? g`<p class="filter-intro">${this.text("filterMatch")}</p>` : y}
-                ${oe(this.rules, (e) => e.id, (t, r) => {
-			let i = this.host.filters.find((e) => e.id === t.id);
-			return i ? g`<div
+                ${this.rules.length ? _`<p class="filter-intro">${this.text("filterMatch")}</p>` : b}
+                ${le(this.rules, (e) => e.id, (n, i) => {
+			let a = this.host.filters.find((e) => e.id === n.id);
+			return a ? _`<div
                             class="filter-rule"
                             part="filter-rule"
-                            data-id=${t.id}
+                            data-id=${n.id}
                             role="group"
-                            aria-label=${i.label}
+                            aria-label=${a.label}
                         >
                             <pk-select
                                 class="filter-type"
-                                aria-label=${`${i.label}: ${this.text("filterType")}`}
+                                aria-label=${`${a.label}: ${this.text("filterType")}`}
                                 width="full"
-                                .value=${t.id}
+                                .value=${n.id}
                                 @change=${(e) => {
 				this.pendingType = {
-					id: t.id,
+					id: n.id,
 					nextId: e.currentTarget.value
 				};
 			}}
                                 @pk-after-hide=${(e) => {
-				if (e.target !== e.currentTarget || this.pendingType?.id !== t.id) return;
-				let n = this.pendingType.nextId;
+				if (e.target !== e.currentTarget || this.pendingType?.id !== n.id) return;
+				let t = this.pendingType.nextId;
 				this.pendingType = void 0;
-				let r = this.host.filters.find((e) => e.id === n);
-				r && n !== t.id && (this.change(t.id, {
-					id: n,
-					operator: Kr(r),
+				let r = this.host.filters.find((e) => e.id === t);
+				r && t !== n.id && (this.change(n.id, {
+					id: t,
+					operator: vi(r),
 					value: ""
-				}), this.host.updateComplete.then(() => this.focusRule(n)));
+				}), this.host.updateComplete.then(() => this.focusRule(t)));
 			}}
                             >
-                                ${[i, ...this.available].map((e) => g`<pk-option .value=${e.id}>${e.label}</pk-option>`)}
+                                ${[a, ...this.available].map((e) => _`<pk-option .value=${e.id}>${e.label}</pk-option>`)}
                             </pk-select>
                             <pk-select
                                 class="filter-operator"
                                 width="full"
-                                .value=${t.operator}
-                                aria-label=${this.text("filterOperator", { label: i.label })}
+                                .value=${n.operator}
+                                aria-label=${this.text("filterOperator", { label: a.label })}
                                 @change=${(e) => {
-				let n = e.currentTarget.value;
-				this.change(t.id, {
-					operator: n,
-					value: n === "between" ? Array.isArray(t.value) ? t.value : [t.value, ""] : i.type === "multi-select" ? t.value : Array.isArray(t.value) ? t.value[0] ?? "" : t.value
+				let t = e.currentTarget.value;
+				this.change(n.id, {
+					operator: t,
+					value: t === "between" ? Array.isArray(n.value) ? n.value : [n.value, ""] : a.type === "multi-select" ? n.value : Array.isArray(n.value) ? n.value[0] ?? "" : n.value
 				});
 			}}
                             >
-                                ${Gr(i).map((e) => g`<pk-option .value=${e}>${this.operatorLabel(i, e)}</pk-option>`)}
+                                ${_i(a).map((e) => _`<pk-option .value=${e}>${this.operatorLabel(a, e)}</pk-option>`)}
                             </pk-select>
-                            ${this.renderValue(i, t)}
+                            ${this.renderValue(a, n)}
                             <pk-button
                                 class="filter-remove"
                                 variant="transparent"
                                 size="sm"
-                                aria-label=${this.text("removeFilter", { label: i.label })}
-                                @click=${() => this.remove(t.id)}
+                                aria-label=${this.text("removeFilter", { label: a.label })}
+                                @click=${() => this.remove(n.id)}
                                 ><span class="icon" aria-hidden="true"
-                                    >${n(e(a.xmark))}</span
+                                    >${t(e(r.xmark))}</span
                                 ></pk-button
                             >
-                        </div>` : y;
+                        </div>` : b;
 		})}
-                ${this.host.filters.length ? g`<div class="filter-add">
+                ${this.host.filters.length ? _`<div class="filter-add">
                               <pk-select
                                   class="add-filter"
                                   aria-label=${this.text("addFilter")}
@@ -7306,11 +7619,11 @@ var ti = class {
 			let t = this.pendingAdd;
 			this.pendingAdd = void 0, this.add(t);
 		}}
-                                  >${this.available.map((e) => g`<pk-option .value=${e.id}>${e.label}</pk-option>`)}</pk-select
+                                  >${this.available.map((e) => _`<pk-option .value=${e.id}>${e.label}</pk-option>`)}</pk-select
                               >
-                          </div>` : y}
+                          </div>` : b}
                 <slot name="filters"></slot>
-                ${this.error ? g`<p class="filter-error" role="alert">${this.error}</p>` : y}
+                ${this.error ? _`<p class="filter-error" role="alert">${this.error}</p>` : b}
             </div>
             <div slot="footer" class="filter-footer" part="filter-footer">
                 <pk-button
@@ -7332,7 +7645,7 @@ var ti = class {
             </div></pk-dialog
         >`;
 	}
-}, ii = class {
+}, Ai = class {
 	constructor(e, t, n) {
 		this.enabled = e, this.commit = t, this.cancelled = n;
 	}
@@ -7430,24 +7743,24 @@ var ti = class {
 			}
 		}
 	}
-}, ai = /* @__PURE__ */ new WeakMap(), oi = (e) => typeof e == "object" && !!e && !Array.isArray(e);
-function si(e, t, n) {
-	let r = oi(e) ? e : n, i = t.map((e) => e.id), a = (e, t) => [...new Set((Array.isArray(e) ? e : t).filter((e) => typeof e == "string" && i.includes(e)))], o = a(r.hiddenColumns, n.hiddenColumns).filter((e) => t.find((t) => t.id === e)?.hideable !== !1);
+}, ji = /* @__PURE__ */ new WeakMap(), Mi = (e) => typeof e == "object" && !!e && !Array.isArray(e);
+function Ni(e, t, n) {
+	let r = Mi(e) ? e : n, i = t.map((e) => e.id), a = (e, t) => [...new Set((Array.isArray(e) ? e : t).filter((e) => typeof e == "string" && i.includes(e)))], o = a(r.hiddenColumns, n.hiddenColumns).filter((e) => t.find((t) => t.id === e)?.hideable !== !1);
 	return i.length && o.length === i.length && o.splice(o.indexOf(i[0]), 1), {
 		hiddenColumns: i.filter((e) => o.includes(e)),
 		columnOrder: [.../* @__PURE__ */ new Set([...a(r.columnOrder, n.columnOrder), ...i])]
 	};
 }
-function ci(e, t) {
+function Pi(e, t) {
 	if (!Array.isArray(e)) return [];
 	let n = /* @__PURE__ */ new Set();
-	return e.flatMap((e) => !oi(e) || typeof e.id != "string" || n.has(e.id) || !t.some((t) => t.id === e.id && t.sortable) || e.direction !== "asc" && e.direction !== "desc" ? [] : (n.add(e.id), [{
+	return e.flatMap((e) => !Mi(e) || typeof e.id != "string" || n.has(e.id) || !t.some((t) => t.id === e.id && t.sortable) || e.direction !== "asc" && e.direction !== "desc" ? [] : (n.add(e.id), [{
 		id: e.id,
 		direction: e.direction
 	}]));
 }
-function li(e, t) {
-	ai.get(e)?.disconnect();
+function Fi(e, t) {
+	ji.get(e)?.disconnect();
 	let n = `pk:data-table:${JSON.stringify([
 		t.version ?? 1,
 		String(t.userId),
@@ -7458,20 +7771,20 @@ function li(e, t) {
 	} catch {}
 	let i = () => {
 		if (e.manualOrder) return [];
-		let t = ci(e.defaultSort, e.columns), n = e.columns.find((e) => e.sortable);
+		let t = Pi(e.defaultSort, e.columns), n = e.columns.find((e) => e.sortable);
 		return t.length ? t : n ? [{
 			id: n.id,
 			direction: "asc"
 		}] : [];
 	}, a = () => {
 		if (e.manualOrder) return [];
-		let t = ci(e.query.sort, e.columns);
+		let t = Pi(e.query.sort, e.columns);
 		return t.length ? t : i();
 	};
 	try {
 		let i = r?.getItem(n), a = i ? JSON.parse(i) : void 0;
-		if (oi(a) && (e.view = si(a.view, e.columns, e.view), t.restoreSort !== !1 && !e.manualOrder)) {
-			let t = ci(a.sort, e.columns);
+		if (Mi(a) && (e.view = Ni(a.view, e.columns, e.view), t.restoreSort !== !1 && !e.manualOrder)) {
+			let t = Pi(a.sort, e.columns);
 			t.length && (e.query = {
 				...e.query,
 				sort: t
@@ -7486,10 +7799,10 @@ function li(e, t) {
 	}, u = () => {
 		if (s = !1, !o) return;
 		let t = {
-			view: si(e.view, e.columns, e.defaultView),
+			view: Ni(e.view, e.columns, e.defaultView),
 			sort: a()
 		}, u = {
-			view: si(e.defaultView, e.columns, e.defaultView),
+			view: Ni(e.defaultView, e.columns, e.defaultView),
 			sort: i()
 		};
 		if (c = JSON.stringify(t.sort), JSON.stringify(t) === JSON.stringify(u)) l();
@@ -7510,25 +7823,25 @@ function li(e, t) {
 		storageKey: n,
 		clear: l,
 		disconnect() {
-			s && u(), o = !1, e.removeEventListener("pk-view-change", f), e.removeEventListener("pk-query-change", p), ai.get(e) === m && ai.delete(e);
+			s && u(), o = !1, e.removeEventListener("pk-view-change", f), e.removeEventListener("pk-query-change", p), ji.get(e) === m && ji.delete(e);
 		}
 	};
-	return ai.set(e, m), m;
+	return ji.set(e, m), m;
 }
 var X = class extends c {
 	constructor(...e) {
-		super(...e), this.filterController = new ri(this), this.label = "Records", this.rows = [], this.columns = [], this.filters = [], this.rowKey = "id", this.query = Zr(), this.view = {
+		super(...e), this.filterController = new ki(this), this.label = "Records", this.rows = [], this.columns = [], this.filters = [], this.rowKey = "id", this.query = Ci(), this.view = {
 			hiddenColumns: [],
 			columnOrder: []
 		}, this.mode = "client", this.pagination = "offset", this.hasNext = !1, this.loading = !1, this.error = "", this.searchable = !0, this.showFilters = !1, this.columnControls = !0, this.hideToolbar = !1, this.hideFooter = !1, this.selectable = !1, this.manualOrder = !1, this.reorderDisabled = !1, this.selectedKeys = [], this.exportFormats = [], this.exporting = !1, this.defaultView = {
 			hiddenColumns: [],
 			columnOrder: []
-		}, this.defaultSort = [], this.searchDelay = 250, this.size = "default", this.layout = "embedded", this.locale = "", this.timeZone = "", this.labels = {}, this.dragOffsets = {}, this.reorderAnnouncement = "", this.rowOrderAnnouncement = "", this.rowOrder = new ii(() => this.canReorderRows, (e, t) => this.reorderRows(e, t), () => {
+		}, this.defaultSort = [], this.searchDelay = 250, this.size = "default", this.layout = "embedded", this.locale = "", this.timeZone = "", this.labels = {}, this.dragOffsets = {}, this.reorderAnnouncement = "", this.rowOrderAnnouncement = "", this.rowOrder = new Ai(() => this.canReorderRows, (e, t) => this.reorderRows(e, t), () => {
 			this.rowOrderAnnouncement = this.text("rowReorderCancelled");
-		}), this.tableScrollWidth = 0, this.hasHorizontalOverflow = !1, this.sortLoading = !1, this.viewClosePending = !1, this.requests = new ti();
+		}), this.tableScrollWidth = 0, this.hasHorizontalOverflow = !1, this.sortLoading = !1, this.viewClosePending = !1, this.requests = new Di();
 	}
 	static {
-		this.styles = We;
+		this.styles = it;
 	}
 	connectedCallback() {
 		if (super.connectedCallback(), this.id) {
@@ -7545,7 +7858,7 @@ var X = class extends c {
 			...this.query,
 			sort: this.resolvedDefaultSort
 		}, this.mode === "remote" && (this.loading = !0), this.emit("pk-query-change", { query: this.query }));
-		let t = Number.isFinite(this.query.pageSize) ? Math.max(1, Math.floor(this.query.pageSize)) : 25, n = Number.isFinite(this.query.pageIndex) ? Math.max(0, Math.floor(this.query.pageIndex)) : 0;
+		let t = Number.isFinite(this.query.pageSize) ? Math.max(1, Math.floor(this.query.pageSize)) : 25, n = this.pagination !== "none" && Number.isFinite(this.query.pageIndex) ? Math.max(0, Math.floor(this.query.pageIndex)) : 0;
 		if ((t !== this.query.pageSize || n !== this.query.pageIndex) && (this.query = {
 			...this.query,
 			pageSize: t,
@@ -7553,7 +7866,7 @@ var X = class extends c {
 		}), e.has("query")) {
 			this.requests.cancel(), clearTimeout(this.searchTimer), this.searchDraft = void 0;
 			let t = e.get("query");
-			this.sortLoading = !this.manualOrder && !!(t?.sort.length && JSON.stringify(t.sort) !== JSON.stringify(this.query.sort)), t && JSON.stringify([
+			this.sortLoading = !this.manualOrder && !this.error && !!(t?.sort.length && JSON.stringify(t.sort) !== JSON.stringify(this.query.sort)), t && JSON.stringify([
 				t.criteria,
 				t.search,
 				t.filters,
@@ -7568,7 +7881,7 @@ var X = class extends c {
 			]) && this.setSelection([]);
 		}
 		if (e.has("loading") && !this.loading && (this.sortLoading = !1), (e.has("dataSource") || e.has("mode")) && (this.requests.cancel(), this.loaded = void 0), e.has("mode") && this.mode === "client" && (this.loading = !1, this.error = ""), this.mode === "client" && (e.has("rows") || e.has("query"))) {
-			let e = ei(this.rows, this.columns, this.filters, this.query, this.locale || void 0), t = Math.max(0, Math.ceil((e.total ?? 0) / this.query.pageSize) - 1);
+			let e = Ei(this.rows, this.columns, this.filters, this.query, this.locale || void 0, { paginate: this.pagination !== "none" }), t = Math.max(0, Math.ceil((e.total ?? 0) / this.query.pageSize) - 1);
 			this.query.pageIndex > t && (this.query = {
 				...this.query,
 				pageIndex: t
@@ -7579,13 +7892,13 @@ var X = class extends c {
 		this.toolbarHost = e, this.requestUpdate();
 	}
 	detachToolbar(e) {
-		this.toolbarHost === e && (e.mount && _(y, e.mount, { host: this }), this.toolbarHost = void 0, this.requestUpdate());
+		this.toolbarHost === e && (e.mount && v(b, e.mount, { host: this }), this.toolbarHost = void 0, this.requestUpdate());
 	}
 	get toolbarRoot() {
 		return this.toolbarHost?.renderRoot ?? this.renderRoot;
 	}
 	updated(e) {
-		this.toolbarHost?.mount && _(this.renderToolbar(), this.toolbarHost.mount, { host: this }), this.resizeObserver || this.observeLayout(), this.measureLayout(), this.restorePagingFocus(), (e.has("query") || e.has("dataSource") || e.has("mode")) && this.mode === "remote" && this.dataSource && this.refresh();
+		this.toolbarHost?.mount && v(this.renderToolbar(), this.toolbarHost.mount, { host: this }), this.resizeObserver || this.observeLayout(), this.measureLayout(), this.restorePagingFocus(), (e.has("query") || e.has("dataSource") || e.has("mode")) && this.mode === "remote" && this.dataSource && this.refresh();
 	}
 	observeLayout() {
 		this.resizeObserver?.disconnect(), this.resizeObserver = new ResizeObserver(() => {
@@ -7619,7 +7932,7 @@ var X = class extends c {
 		((a && !a.disabled ? a : t.find((e) => !e.disabled)) ?? this.renderRoot.querySelector(".scroll"))?.focus({ preventScroll: !0 });
 	}
 	text(e, t = {}) {
-		return (this.labels[e] ?? Vr(Xr[e])).replace(/\{(\w+)\}/g, (e, n) => String(t[n] ?? e));
+		return (this.labels[e] ?? ti(Si[e])).replace(/\{(\w+)\}/g, (e, n) => String(t[n] ?? e));
 	}
 	emit(e, t = {}) {
 		this.dispatchEvent(new CustomEvent(e, {
@@ -7765,10 +8078,10 @@ var X = class extends c {
 		return t;
 	}
 	get result() {
-		return this.mode === "client" ? ei(this.rows, this.columns, this.filters, this.manualOrder ? {
+		return this.mode === "client" ? Ei(this.rows, this.columns, this.filters, this.manualOrder ? {
 			...this.query,
 			sort: []
-		} : this.query, this.locale || void 0) : this.dataSource ? this.loaded ?? { rows: [] } : {
+		} : this.query, this.locale || void 0, { paginate: this.pagination !== "none" }) : this.dataSource ? this.loaded ?? { rows: [] } : {
 			rows: this.rows,
 			total: this.total,
 			hasNext: this.hasNext,
@@ -7780,7 +8093,7 @@ var X = class extends c {
 		return !!(this.query.search.trim() || this.searchDraft?.trim() || Object.keys(this.query.filters).length || Object.keys(this.query.criteria ?? {}).length);
 	}
 	get canReorderRows() {
-		let e = this.mode === "client" ? Math.min(this.query.pageSize, this.rows.length - this.query.pageIndex * this.query.pageSize) : this.dataSource ? this.loaded?.rows.length ?? 0 : this.rows.length;
+		let e = this.mode === "client" ? this.pagination === "none" ? this.rows.length : Math.min(this.query.pageSize, this.rows.length - this.query.pageIndex * this.query.pageSize) : this.dataSource ? this.loaded?.rows.length ?? 0 : this.rows.length;
 		return this.manualOrder && !this.reorderDisabled && !this.loading && !this.error && !this.rowOrderFiltered && e > 1;
 	}
 	reorderRows(e, t) {
@@ -7858,16 +8171,16 @@ var X = class extends c {
 			columnOrder: n
 		}));
 	}
-	icon(t, r) {
-		return g`<span
+	icon(n, r) {
+		return _`<span
             class="icon"
-            slot=${r ?? y}
+            slot=${r ?? b}
             aria-hidden="true"
-            >${n(e(t))}</span
+            >${t(e(n))}</span
         >`;
 	}
 	directionIcon(e) {
-		return g`<svg
+		return _`<svg
             class="direction-icon"
             viewBox="0 0 24 24"
             aria-hidden="true"
@@ -7947,7 +8260,7 @@ var X = class extends c {
 	}
 	renderView() {
 		let e = this.query.sort[0], t = this.manualOrder ? [] : this.columns.filter((e) => e.sortable), n = this.columns.filter((e) => e.hideable === !1 || !this.view.hiddenColumns.includes(e.id)).length;
-		return g`<pk-popover
+		return _`<pk-popover
             class="view-popover"
             .label=${this.text("view")}
             @pk-hide=${this.finishViewChildren}
@@ -7955,10 +8268,10 @@ var X = class extends c {
             flush
         >
             <pk-button slot="trigger" with-caret
-                >${this.icon(a.slidersOutline, "start")}${this.text("view")}</pk-button
+                >${this.icon(r.slidersOutline, "start")}${this.text("view")}</pk-button
             >
             <div class="view-grid">
-                ${t.length ? g`<div class="view-label">
+                ${t.length ? _`<div class="view-label">
                                   ${this.text("sortBy")}
                               </div>
                               <div
@@ -7976,16 +8289,16 @@ var X = class extends c {
 				direction: e?.direction ?? "asc"
 			}] });
 		}}
-                                      >${t.map((e) => g`<pk-option value=${e.id}>${e.label}</pk-option>`)}</pk-select
+                                      >${t.map((e) => _`<pk-option value=${e.id}>${e.label}</pk-option>`)}</pk-select
                                   >
                                   <pk-button-group
                                       .label=${this.text("sortDirection")}
-                                      >${["asc", "desc"].map((t) => g`<pk-button .disabled=${!e} variant=${e?.direction === t ? "secondary" : "default"} aria-label=${this.text(t === "asc" ? "ascending" : "descending")} aria-pressed=${e?.direction === t ? "true" : "false"} @click=${() => e && this.setQuery({ sort: [{
+                                      >${["asc", "desc"].map((t) => _`<pk-button .disabled=${!e} variant=${e?.direction === t ? "secondary" : "default"} aria-label=${this.text(t === "asc" ? "ascending" : "descending")} aria-pressed=${e?.direction === t ? "true" : "false"} @click=${() => e && this.setQuery({ sort: [{
 			id: e.id,
 			direction: t
 		}] })}>${this.directionIcon(t)}</pk-button>`)}</pk-button-group
                                   >
-                              </div>` : y}
+                              </div>` : b}
                 <div class="view-label columns-label">
                     ${this.text("columns")}
                 </div>
@@ -7998,11 +8311,11 @@ var X = class extends c {
                     <span id="reorder-help" class="sr-only"
                         >${this.text("reorderHelp")}</span
                     >
-                    ${oe(this.orderedColumns, (e) => e.id, (e) => g`<div
+                    ${le(this.orderedColumns, (e) => e.id, (e) => _`<div
                                 class="column-option"
                                 data-column=${e.id}
                                 ?data-dragging=${this.drag?.moved && this.drag.id === e.id}
-                                style=${Wr({ transform: this.drag?.moved ? `translateY(${this.dragOffsets[e.id] ?? 0}px)` : void 0 })}
+                                style=${gi({ transform: this.drag?.moved ? `translateY(${this.dragOffsets[e.id] ?? 0}px)` : void 0 })}
                             >
                                 <button
                                     class="column-handle"
@@ -8018,7 +8331,7 @@ var X = class extends c {
 			this.drag && t.key === "Escape" ? (t.preventDefault(), t.stopPropagation(), this.cancelColumnDrag()) : this.drag || (t.key === "ArrowUp" || t.key === "ArrowDown") && (t.preventDefault(), this.moveColumn(e.id, t.key === "ArrowUp" ? -1 : 1));
 		}}
                                 >
-                                    ${this.icon(a.gripMove)}
+                                    ${this.icon(r.gripMove)}
                                 </button>
                                 <pk-checkbox
                                     .checked=${e.hideable === !1 || !this.view.hiddenColumns.includes(e.id)}
@@ -8047,7 +8360,7 @@ var X = class extends c {
         </pk-popover>`;
 	}
 	renderExport() {
-		return this.exportFormats.length ? g`<pk-dropdown-menu
+		return this.exportFormats.length ? _`<pk-dropdown-menu
             placement="top-end"
             @pk-select=${(e) => {
 			if (this.loading || this.exporting || !this.exportFormats.some((t) => t.value === e.detail.value && !t.disabled)) return;
@@ -8068,8 +8381,8 @@ var X = class extends c {
                 .loading=${this.exporting}
                 aria-label=${this.text(this.exporting ? "exporting" : "export")}
                 >${this.text(this.exporting ? "exporting" : "export")}</pk-button
-            >${this.exportFormats.map((e) => g`<pk-dropdown-item value=${e.value} .disabled=${!!e.disabled}>${e.label}</pk-dropdown-item>`)}</pk-dropdown-menu
-        >` : y;
+            >${this.exportFormats.map((e) => _`<pk-dropdown-item value=${e.value} .disabled=${!!e.disabled}>${e.label}</pk-dropdown-item>`)}</pk-dropdown-menu
+        >` : b;
 	}
 	sortColumn(e) {
 		if (this.manualOrder) return;
@@ -8085,50 +8398,66 @@ var X = class extends c {
 		this.searchDraft = t, clearTimeout(this.searchTimer), t ? this.searchTimer = setTimeout(() => this.setQuery({ search: t }), this.searchDelay) : this.query.search && this.setQuery({ search: "" });
 	}
 	renderToolbar() {
-		return this.hideToolbar ? y : g`<div class="toolbar" part="toolbar">
+		return this.hideToolbar ? b : _`<div class="toolbar" part="toolbar">
             <slot name="toolbar-start"></slot>
-            ${this.searchable ? g`<pk-input class="search" type="search" with-clear .clearLabel=${this.text("clearSearch")} .label=${this.text("search")} placeholder=${this.text("search")} .value=${this.searchDraft ?? this.query.search} @input=${this.inputSearch}>${this.icon(a.magnifyingGlass, "start")}${this.filterController.renderTrigger("end")}</pk-input>` : y}
+            ${this.searchable ? _`<pk-input class="search" type="search" with-clear .clearLabel=${this.text("clearSearch")} .label=${this.text("search")} placeholder=${this.text("search")} .value=${this.searchDraft ?? this.query.search} @input=${this.inputSearch}>${this.icon(r.magnifyingGlass, "start")}${this.filterController.renderTrigger("end")}</pk-input>` : b}
             <div class="toolbar-end">
-                ${this.searchable ? y : this.filterController.renderTrigger()}
+                ${this.searchable ? b : this.filterController.renderTrigger()}
                 <slot name="toolbar-controls"></slot>
-                ${this.columnControls ? this.renderView() : y}
+                ${this.columnControls ? this.renderView() : b}
                 <slot name="toolbar-end"></slot>
             </div>
         </div>`;
 	}
 	renderCell(e, t) {
-		let n = $r(e, t), r = this.key(e), i = {
+		let n = Ti(e, t), i = this.key(e), a = {
 			row: e,
 			column: t,
 			value: n,
-			rowKey: r
+			rowKey: i
 		};
-		if (t.renderCell) return t.renderCell(i);
-		if (t.type === "custom") return g`<slot name=${Qr(r, t.id)}
+		if (t.renderCell) return t.renderCell(a);
+		if (t.type === "custom") return _`<slot name=${wi(i, t.id)}
                 >${Y(n)}</slot
             >`;
 		if (n == null || n === "") return "—";
 		if (t.type === "handle") {
 			let e = Y(n);
-			return g`<span class="cell-handle" part="handle">
+			return _`<span class="cell-handle" part="handle">
                 <code>${e}</code><pk-copy-button
                     .value=${e}
                     .ariaLabel=${this.text("copyHandle", { label: e })}
                     .copiedLabel=${this.text("copiedHandle", { label: e })}
-                    >${this.icon(a.clipboard, "icon")}</pk-copy-button>
+                    >${this.icon(r.clipboard, "icon")}</pk-copy-button>
             </span>`;
 		}
 		if (t.type === "number" && Number.isFinite(Number(n))) return new Intl.NumberFormat(this.locale || void 0, t.numberOptions).format(Number(n));
 		if (t.type === "date") {
-			let e = n instanceof Date ? n : new Date(Y(n));
-			return Number.isFinite(e.getTime()) ? g`<time datetime=${e.toISOString()}
-                >${new Intl.DateTimeFormat(this.locale || void 0, {
-				...this.timeZone ? { timeZone: this.timeZone } : {},
-				...t.dateOptions
-			}).format(e)}</time
+			if (this.locale || this.timeZone || t.dateOptions) {
+				let e = n instanceof Date ? n : new Date(Y(n));
+				if (!Number.isFinite(e.getTime())) return "—";
+				let r = this.timeZone ? { timeZone: this.timeZone } : {};
+				return _`<time
+                    datetime=${e.toISOString()}
+                    title=${new Intl.DateTimeFormat(this.locale || void 0, {
+					...r,
+					dateStyle: "short",
+					timeStyle: "short"
+				}).format(e)}
+                    >${new Intl.DateTimeFormat(this.locale || void 0, {
+					...r,
+					...t.dateOptions
+				}).format(e)}</time
+                >`;
+			}
+			let e = pi(n, t.dateStyle ?? "list");
+			return e ? _`<time
+                datetime=${e.datetime}
+                title=${ae(t.dateStyle === "full" ? void 0 : e.title)}
+                >${e.text}</time
             >` : "—";
 		}
-		if (t.type === "status") return g`<pk-status-label
+		if (t.type === "status") return _`<pk-status-label
                 .status=${t.status?.(e) ?? Y(n)}
                 >${Y(n)}</pk-status-label
             >`;
@@ -8144,9 +8473,9 @@ var X = class extends c {
 			} catch {
 				return Y(n);
 			}
-			return g`<a
+			return _`<a
                 href=${r}
-                class=${t.wrap === !0 ? y : "cell-link"}
+                class=${t.wrap === !0 ? b : "cell-link"}
                 title=${Y(n)}
                 >${Y(n)}</a
             >`;
@@ -8164,43 +8493,47 @@ var X = class extends c {
 		});
 	}
 	renderRowActions(e, t) {
-		if (!t.length) return y;
-		let n = (e) => (e.display ?? (e.preset ? "inline" : "menu")) === "inline", r = t.filter((e) => !n(e));
-		return g`<div class="row-actions" part="row-actions">
+		if (!t.length) return b;
+		let n = (e) => (e.display ?? (e.preset ? "inline" : "menu")) === "inline", i = t.filter((e) => !n(e));
+		return _`<div class="row-actions" part="row-actions">
             ${t.filter(n).map((t) => {
 			let n = this.text("rowAction", {
 				label: this.actionLabel(t),
 				id: this.accessibleRowLabel(e)
 			});
-			return g`<pk-button
+			return _`<pk-button
                     class="row-action"
-                    data-preset=${t.preset ?? y}
+                    data-preset=${t.preset ?? b}
                     size="sm"
                     variant="none"
                     aria-label=${n}
                     .disabled=${!!t.disabled}
                     @click=${() => this.activateAction(t, e)}
-                    >${t.preset ? this.icon({
-				edit: a.pen,
-				move: a.gripMove,
-				delete: a.xmark
-			}[t.preset], "start") : this.actionLabel(t)}</pk-button>`;
+                    >${t.preset ? this.actionIcon(t) : _`${this.actionIcon(t)}${this.actionLabel(t)}`}</pk-button>`;
 		})}
-            ${r.length ? g`<pk-dropdown-menu placement="bottom-end"
+            ${i.length ? _`<pk-dropdown-menu placement="bottom-end"
                 @pk-select=${(t) => {
 			t.stopPropagation();
-			let n = r.find((e) => e.id === t.detail.value);
+			let n = i.find((e) => e.id === t.detail.value);
 			n && this.activateAction(n, e);
 		}}>
                 <pk-button slot="trigger" size="sm" variant="none"
                     aria-label=${this.text("actions", { id: this.accessibleRowLabel(e) })}
-                    >${this.icon(a.ellipsis, "start")}</pk-button>
-                ${r.map((e) => g`<pk-dropdown-item
+                    >${this.icon(r.ellipsis, "start")}</pk-button>
+                ${i.map((e) => _`<pk-dropdown-item
                     value=${e.id}
                     .disabled=${!!e.disabled}
-                    >${this.actionLabel(e)}</pk-dropdown-item>`)}
-            </pk-dropdown-menu>` : y}
+                    >${e.icon ? this.actionIcon(e) : b}${this.actionLabel(e)}</pk-dropdown-item>`)}
+            </pk-dropdown-menu>` : b}
         </div>`;
+	}
+	actionIcon(e) {
+		let t = e.icon ? (0, r.getIcon)(e.icon) : e.preset ? {
+			edit: r.pen,
+			move: r.gripMove,
+			delete: r.xmark
+		}[e.preset] : void 0;
+		return t ? this.icon(t, "start") : b;
 	}
 	page(e, t) {
 		let n = this.renderRoot.querySelectorAll(".pager pk-button")[+(e > 0)];
@@ -8213,30 +8546,29 @@ var X = class extends c {
 		});
 	}
 	render() {
-		let e = this.result, t = this.orderedColumns.filter((e) => e.hideable === !1 || !this.view.hiddenColumns.includes(e.id)), n = e.rows.filter((e) => this.isRowSelectable?.(e) !== !1).map((e) => this.key(e)), r = new Set(this.selectable ? this.selectedKeys : []), i = n.length > 0 && n.every((e) => r.has(e)), o = e.rows.length ? this.query.pageIndex * this.query.pageSize + 1 : 0, s = e.rows.length ? o + e.rows.length - 1 : 0, c = this.pagination === "cursor" ? !!e.nextCursor : e.total == null ? !!e.hasNext : s < e.total, l = this.pagination === "cursor" ? this.query.pageIndex > 0 && e.previousCursor !== void 0 : this.query.pageIndex > 0, u = this.loading || !!this.error, d = this.loading && this.sortLoading, f = this.loading && !d, p = this.layout === "index" && !this.hideFooter && this.hasHorizontalOverflow, m = this.text(e.total == null ? "unknownRange" : "range", {
+		let e = this.result, t = this.orderedColumns.filter((e) => e.hideable === !1 || !this.view.hiddenColumns.includes(e.id)), n = e.rows.filter((e) => this.isRowSelectable?.(e) !== !1).map((e) => this.key(e)), i = new Set(this.selectable ? this.selectedKeys : []), a = n.length > 0 && n.every((e) => i.has(e)), o = e.rows.length ? this.query.pageIndex * this.query.pageSize + 1 : 0, s = e.rows.length ? o + e.rows.length - 1 : 0, c = this.pagination === "cursor" ? !!e.nextCursor : e.total == null ? !!e.hasNext : s < e.total, l = this.pagination === "cursor" ? this.query.pageIndex > 0 && e.previousCursor !== void 0 : this.query.pageIndex > 0, u = this.loading || !!this.error, d = this.loading && this.sortLoading, f = this.loading && !d, p = !!this.error && !this.loading, m = p ? [] : e.rows, h = this.layout === "index" && !this.hideFooter && this.hasHorizontalOverflow, g = this.pagination !== "none", v = e.total ?? e.rows.length, y = g ? this.text(e.total == null ? "unknownRange" : "range", {
 			start: o,
 			end: s,
 			total: e.total ?? 0
-		});
-		return g`
-            ${this.toolbarHost ? y : g`<div class="header-shell" part="header-shell">
+		}) : this.text(v === 1 ? "totalOne" : "total", { total: v }), x = p ? _`<pk-state-panel variant="error" .heading=${this.error}><pk-button slot="actions" @click=${() => this.refresh()}>${this.text("retry")}</pk-button></pk-state-panel>` : b;
+		return _`
+            ${this.toolbarHost ? b : _`<div class="header-shell" part="header-shell">
                 ${this.renderToolbar()}
             </div>`}
             ${this.filterController.renderDialog()}
-            ${this.manualOrder ? g`
+            ${this.manualOrder ? _`
                 <span id="row-order-help" class="sr-only">${this.text("reorderRowHelp")}</span>
-                ${this.rowOrderFiltered ? g`<p class="row-order-hint">${this.text("reorderRowsFiltered")}</p>` : y}
+                ${this.rowOrderFiltered ? _`<p class="row-order-hint">${this.text("reorderRowsFiltered")}</p>` : b}
                 <span role="status" class="sr-only">${this.rowOrderAnnouncement}</span>
-            ` : y}
+            ` : b}
             <div role="status" aria-live="polite" class="sr-only">
-                ${this.loading ? this.text(e.rows.length ? "updating" : "loading") : r.size ? `${m}. ${this.text("selected", { count: r.size })}` : m}
+                ${this.loading ? this.text(e.rows.length ? "updating" : "loading") : p ? this.error : i.size ? `${y}. ${this.text("selected", { count: i.size })}` : y}
             </div>
-            ${this.error ? g`<pk-state-panel variant="error" .heading=${this.error}><pk-button slot="actions" @click=${() => this.refresh()}>${this.text("retry")}</pk-button></pk-state-panel>` : y}
             <div class="table-frame">
                 <div
                     class="scroll"
                     part="scroll"
-                    ?data-proxy=${p}
+                    ?data-proxy=${h}
                     @scroll=${(e) => this.syncHorizontalScroll(e, ".scrollbar")}
                     role="region"
                     aria-label=${this.label}
@@ -8249,29 +8581,29 @@ var X = class extends c {
                         </caption>
                         <thead>
                             <tr>
-                                ${this.selectable ? g`<th class="small"><pk-checkbox aria-label=${this.text("selectPage")} .checked=${i} .indeterminate=${!i && n.some((e) => r.has(e))} .disabled=${u || n.length === 0} @change=${() => this.selectPage(!i)}></pk-checkbox></th>` : y}
+                                ${this.selectable ? _`<th class="small"><pk-checkbox aria-label=${this.text("selectPage")} .checked=${a} .indeterminate=${!a && n.some((e) => i.has(e))} .disabled=${u || n.length === 0} @change=${() => this.selectPage(!a)}></pk-checkbox></th>` : b}
                                 ${t.map((e) => {
 			let t = !this.manualOrder && this.query.sort.find((t) => t.id === e.id);
-			return g`<th
+			return _`<th
                                         scope="col"
-                                        style=${Wr({ width: e.width })}
+                                        style=${gi({ width: e.width })}
                                         class=${e.align ?? (e.type === "number" ? "end" : "")}
                                         ?data-sorted=${!!t}
                                         ?data-sortable=${!(!e.sortable || this.manualOrder)}
-                                        aria-sort=${t ? t.direction === "asc" ? "ascending" : "descending" : y}
+                                        aria-sort=${t ? t.direction === "asc" ? "ascending" : "descending" : b}
                                     >
-                                        ${e.sortable && !this.manualOrder ? g`<button class="sort" aria-label=${this.text("sort", { label: e.label })} @click=${() => this.sortColumn(e.id)}>${e.label}${t ? d ? g`<pk-spinner class="sort-spinner" size="xs" aria-hidden="true"></pk-spinner>` : this.icon(t.direction === "asc" ? a.chevronUp : a.chevronDown) : y}</button>` : e.label}
+                                        ${e.sortable && !this.manualOrder ? _`<button class="sort" aria-label=${this.text("sort", { label: e.label })} @click=${() => this.sortColumn(e.id)}>${e.label}${t ? d ? _`<pk-spinner class="sort-spinner" size="xs" aria-hidden="true"></pk-spinner>` : this.icon(t.direction === "asc" ? r.chevronUp : r.chevronDown) : b}</button>` : e.label}
                                     </th>`;
 		})}
-                                ${this.rowActions ? g`<th class="small"><span class="sr-only">${this.text("actions", { id: "" })}</span></th>` : y}
-                                ${this.manualOrder ? g`<th class="small" scope="col"><span class="sr-only">${this.text("rowOrder")}</span></th>` : y}
+                                ${this.rowActions ? _`<th class="small"><span class="sr-only">${this.text("actions", { id: "" })}</span></th>` : b}
+                                ${this.manualOrder ? _`<th class="small" scope="col"><span class="sr-only">${this.text("rowOrder")}</span></th>` : b}
                             </tr>
                         </thead>
                         <tbody class=${u && !d ? "busy" : ""} ?inert=${u} ?data-loading=${f}>
-                            ${oe(e.rows, (e) => this.key(e), (e) => {
+                            ${le(m, (e) => this.key(e), (e) => {
 			let n = this.rowActions?.(e) ?? [];
-			return g`<tr
-                                        ?data-selected=${this.selectable && r.has(this.key(e))}
+			return _`<tr
+                                        ?data-selected=${this.selectable && i.has(this.key(e))}
                                         ?data-selectable=${this.canSelectRow(e)}
                                         @click=${(t) => this.clickRow(t, e)}
                                         @keydown=${(t) => this.keyRow(t, e)}
@@ -8279,10 +8611,10 @@ var X = class extends c {
 				t.button === 0 && this.canSelectRow(e) && (t.shiftKey || t.metaKey || t.ctrlKey) && !this.isRowControl(t) && t.preventDefault();
 			}}
                                     >
-                                        ${this.selectable ? g`<td class="small">
+                                        ${this.selectable ? _`<td class="small">
                                                       <pk-checkbox
                                                           aria-label=${this.text("selectRow", { id: this.accessibleRowLabel(e) })}
-                                                          .checked=${ne(r.has(this.key(e)))}
+                                                          .checked=${T(i.has(this.key(e)))}
                                                           .disabled=${u || this.isRowSelectable?.(e) === !1}
                                                           @mousedown=${(e) => {
 				e.shiftKey && (e.preventDefault(), e.currentTarget.focus({ preventScroll: !0 }));
@@ -8290,39 +8622,40 @@ var X = class extends c {
                                                           @click=${(t) => this.clickRowCheckbox(t, e)}
                                                           @change=${() => this.changeRowCheckbox(e)}
                                                       ></pk-checkbox>
-                                                  </td>` : y}
-                                        ${t.map((t) => g`<td part="cell" class=${`${t.align ?? (t.type === "number" ? "end" : "")} ${t.wrap ?? ![
+                                                  </td>` : b}
+                                        ${t.map((t) => _`<td part="cell" class=${`${t.align ?? (t.type === "number" ? "end" : "")} ${t.wrap ?? ![
 				"number",
 				"date",
 				"status",
 				"handle"
 			].includes(t.type ?? "text") ? "" : "nowrap"}`}>${this.renderCell(e, t)}</td>`)}
-                                        ${this.rowActions ? g`<td class="small">
+                                        ${this.rowActions ? _`<td class="small">
                                                       ${this.renderRowActions(e, n)}
-                                                  </td>` : y}
-                                        ${this.manualOrder ? g`<td class="small">
+                                                  </td>` : b}
+                                        ${this.manualOrder ? _`<td class="small">
                                             <button class="row-handle" part="row-handle" type="button"
                                                 aria-label=${this.text("reorderRow", { label: this.accessibleRowLabel(e) })}
                                                 aria-describedby="row-order-help"
                                                 aria-disabled=${this.canReorderRows ? "false" : "true"}
                                                 @pointerdown=${(e) => this.rowOrder.start(e)}
                                                 @keydown=${(t) => this.keyRowOrder(t, e)}
-                                                >${this.icon(a.gripMove)}</button>
-                                        </td>` : y}
+                                                >${this.icon(r.gripMove)}</button>
+                                        </td>` : b}
                                     </tr>`;
 		})}
                         </tbody>
                     </table>
-                    ${f ? g`
-                        ${e.rows.length ? y : g`<div class="loading-space" aria-hidden="true"></div>`}
+                    ${f ? _`
+                        ${e.rows.length ? b : _`<div class="loading-space" aria-hidden="true"></div>`}
                         <div class="loading-indicator" aria-hidden="true"><pk-spinner></pk-spinner></div>
-                    ` : y}
-                    ${!e.rows.length && !f && !this.error ? g`<slot name="empty"><pk-state-panel .heading=${this.text(this.query.search || Object.keys(this.query.filters).length ? "noResults" : "empty")}></pk-state-panel></slot>` : y}
+                    ` : b}
+                    ${!e.rows.length && !f && !p ? _`<slot name="empty"><pk-state-panel .heading=${this.text(this.query.search || Object.keys(this.query.filters).length ? "noResults" : "empty")}></pk-state-panel></slot>` : b}
                 </div>
-                ${this.hideFooter ? y : g`<div class="footer-shell" part="footer-shell">
-                              ${p ? g`<div class="scrollbar" part="scrollbar" role="region" aria-label=${this.text("scrollColumns", { label: this.label })} tabindex="0" @scroll=${(e) => this.syncHorizontalScroll(e, ".scroll")}><div style=${Wr({ width: `${this.tableScrollWidth}px` })}></div></div>` : y}
+                ${x}
+                ${this.hideFooter ? b : _`<div class="footer-shell" part="footer-shell">
+                              ${h ? _`<div class="scrollbar" part="scrollbar" role="region" aria-label=${this.text("scrollColumns", { label: this.label })} tabindex="0" @scroll=${(e) => this.syncHorizontalScroll(e, ".scroll")}><div style=${gi({ width: `${this.tableScrollWidth}px` })}></div></div>` : b}
                               <div class="footer" part="footer">
-                                  <nav
+                                  ${g ? _`<nav
                                       class="pager"
                                       aria-label=${this.text("pagination", { label: this.label })}
                                   >
@@ -8332,7 +8665,7 @@ var X = class extends c {
                                           aria-label=${this.text("previous")}
                                           .disabled=${!l || this.loading}
                                           @click=${() => this.page(-1, e)}
-                                          >${this.icon(a.chevronLeft)}</pk-button
+                                          >${this.icon(r.chevronLeft)}</pk-button
                                       >
                                       <pk-button
                                           size="sm"
@@ -8340,24 +8673,24 @@ var X = class extends c {
                                           aria-label=${this.text("next")}
                                           .disabled=${!c || this.loading}
                                           @click=${() => this.page(1, e)}
-                                          >${this.icon(a.chevronRight)}</pk-button
+                                          >${this.icon(r.chevronRight)}</pk-button
                                       >
-                                      <span>${m}</span>
-                                  </nav>
-                                  ${this.selectable ? g`<div
+                                      ${p ? b : _`<span>${y}</span>`}
+                                  </nav>` : p ? b : _`<span class="total">${y}</span>`}
+                                  ${this.selectable ? _`<div
                                                 class="selection"
                                                 part="selection"
-                                                ?data-empty=${r.size === 0}
-                                                ?inert=${u || r.size === 0}
-                                                aria-hidden=${r.size === 0 ? "true" : y}
+                                                ?data-empty=${i.size === 0}
+                                                ?inert=${u || i.size === 0}
+                                                aria-hidden=${i.size === 0 ? "true" : b}
                                             >
                                                 <span class="selection-count"
-                                                    >${this.text("selected", { count: r.size })}</span
+                                                    >${this.text("selected", { count: i.size })}</span
                                                 >
                                                 <slot
                                                     name="selection-actions"
                                                 ></slot>
-                                            </div>` : y}
+                                            </div>` : b}
                                   <slot name="footer"></slot>
                                   <div class="footer-actions">
                                       ${this.renderExport()}
@@ -8394,15 +8727,13 @@ f([l()], X.prototype, "label", void 0), f([l({ attribute: !1 })], X.prototype, "
 	attribute: "search-delay"
 })], X.prototype, "searchDelay", void 0), f([l({ reflect: !0 })], X.prototype, "size", void 0), f([l({ reflect: !0 })], X.prototype, "layout", void 0), f([l({ attribute: !1 })], X.prototype, "rowLabel", void 0), f([l()], X.prototype, "locale", void 0), f([l({ attribute: "time-zone" })], X.prototype, "timeZone", void 0), f([l({ attribute: !1 })], X.prototype, "labels", void 0), f([p()], X.prototype, "loaded", void 0), f([p()], X.prototype, "searchDraft", void 0), f([p()], X.prototype, "dragOffsets", void 0), f([p()], X.prototype, "reorderAnnouncement", void 0), f([p()], X.prototype, "rowOrderAnnouncement", void 0), f([p()], X.prototype, "tableScrollWidth", void 0), f([p()], X.prototype, "hasHorizontalOverflow", void 0), X = f([m("pk-data-table")], X);
 // src/web/assets/cp/src/commenters.ts
-var Z = (e, t = {}) => window.Craft?.t("comments", e, t) ?? e, ui = {
+var Z = (e, t = {}) => window.Craft?.t("comments", e, t) ?? e, Ii = {
 	trusted: "teal",
 	normal: "disabled",
 	held: "orange",
 	blocked: "red"
 }, Q = {
 	cell: "display:flex;align-items:center;gap:10px;min-width:0",
-	avatar: "display:inline-flex;flex:none;align-items:center;justify-content:center;box-sizing:border-box;width:32px;height:32px;border-radius:50%;font-size:12px;font-weight:600;line-height:1;color:var(--white);object-fit:cover",
-	guestAvatar: "color:var(--medium-text-color);background-color:var(--white);box-shadow:inset 0 0 0 1px var(--gray-300)",
 	name: "display:flex;align-items:center;gap:6px;min-width:0",
 	guestPill: "flex:none;padding:0 6px;border-radius:999px;font-size:11px;font-weight:500;line-height:18px;color:var(--medium-text-color);background-color:var(--gray-100)",
 	secondary: "color:var(--light-text-color);font-size:12px",
@@ -8413,19 +8744,11 @@ function $(e, t = {}, n) {
 	let r = document.createElement(e);
 	return Object.entries(t).forEach(([e, t]) => r.setAttribute(e, t)), n !== void 0 && (r.textContent = n), r;
 }
-function di(e) {
-	if (typeof e.photo == "string" && e.photo !== "") return $("img", {
-		src: e.photo,
-		alt: "",
-		style: Q.avatar
-	});
-	let t = e.guest ? Q.guestAvatar : `background-color:var(--comments-color-avatar-${Number(e.tone) || 0})`;
-	return $("span", {
-		style: `${Q.avatar};${t}`,
-		"aria-hidden": "true"
-	}, String(e.initials ?? ""));
+function Li(e) {
+	let t = document.createElement("pk-avatar");
+	return t.setAttribute("full-name", String(e.name)), e.accountId && t.setAttribute("user-id", String(e.accountId)), e.photo && t.setAttribute("photo", String(e.photo)), t;
 }
-function fi(e) {
+function Ri(e) {
 	if (typeof e != "string" || e === "") return "—";
 	let t = new Date(e), n = Math.round((Date.now() - t.getTime()) / 6e4);
 	return n < 60 ? Z("{count} min", { count: Math.max(1, n) }) : n < 1440 ? Z("{count} h", { count: Math.round(n / 60) }) : n < 10080 ? Z("{count} d", { count: Math.round(n / 1440) }) : t.toLocaleDateString(void 0, {
@@ -8434,13 +8757,13 @@ function fi(e) {
 		year: "numeric"
 	});
 }
-function pi(e) {
+function zi(e) {
 	let t = JSON.parse(e.dataset.settings ?? "[]"), n = new X();
 	n.id = "comments-commenters-table", n.label = e.dataset.label ?? Z("Commenters"), n.rowKey = "id", n.mode = "remote", n.pagination = "offset", n.searchable = !0, n.showFilters = !1, n.selectable = !0, n.layout = "index", n.rowLabel = "name", n.defaultSort = [{
 		id: "lastComment",
 		direction: "desc"
 	}], n.query = {
-		...Zr(),
+		...Ci(),
 		pageSize: Number(e.dataset.pageSize ?? 50),
 		sort: n.defaultSort
 	}, n.columns = [
@@ -8456,7 +8779,7 @@ function pi(e) {
 					href: String(e.url),
 					style: `${Q.cell};min-width:200px;text-decoration:none`
 				});
-				t.append(di(e));
+				t.append(Li(e));
 				let n = $("div", { style: "display:grid;gap:1px;min-width:0;line-height:1.35" }), r = $("div", { style: Q.name }), i = $("span", { style: `font-weight:600;color:var(--pk-data-table-cell-color, var(--link-color));${Q.truncate}` }, String(e.name));
 				return t.addEventListener("pointerenter", () => {
 					i.style.textDecoration = "underline";
@@ -8498,7 +8821,7 @@ function pi(e) {
 			label: Z("Review setting"),
 			type: "custom",
 			wrap: !1,
-			renderCell: ({ row: e }) => $("pk-status-label", { status: ui[String(e.reviewSetting)] ?? "disabled" }, String(e.reviewSettingLabel ?? ""))
+			renderCell: ({ row: e }) => $("pk-status-label", { status: Ii[String(e.reviewSetting)] ?? "disabled" }, String(e.reviewSettingLabel ?? ""))
 		},
 		{
 			id: "lastComment",
@@ -8507,7 +8830,7 @@ function pi(e) {
 			sortable: !0,
 			renderCell: ({ row: e }) => {
 				let t = $("div", { style: "min-width:0;white-space:nowrap" });
-				return t.append($("div", {}, fi(e.lastComment))), e.lastOn && t.append($("div", {
+				return t.append($("div", {}, Ri(e.lastComment))), e.lastOn && t.append($("div", {
 					style: `${Q.secondary};${Q.truncate}`,
 					title: String(e.lastOn)
 				}, String(e.lastOn))), t;
@@ -8579,18 +8902,18 @@ function pi(e) {
 		}
 	}), n.append(r);
 	let l = document.querySelector("#header");
-	l && new ResizeObserver(() => n.style.setProperty("--pk-data-table-header-offset", `${l.offsetHeight}px`)).observe(l), li(n, {
+	l && new ResizeObserver(() => n.style.setProperty("--pk-data-table-header-offset", `${l.offsetHeight}px`)).observe(l), Fi(n, {
 		key: "comments:commenters",
 		userId: e.dataset.userId ?? ""
 	}), e.replaceChildren(n);
 }
-function mi(e) {
+function Bi(e) {
 	e.addEventListener("submit", (e) => {
 		let t = e.submitter;
 		t?.dataset.commentsConfirm && !window.confirm(t.dataset.commentsConfirm) && e.preventDefault();
 	});
 }
-function hi(e) {
+function Vi(e) {
 	let t = window.jQuery, n = window.Craft.Tabs;
 	if (!t || !n) return;
 	let r = [...e.querySelectorAll("[role=\"tab\"]")].map((e) => document.getElementById(e.dataset.id ?? "")).filter((e) => e !== null), i = new n(t(e));
@@ -8618,6 +8941,6 @@ document.addEventListener("click", async (e) => {
 			}
 		}
 	}
-}), document.querySelectorAll("[data-comments-commenters]").forEach(pi), document.querySelectorAll("[data-comments-commenter-tabs]").forEach(hi), document.querySelectorAll("[data-comments-review-form]").forEach(mi);
+}), document.querySelectorAll("[data-comments-commenters]").forEach(zi), document.querySelectorAll("[data-comments-commenter-tabs]").forEach(Vi), document.querySelectorAll("[data-comments-review-form]").forEach(Bi);
 
 //# sourceMappingURL=commenters.js.map

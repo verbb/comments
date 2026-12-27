@@ -231,7 +231,7 @@ it('offers Approve and Spam on held comments and Keep and Remove on reported one
         ->and($byKind['reported']['reason'])->toBe('Reported')
         ->and($byKind['pending']['author'])->toMatchArray([
             'name' => $name,
-            'initials' => Commenters::initials($name),
+            'accountId' => (int)$held->userId ?: null,
             'photoUrl' => null,
         ])
         ->and($summary['latest'][0]['comment']->id)->toBe($reported->id)
@@ -244,7 +244,7 @@ it('offers Approve and Spam on held comments and Keep and Remove on reported one
         ->toMatch('/data-comments-field-decide="keep"\s+data-comment-id="' . $reported->id . '"/')
         ->not->toMatch('/data-comments-field-decide="remove"\s+data-comment-id="' . $held->id . '"/')
         ->toContain('comments-field__pill--reported')
-        ->toMatch('/<span class="comments-avatar comments-avatar--small" data-tone="\d" aria-hidden="true">' . preg_quote(Commenters::initials($name), '/') . '<\/span>/')
+        ->toMatch('/<span class="vui-avatar vui-avatar--24 vui-avatar--(color-\d|outlined)" aria-hidden="true">' . preg_quote(Commenters::initials($name), '/') . '<\/span>/')
         ->toContain('Latest')
         ->toContain('comments-field__footer')
         ->toMatch('/data-comments-field-clear hidden/');

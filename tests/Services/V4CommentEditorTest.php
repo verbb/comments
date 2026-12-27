@@ -169,18 +169,23 @@ it('asks for an element when the picker is cleared', function() {
     expect($saved->getFirstError('comment'))->toBe('Select an element.');
 });
 
-it('shows initials on a colour from the name when the author has no photo, outlined for guests', function() {
+it('shows initials on their account’s colour when the author has no photo, outlined once they’re deactivated', function() {
     $author = CommentsFixtureFactory::user('initialsAuthor');
     $comment = editorComment((int)$author->id);
     $name = (string)$comment->getAuthorName();
 
-    expect($comment->getThumbHtml(32))->toContain('comments-avatar')
-        ->toContain('data-tone="' . verbb\comments\services\Frontend::avatarTone($name) . '"')
+    expect($comment->getThumbHtml(32))->toContain('vui-avatar--color-' . $author->id % 8)
         ->toContain('>' . Commenters::initials($name) . '<')
-        ->not->toContain('comments-avatar--guest')
         ->and($comment->getChipLabelHtml())->toContain(htmlspecialchars($name, ENT_QUOTES))
         ->not->toContain('comments-guest-pill')
         ->and($comment->showStatusIndicator())->toBeFalse();
+
+    Craft::$app->getUsers()->deactivateUser($author);
+    $fresh = Comment::find()->id($comment->id)->status(null)->one();
+    $rows = array_column(Comments::$plugin->getCommenters()->getTableData(Commenters::SOURCE_ALL, null, 1)['rows'], null, 'id');
+    expect($fresh->getThumbHtml(32))->toContain('vui-avatar--outlined')
+        ->and($rows[(int)$comment->identityId]['accountId'])->toBeNull()
+        ->and($rows[(int)$comment->identityId]['guest'])->toBeFalse();
 });
 
 it('applies only the fields the editor offers', function() {
@@ -405,7 +410,7 @@ it('lists commenters with their comment counts and review setting, by source', f
         ->and($table['rows'][0]['url'])->toContain('comments/commenters/' . $comment->identityId)
         ->and($table['rows'][0]['guest'])->toBeFalse()
         ->and($table['rows'][0]['photo'])->toBeNull()
-        ->and($table['rows'][0]['tone'])->toBe(verbb\comments\services\Frontend::avatarTone($table['rows'][0]['name']))
+        ->and($table['rows'][0]['accountId'])->toBe((int)$author->id)
         ->and($commenters->getSources()['blocked']['count'])->toBe(1)
         ->and($commenters->getTableData(Commenters::SOURCE_TRUSTED, null, 1)['total'])->toBe(0);
 
@@ -827,8 +832,7 @@ it('still shows activity once the element and the moderator are gone', function(
 it('outlines a guest’s initials and marks them as a guest in the index', function() {
     $comment = s3GuestComment(CommentsFixtureFactory::entry('Guest avatar owner'), 'Robin Guest');
 
-    expect($comment->getThumbHtml(32))->toContain('comments-avatar--guest')
-        ->toContain('data-tone="' . verbb\comments\services\Frontend::avatarTone('Robin Guest') . '"')
+    expect($comment->getThumbHtml(32))->toContain('vui-avatar--outlined')
         ->toContain('>RG<')
         ->and($comment->getChipLabelHtml())->toContain('comments-guest-pill');
 });
@@ -867,9 +871,8 @@ it('gives commenter rows and comment thumbnails the person’s photo, and marks 
             ->and($rows[(int)$guest->identityId]['guest'])->toBeTrue()
             ->and($rows[(int)$guest->identityId]['type'])->toBe('Guest')
             ->and($rows[(int)$guest->identityId]['photo'])->toBeNull()
-            ->and($rows[(int)$guest->identityId]['initials'])->toBe('RG')
-            ->and($rows[(int)$guest->identityId]['tone'])->toBe(verbb\comments\services\Frontend::avatarTone('Row Guest'))
-            ->and($fresh->getThumbHtml(32))->not->toContain('comments-avatar')
+            ->and($rows[(int)$guest->identityId]['accountId'])->toBeNull()
+            ->and($fresh->getThumbHtml(32))->not->toContain('vui-avatar')
             ->toContain('data-srcset');
     } finally {
         Craft::$app->getVolumes()->deleteVolume($volume);

@@ -25,6 +25,8 @@ use craft\helpers\UrlHelper;
 
 use DateTime;
 
+use verbb\base\helpers\Avatar;
+
 /**
  * The people behind comments, for moderators deciding what to do about one of them.
  */
@@ -117,10 +119,11 @@ class Commenters extends Component
         $lastOn = $this->_lastCommentOwners($ids);
         $viewer = Craft::$app->getUser()->getIdentity();
         $canViewEmail = $viewer && $viewer->admin;
+        $accountIds = $this->_accountIds($ids);
         $photoIds = array_values(array_filter(array_map(static fn(array $row): ?int => $row['photoId'] ? (int)$row['photoId'] : null, $rows)));
         $photos = $photoIds ? Asset::find()->id($photoIds)->indexBy('id')->all() : [];
 
-        $data = array_map(function(array $row) use ($settings, $lastOn, $canViewEmail, $photos): array {
+        $data = array_map(function(array $row) use ($settings, $lastOn, $canViewEmail, $photos, $accountIds): array {
             $id = (int)$row['id'];
             // The row is read without the record, so a name stored with shortcodes is turned back here.
             $name = $this->_displayName(StringHelper::shortcodesToEmoji((string)$row['name']), $row['username'] ?? null, $id, null, $row['fullName'] ?? null);
@@ -129,8 +132,7 @@ class Commenters extends Component
             return [
                 'id' => $id,
                 'name' => $name,
-                'initials' => self::initials($name),
-                'tone' => Frontend::avatarTone($name),
+                'accountId' => $accountIds[$id] ?? null,
                 'photo' => isset($photos[(int)$row['photoId']]) ? Craft::$app->getAssets()->getThumbUrl($photos[(int)$row['photoId']], 56) : null,
                 'guest' => $row['type'] !== IdentityType::User->value,
                 'email' => $canViewEmail ? ($row['userEmail'] ?: $row['email']) : null,
@@ -337,6 +339,17 @@ class Commenters extends Component
             ->from(['c' => '{{%comments_comments}}'])
             ->innerJoin(['e' => Table::ELEMENTS], '[[e.id]] = [[c.id]]')
             ->where(['e.dateDeleted' => null]);
+    }
+
+    /**
+     * The user IDs of the commenters who have an account, keyed by commenter ID. Deactivated and deleted users have none.
+     */
+    private function _accountIds(array $ids): array
+    {
+        $userIds = $ids ? (new Query())->select(['id', 'userId'])->from('{{%comments_identities}}')->where(['id' => $ids])->andWhere(['not', ['userId' => null]])->pairs() : [];
+        $users = $userIds ? User::find()->id(array_values($userIds))->status(null)->indexBy('id')->all() : [];
+
+        return array_filter(array_map(static fn($userId): ?int => Avatar::accountId($users[$userId] ?? null), $userIds));
     }
 
     /**

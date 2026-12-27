@@ -111,7 +111,7 @@ Change one spacing token at a time and check the result before moving on. The sc
 
 ## Giving Avatars the Brand's Colours
 
-People who haven't uploaded a photo get an avatar with their initials on a coloured background. Comments picks one of eight colours from the person's name, so the same person always gets the same colour. Those eight colours are tokens too, `--comments-color-avatar-0` to `--comments-color-avatar-7`, along with `--comments-color-on-avatar` for the initials themselves. Add the nursery's palette to the rule:
+People who haven't uploaded a photo get an avatar with their initials on a coloured background. Comments picks one of eight colours from the person's user ID, or from their name if they don't have an account, so the same person always gets the same colour. Those eight colours are tokens too, `--comments-color-avatar-0` to `--comments-color-avatar-7`, along with `--comments-color-on-avatar` for the initials themselves. Add the nursery's palette to the rule:
 
 ```css
     --comments-color-avatar-0: #2f5d50;

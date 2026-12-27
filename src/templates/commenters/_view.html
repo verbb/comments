@@ -4,11 +4,7 @@
        right. Their review setting is in the sidebar. #}
     <section class="pane comments-commenter__card" aria-label="{{ 'Summary' | t('comments') }}">
         <div class="comments-commenter__identity">
-            {% if photoUrl %}
-                <img class="comments-avatar comments-avatar--large" src="{{ photoUrl }}" alt="">
-            {% else %}
-                <span class="comments-avatar comments-avatar--large{% if isGuest %} comments-avatar--guest{% endif %}" data-tone="{{ avatarTone }}" aria-hidden="true">{{ initials }}</span>
-            {% endif %}
+            {{ verbbAvatar(name, user, { size: 48, photo: photoUrl }) }}
             {% if user %}
                 {% set kind = 'Member since {date}' | t('comments', { date: user.dateCreated | date('long') }) %}
             {% elseif isGuest %}

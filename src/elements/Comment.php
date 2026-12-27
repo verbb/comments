@@ -27,9 +27,7 @@ use verbb\comments\helpers\UploadPolicy;
 use verbb\comments\records\Comment as CommentRecord;
 use verbb\comments\records\Identity as IdentityRecord;
 use verbb\comments\services\CommentEditor;
-use verbb\comments\services\Commenters;
 use verbb\comments\services\FormFields;
-use verbb\comments\services\Frontend;
 use verbb\comments\services\Moderation;
 use verbb\comments\web\assets\cp\CommentEditAsset;
 
@@ -78,6 +76,8 @@ use Throwable;
 use TheIconic\NameParser\Parser;
 use Twig\Markup;
 use verbb\editor\RichText;
+
+use verbb\base\helpers\Avatar;
 
 class Comment extends Element
 {
@@ -632,11 +632,7 @@ class Comment extends Element
 
         $name = (string)($this->getAuthorName() ?: Craft::t('comments', 'Guest'));
 
-        return Html::tag('span', Html::encode(Commenters::initials($name)), [
-            'class' => ['comments-avatar', $this->isGuest() ? 'comments-avatar--guest' : null],
-            'data-tone' => Frontend::avatarTone($name),
-            'aria-hidden' => 'true',
-        ]);
+        return Avatar::html($name, $author instanceof User ? $author : null);
     }
 
     public function showStatusIndicator(): bool

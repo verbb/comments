@@ -34,6 +34,8 @@ use verbb\editor\Editor;
 use verbb\editor\RichText;
 use verbb\editor\web\assets\editor\EditorAsset;
 
+use verbb\base\helpers\Avatar;
+
 /**
  * The site's side of the thread: the mount point `craft.comments.render()` outputs, and the prepared
  * views of comments, authors and viewer actions that the data API and GraphQL serialise to JSON.
@@ -82,8 +84,18 @@ class Frontend extends Component
         };
     }
 
-    public static function avatarTone(string $name): int
+    /**
+     * Which of the theme's eight colours someone's initials sit on: by user ID for someone with an account, as
+     * Verbb Base's avatars are in the control panel, and by name for anyone else.
+     */
+    public static function avatarTone(string $name, ?User $user = null): int
     {
+        $tone = Avatar::colorIndex($user);
+
+        if ($tone !== null) {
+            return $tone;
+        }
+
         return $name === '' ? 0 : (int)hexdec(substr(md5(mb_strtolower(trim($name))), 0, 6)) % 8;
     }
 
@@ -770,7 +782,7 @@ class Frontend extends Component
             'authorName' => $authorName,
             'authorAvatarUrl' => $this->_avatarUrl($comment),
             'authorInitials' => Commenters::initials((string)($authorName ?: Craft::t('comments', 'Guest'))),
-            'avatarTone' => self::avatarTone((string)$authorName),
+            'avatarTone' => self::avatarTone((string)$authorName, $comment->userId ? $comment->getUser() : null),
             'fullDate' => $comment->commentDate ? Craft::$app->getFormatter()->asDatetime($comment->commentDate, 'medium') : null,
             'commentDate' => $comment->commentDate ? DateTimeHelper::toIso8601($comment->commentDate) ?: null : null,
             'editedAt' => $comment->editedAt ? DateTimeHelper::toIso8601($comment->editedAt) ?: null : null,

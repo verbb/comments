@@ -190,7 +190,7 @@ These tables list every supported property, with its light and dark defaults. Th
 
 ### Avatars
 
-People without a photo get their initials on one of eight colours, picked from their name so the same person always gets the same one.
+People without a photo get their initials on one of eight colours, so the same person always gets the same one. It's picked from their user ID when they have an account, and from their name when they don't.
 
 | Property | Light | Dark | What It Styles |
 | --- | --- | --- | --- |

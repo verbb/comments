@@ -1,3 +1,4 @@
+import '@verbb/plugin-kit-web/components/avatar.js';
 import '@verbb/plugin-kit-web/components/button.js';
 import '@verbb/plugin-kit-web/components/dialog.js';
 import '@verbb/plugin-kit-web/components/radio-group.js';
@@ -33,9 +34,6 @@ const settingStatus: Record<string, string> = { trusted: 'teal', normal: 'disabl
 // they need is inline. Colours still come from Craft's variables, which do inherit.
 const styles = {
     cell: 'display:flex;align-items:center;gap:10px;min-width:0',
-    // The same avatar as the Comments index (`.comments-avatar` in comments-cp.css), whose colours are custom properties.
-    avatar: 'display:inline-flex;flex:none;align-items:center;justify-content:center;box-sizing:border-box;width:32px;height:32px;border-radius:50%;font-size:12px;font-weight:600;line-height:1;color:var(--white);object-fit:cover',
-    guestAvatar: 'color:var(--medium-text-color);background-color:var(--white);box-shadow:inset 0 0 0 1px var(--gray-300)',
     name: 'display:flex;align-items:center;gap:6px;min-width:0',
     guestPill: 'flex:none;padding:0 6px;border-radius:999px;font-size:11px;font-weight:500;line-height:18px;color:var(--medium-text-color);background-color:var(--gray-100)',
     secondary: 'color:var(--light-text-color);font-size:12px',
@@ -52,15 +50,15 @@ function element<K extends keyof HTMLElementTagNameMap>(tag: K, attributes: Reco
     return node;
 }
 
-// A photo when they have one, otherwise initials on the colour picked from their name; guests are outlined.
+// Their photo, or their initials: in a colour for someone with an account, and outlined for anyone else.
 function avatar(row: DataTableRow): HTMLElement {
-    if (typeof row.photo === 'string' && row.photo !== '') {
-        return element('img', { src: row.photo, alt: '', style: styles.avatar });
-    }
+    const node = document.createElement('pk-avatar');
+    node.setAttribute('full-name', String(row.name));
 
-    const tone = row.guest ? styles.guestAvatar : `background-color:var(--comments-color-avatar-${Number(row.tone) || 0})`;
+    if (row.accountId) node.setAttribute('user-id', String(row.accountId));
+    if (row.photo) node.setAttribute('photo', String(row.photo));
 
-    return element('span', { style: `${styles.avatar};${tone}`, 'aria-hidden': 'true' }, String(row.initials ?? ''));
+    return node;
 }
 
 function relativeDate(value: unknown): string {

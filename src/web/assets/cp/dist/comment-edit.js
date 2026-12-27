@@ -1,7 +1,7 @@
-import { a as e, f as t, i as n, n as r, r as i, t as a } from "./chunks/pk-copy-button-Dfji6-PV.js";
+import { a as e, g as t, i as n, n as r, r as i, t as a } from "./chunks/pk-copy-button-7oheJ8IE.js";
 import { a as o, i as s, l as c, n as l, o as u, r as d, s as f, t as p } from "./chunks/has-slot-DJv86HKx.js";
 import { i as m, t as h } from "./chunks/lit-html.js";
-// node_modules/@verbb/plugin-kit-web/dist/chunks/pk-alert-CgKRyPJu.js
+// node_modules/@verbb/plugin-kit-web/dist/chunks/pk-alert-LzX_WqiY.js
 var g = class extends Event {
 	constructor() {
 		super("pk-dismiss", {

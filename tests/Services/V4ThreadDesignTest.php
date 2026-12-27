@@ -78,6 +78,12 @@ it('gives people with no avatar their initials on a colour that stays theirs', f
     $view = Comments::$plugin->getFrontend()->buildDetachedCommentViews([$comment])[(int)$comment->id];
 
     expect($view->authorInitials)->toBe('MT')
-        ->and($view->avatarTone)->toBe(verbb\comments\services\Frontend::avatarTone('Mere Tawhiri'))
+        ->and($view->avatarTone)->toBe($user->id % 8)
         ->and($view->authorAvatarUrl)->toBeNull();
+
+    // Someone without an account has a colour picked from their name, as guests do.
+    Craft::$app->getUsers()->deactivateUser($user);
+    $fresh = verbb\comments\elements\Comment::find()->id($comment->id)->status(null)->one();
+    $view = Comments::$plugin->getFrontend()->buildDetachedCommentViews([$fresh])[(int)$comment->id];
+    expect($view->avatarTone)->toBe(verbb\comments\services\Frontend::avatarTone('Mere Tawhiri'));
 });

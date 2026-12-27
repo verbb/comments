@@ -5,7 +5,6 @@ use verbb\comments\Comments;
 use verbb\comments\elements\Comment;
 use verbb\comments\enums\ReviewSetting;
 use verbb\comments\services\Commenters;
-use verbb\comments\services\Frontend;
 
 use Craft;
 use craft\helpers\Cp;
@@ -84,8 +83,6 @@ class CommentersController extends Controller
             ->addCrumb(Craft::t('comments', 'Commenters'), 'comments/commenters')
             ->contentTemplate('comments/commenters/_view', $detail + [
                 'commentsIndexHtml' => $this->_commentsIndexHtml($identityId),
-                'initials' => Commenters::initials($detail['name']),
-                'avatarTone' => Frontend::avatarTone($detail['name']),
                 'photoUrl' => $photo ? Craft::$app->getAssets()->getThumbUrl($photo, 128) : null,
             ])
             ->metaSidebarTemplate('comments/commenters/_sidebar', $detail + [

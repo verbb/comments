@@ -41,7 +41,7 @@ An author's edit goes through the same check as a new comment. With moderation o
 ## The Comments Index
 **Comments** opens on **All comments**, and moderators also see the **Moderation** sources described below. Under **Element Type**, the **Entries**, **Categories**, **Assets** and **Users** sources list comments on one type of element. Use Craft's condition builder to filter by a specific element, section or entry type. Searching, sorting, table columns and bulk actions work as they do for entries.
 
-Each row shows the commenter's photo, or their initials on a colour, with their name above an excerpt of the comment and a **Guest** label for guests. You can add the date updated, name, votes and reports as columns, and admins can also add the commenter's email. Craft's status menu narrows any source to one status, or shows what's in the trash. People with `comments-delete` can move comments to the trash from here, and those with `comments-trash` can restore them.
+Each row shows the commenter's photo or their initials, which are on a colour for someone with an account and outlined for anyone else, with their name above an excerpt of the comment and a **Guest** label for guests. You can add the date updated, name, votes and reports as columns, and admins can also add the commenter's email. Craft's status menu narrows any source to one status, or shows what's in the trash. People with `comments-delete` can move comments to the trash from here, and those with `comments-trash` can restore them.
 
 Comments come from the site, GraphQL or an import, such as with Feed Me's Comment element type. A new discussion can't be started in the control panel, but moderators can [reply to a comment](#replying-to-a-comment) from its page in the control panel.
 

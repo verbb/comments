@@ -21,11 +21,7 @@
 {% endfor %}
 
 {% macro avatar(author, small) %}
-    {%- if author.photoUrl -%}
-        <img class="comments-avatar{{ small ? ' comments-avatar--small' }}" src="{{ author.photoUrl }}" alt="">
-    {%- else -%}
-        <span class="comments-avatar{{ small ? ' comments-avatar--small' }}" data-tone="{{ author.tone }}" aria-hidden="true">{{ author.initials }}</span>
-    {%- endif -%}
+    {{- verbbAvatar(author.name, author.accountId, { size: small ? 24 : 32, photo: author.photoUrl }) -}}
 {% endmacro %}
 
 <div class="comments-field" data-comments-field>

@@ -36,7 +36,7 @@
     border-radius: inherit;
 }
 
-.elements .thumb .comments-avatar {
+.elements .thumb .vui-avatar {
     width: 100%;
     height: 100%;
 }
@@ -85,12 +85,6 @@
     flex: none;
     width: 32px;
     height: 32px;
-}
-
-.elements .chip > .comments-avatar {
-    width: 32px;
-    height: 32px;
-    font-size: 12px;
 }
 
 .elements .chip:has(.comments-comment-label) .thumb img {

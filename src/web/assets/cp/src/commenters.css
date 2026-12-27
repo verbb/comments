@@ -1,11 +1,4 @@
 /* Layout only: colours come from Craft's variables and Plugin Kit tokens. */
-/* The avatar itself is .comments-avatar in comments-cp.css. */
-.comments-avatar--large {
-    width: 48px;
-    height: 48px;
-    font-size: 17px;
-}
-
 /* The table brings its own card, so it sits on the page instead of Craft's white pane, as on an element index. */
 #content:has(> .comments-commenters) {
     padding: 0;
@@ -307,8 +300,8 @@
 }
 
 /* Their avatar too: it's the same on every row, and already at the top of the page. A photo comes as Craft's
-   thumb, initials as our own avatar. */
-.comments-commenter__comments .tableview th[data-titlecell] .chip > :is(.thumb, .comments-avatar) {
+   thumb, initials as Verbb Base's avatar. */
+.comments-commenter__comments .tableview th[data-titlecell] .chip > :is(.thumb, .vui-avatar) {
     display: none;
 }
 

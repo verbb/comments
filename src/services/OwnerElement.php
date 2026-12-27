@@ -16,6 +16,8 @@ use craft\helpers\UrlHelper;
 
 use DateTime;
 
+use verbb\base\helpers\Avatar;
+
 /** Provides the compact operational summary shown by the Comments custom field. */
 class OwnerElement extends Component
 {
@@ -202,8 +204,7 @@ class OwnerElement extends Component
     }
 
     /**
-     * The shared avatar and name treatment: the full name, and the user's photo or initials on a
-     * colour picked from the name.
+     * The author's full name, and what their avatar needs: their photo, and their account while they have one.
      */
     private function _author(Comment $comment): array
     {
@@ -213,8 +214,7 @@ class OwnerElement extends Component
 
         return [
             'name' => $name,
-            'initials' => Commenters::initials($name),
-            'tone' => Frontend::avatarTone($name),
+            'accountId' => $author instanceof User ? Avatar::accountId($author) : null,
             'photoUrl' => $photo ? Craft::$app->getAssets()->getThumbUrl($photo, 56) : null,
         ];
     }
