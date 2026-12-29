@@ -111,7 +111,9 @@ class Comment extends Element
 
     public static function displayName(): string
     {
-        return Craft::t('comments', 'Comment');
+        // Craft’s own jobs, such as a queued resave, use this in their names, where an error would stop the rest of the queue.
+        // Comments’ translations aren’t available while the plugin is disabled.
+        return Comments::$plugin ? Craft::t('comments', 'Comment') : 'Comment';
     }
 
     public static function refHandle(): ?string

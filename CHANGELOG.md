@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+- Fix waiting Comments jobs stopping the rest of Craft’s queue while Comments is disabled. Those jobs now fail instead, and can be retried from the queue manager once Comments is enabled again.
+
 ## 4.4.1 - 2026-12-28
 
 ### Changed

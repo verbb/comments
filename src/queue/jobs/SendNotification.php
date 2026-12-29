@@ -30,7 +30,9 @@ class SendNotification extends BaseJob
 
     public function getDescription(): ?string
     {
-        return Craft::t('comments', 'Sending comment notification.');
+        // Craft also asks for this just before running the job, where an error would stop the rest of the queue. Comments’
+        // translations aren’t available while the plugin is disabled.
+        return Comments::$plugin ? Craft::t('comments', 'Sending comment notification.') : 'Sending comment notification.';
     }
 
     public function execute($queue): void
