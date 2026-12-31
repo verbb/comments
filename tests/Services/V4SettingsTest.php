@@ -134,6 +134,19 @@ it('validates settings that are conditionally required', function() {
     ]);
 });
 
+it('takes the largest attachment in megabytes, decimals included', function() {
+    foreach ([[10, 10485760], ['10', 10485760], [0.5, 524288], ['0.5', 524288]] as [$size, $bytes]) {
+        $settings = new Settings(['attachmentMaxSize' => $size]);
+
+        expect($settings->validate(['attachmentMaxSize']))->toBeTrue()
+            ->and($settings->getAttachmentMaxBytes())->toBe($bytes);
+    }
+
+    foreach ([0, -1, '', 'abc'] as $size) {
+        expect((new Settings(['attachmentMaxSize' => $size]))->validate(['attachmentMaxSize']))->toBeFalse();
+    }
+});
+
 it('keeps moderation enabled when the configured moderator group no longer exists', function() {
     $settings = new Settings([
         'requireModeration' => true,

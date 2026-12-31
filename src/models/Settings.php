@@ -325,7 +325,8 @@ class Settings extends Model
     // such as `{owner.section.handle}`. Blank is the volume's root.
     public ?string $attachmentSubpath = null;
     public array $attachmentExtensions = ['jpg', 'jpeg', 'png', 'gif', 'webp', 'pdf'];
-    public int $attachmentMaxSize = 10;
+    // In megabytes.
+    public float $attachmentMaxSize = 10;
 
     // GIPHY. Visitors' browsers search GIPHY directly, as GIPHY's API terms require, so the key is
     // GIPHY's public web key and reaches the page for anyone who can comment. See `services/Giphy.php`.
@@ -379,7 +380,7 @@ class Settings extends Model
         $rules[] = [['attachmentSubpath'], 'trim'];
         $rules[] = [['attachmentSubpath'], 'string', 'max' => 255];
         $rules[] = [['attachmentSubpath'], 'validateAttachmentSubpath'];
-        $rules[] = [['attachmentMaxSize'], 'integer', 'min' => 1];
+        $rules[] = [['attachmentMaxSize'], 'number', 'min' => 0.001];
         $rules[] = [['giphyApiKey'], 'required', 'when' => fn() => $this->giphyEnabled];
         $rules[] = [['giphyRating'], 'in', 'range' => self::GIPHY_RATINGS];
         // GIPHY's beta keys return at most 50 results a search.
@@ -668,6 +669,12 @@ class Settings extends Model
         $values = $this->_normalizeAttributes($values);
 
         parent::setAttributes($values, $safeOnly);
+    }
+
+    /** The largest attachment in bytes, for comparing with a file's size. */
+    public function getAttachmentMaxBytes(): int
+    {
+        return max(1, (int)round($this->attachmentMaxSize * 1024 * 1024));
     }
 
     public function getPlaceholderAvatar(): ?Asset

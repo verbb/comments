@@ -58,9 +58,8 @@ class AssetsType extends FormFieldType
     public static function maxSize(): int
     {
         $craftLimit = (int)ConfigHelper::sizeInBytes(Craft::$app->getConfig()->getGeneral()->maxUploadFileSize);
-        $commentsLimit = max(1, (int)Comments::$plugin->getSettings()->attachmentMaxSize) * 1024 * 1024;
 
-        return min($craftLimit, $commentsLimit);
+        return min($craftLimit, Comments::$plugin->getSettings()->getAttachmentMaxBytes());
     }
 
 

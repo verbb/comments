@@ -191,7 +191,7 @@ final class EditorContexts
                     $settings->attachmentExtensions,
                     static fn(mixed $extension): bool => is_string($extension) && !UploadSafety::isBlockedExtension($extension),
                 )),
-                'maxFileSize' => $settings->attachmentMaxSize * 1024 * 1024,
+                'maxFileSize' => $settings->getAttachmentMaxBytes(),
             ]),
             // Editor's GIF control, saving to the comment's own GIF rather than its text (SD-52).
             'gifs' => new GifConfig([

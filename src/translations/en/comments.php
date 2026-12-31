@@ -438,7 +438,7 @@ return [
   'The default order comments are displayed on the public site.' => 'The default order comments are displayed on the public site.',
   'The default sort used when opening the Comments index.' => 'The default sort used when opening the Comments index.',
   'The default subscription must also be enabled under Available Subscriptions.' => 'The default subscription must also be enabled under Available Subscriptions.',
-  'The largest file commenters can attach, in megabytes.' => 'The largest file commenters can attach, in megabytes.',
+  'The largest file commenters can attach, in megabytes. Use a decimal for less than 1 MB, such as `0.5` for 512 KB.' => 'The largest file commenters can attach, in megabytes. Use a decimal for less than 1 MB, such as `0.5` for 512 KB.',
   'The maximum reply depth has been reached.' => 'The maximum reply depth has been reached.',
   'The score a visitor needs to pass, from 0.0 (likely a bot) to 1.0 (likely a person).' => 'The score a visitor needs to pass, from 0.0 (likely a bot) to 1.0 (likely a person).',
   'The selected element could not be found.' => 'The selected element could not be found.',

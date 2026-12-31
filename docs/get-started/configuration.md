@@ -137,9 +137,9 @@ The file extensions commenters can attach.
 ::: reference
 #### `attachmentMaxSize`
 
-**Type:** `int` · **Default:** `10`
+**Type:** `float` · **Default:** `10`
 
-The largest file commenters can attach, in megabytes.
+The largest file commenters can attach, in megabytes. Use a decimal for less than 1 MB, such as `0.5` for 512 KB.
 :::
 
 ::: reference
