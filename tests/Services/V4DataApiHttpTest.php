@@ -157,7 +157,7 @@ it('answers public reads the same with or without a session, cacheable, and sets
             ->and(dataApiHeader($anonymous, 'CDN-Cache-Control'))->toBe('max-age=60, stale-while-revalidate=300')
             ->and(dataApiHeader($anonymous, 'ETag'))->toBeString()
             // Any origin may read public data, never with credentials, so one cached copy serves them all.
-            ->and(dataApiHeader($anonymous, 'Vary'))->toBe('X-Comments-Api-Version')
+            ->and(dataApiHeader($anonymous, 'Vary'))->toBe('X-Comments-Api-Version, X-Craft-Site, X-Craft-Site-Token')
             ->and(dataApiHeader($anonymous, 'Access-Control-Allow-Origin'))->toBe('*')
             ->and(dataApiHeader($anonymous, 'Access-Control-Allow-Credentials'))->toBeNull()
             ->and(dataApiHeader($anonymous, 'Set-Cookie'))->toBeNull()

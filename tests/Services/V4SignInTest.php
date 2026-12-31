@@ -302,7 +302,7 @@ it('answers public reads to any origin without credentials or cookies, preflight
         ->and(signInHeader($plain, 'Access-Control-Allow-Origin'))->toBe('*')
         ->and(signInHeader($plain, 'Access-Control-Allow-Credentials'))->toBeNull()
         ->and(signInHeader($plain, 'Access-Control-Expose-Headers'))->toContain('X-Comments-Api-Version')
-        ->and(signInHeader($plain, 'Vary'))->toBe('X-Comments-Api-Version')
+        ->and(signInHeader($plain, 'Vary'))->toBe('X-Comments-Api-Version, X-Craft-Site, X-Craft-Site-Token')
         ->and(signInHeader($plain, 'Set-Cookie'))->toBeNull()
         ->and(signInHeader($plain, 'Cache-Control'))->toBe('public, max-age=0, s-maxage=60, must-revalidate')
         ->and(signInHeader($identified, 'Set-Cookie'))->toBeNull()
