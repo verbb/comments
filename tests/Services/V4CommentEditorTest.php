@@ -125,6 +125,21 @@ it('renders a standard sidebar, with the element and author to change and a way 
         ->and($comment->getAdditionalButtons())->toContain('data-comments-preview');
 });
 
+it('opens a comment without using anything Craft has deprecated', function() {
+    $comment = editorComment();
+    $deprecator = Craft::$app->getDeprecator();
+    $throwExceptions = $deprecator->throwExceptions;
+    $deprecator->throwExceptions = true;
+
+    try {
+        $html = $comment->getSidebarHtml(false) . $comment->getFieldLayout()->createForm($comment)->render();
+    } finally {
+        $deprecator->throwExceptions = $throwExceptions;
+    }
+
+    expect($html)->toContain('name="ownerEntryId');
+});
+
 it('keeps the element and author as links for replies, guests and people who cannot edit', function() {
     $root = editorComment();
     $reply = Comments::$plugin->getComments()->create(new CommentSubmission([

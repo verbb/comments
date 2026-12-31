@@ -3,7 +3,7 @@
 {# The comment's element and author, changeable like an entry's authors. Saved by CommentEditor::applyRequest(). #}
 {% if ownerHandle %}
     {% set owner = comment.owner %}
-    {% set ownerInputName = 'owner' ~ (ownerHandle | ucfirst) ~ 'Id' %}
+    {% set ownerInputName = 'owner' ~ (ownerHandle | capitalize) ~ 'Id' %}
 
     {{ forms.hidden({
         name: 'ownerType',

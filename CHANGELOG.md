@@ -4,6 +4,7 @@
 
 ### Fixed
 - Fix waiting Comments jobs stopping the rest of Craft’s queue while Comments is disabled. Those jobs now fail instead, and can be retried from the queue manager once Comments is enabled again.
+- Fix a deprecation warning when opening a comment in the control panel, which stopped it from opening on sites set to throw exceptions for deprecations. ([#338](https://github.com/verbb/comments/issues/338))
 
 ## 4.4.1 - 2026-12-28
 
