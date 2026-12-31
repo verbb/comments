@@ -84,7 +84,7 @@ class CommentsField extends BaseField
         return 'comment';
     }
 
-    protected function inputHtml(ElementInterface $element = null, bool $static = false): ?string
+    protected function inputHtml(?ElementInterface $element = null, bool $static = false): ?string
     {
         if (!$element) {
             return '';
